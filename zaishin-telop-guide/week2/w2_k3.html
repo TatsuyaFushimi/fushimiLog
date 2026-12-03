@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WEEK2 課題③ 特殊テーマ・上部テロップ編 操作手順</title>
+<style>
+:root{
+  --bg:#14161a; --panel:#1c1f25; --panel2:#232730; --line:#2f343e;
+  --text:#e8eaee; --sub:#a4abb8; --accent:#4da3ff; --accent2:#ffd54a;
+  --ok:#47c97e; --warn:#ff9f5a; --chip:#2b3a52;
+  --side:292px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:17px;line-height:1.8}
+a{color:var(--accent)}
+#progress{position:fixed;top:0;left:0;right:0;height:46px;background:#0e1013;border-bottom:1px solid var(--line);z-index:30;display:flex;align-items:center;gap:12px;padding:0 16px 0 calc(var(--side) + 20px)}
+#progress .bar{flex:1;height:10px;background:var(--panel2);border-radius:6px;overflow:hidden}
+#progress .fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .25s}
+#progress .num{font-size:14px;color:var(--sub);white-space:nowrap}
+nav#nav{position:fixed;top:46px;left:0;bottom:0;width:var(--side);overflow:auto;background:var(--panel);border-right:1px solid var(--line);padding:16px 14px 40px}
+nav#nav h2{font-size:15px;margin:0 0 10px;color:var(--accent2)}
+nav#nav .ch{margin:14px 0 4px;font-weight:700;font-size:15px;color:var(--text)}
+nav#nav a{display:block;text-decoration:none;color:var(--sub);font-size:14px;line-height:1.5;padding:4px 6px;border-radius:6px}
+nav#nav a:hover{background:var(--panel2);color:var(--text)}
+nav#nav a.done{color:var(--ok)}
+nav#nav a.done::before{content:"✓ "}
+#navToggle{display:none}
+main{margin-left:var(--side);padding:70px 28px 80px;max-width:calc(var(--side) + 980px)}
+.wrap{max-width:900px}
+h1{font-size:28px;line-height:1.4;margin:0 0 6px}
+.about{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:18px 0 10px}
+.about h2{margin:0 0 8px;font-size:19px}
+.about ul{margin:6px 0 0;padding-left:1.3em}
+.key{background:#2a2410;border:1px solid #6b5a1a;border-radius:8px;padding:10px 14px;margin-top:12px;color:#ffe9a3}
+.chapter{margin:54px 0 10px;padding-top:6px;border-top:2px solid var(--accent)}
+.chapter h2{font-size:24px;margin:10px 0 2px}
+.chapter .range{color:var(--sub);font-size:14px}
+.chapter p{margin:6px 0 0;color:var(--sub)}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:18px 0}
+.step.checked{border-color:#2d6b49;background:#1a2620}
+.step-head{display:flex;gap:12px;align-items:flex-start}
+.step-head input{width:26px;height:26px;margin-top:6px;flex:none;accent-color:var(--ok);cursor:pointer}
+.step-head h3{margin:0;font-size:20px;line-height:1.5}
+.step-head .no{color:var(--accent2);margin-right:6px}
+.chips{margin:6px 0 4px 38px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;background:var(--chip);color:#cfe3ff;text-decoration:none;font-size:13px;padding:1px 10px;border-radius:12px}
+.chip:hover{background:#38507a}
+ol.ops{margin:10px 0 6px 38px;padding-left:1.4em}
+ol.ops li{margin:4px 0}
+.figs{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 8px 38px}
+.figs figure{margin:0;flex:1 1 300px;max-width:100%}
+.figs img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;cursor:zoom-in;background:#000}
+.figs figcaption{font-size:13px;color:var(--sub);margin-top:4px;line-height:1.5}
+.box{margin:10px 0 4px 38px;padding:10px 14px;border-radius:8px;font-size:16px}
+.box b.t{display:block;font-size:13px;letter-spacing:.05em;margin-bottom:2px}
+.tip{background:#1e2c3d;border-left:4px solid var(--accent)}
+.tip b.t{color:var(--accent)}
+.val{background:#1f2c24;border-left:4px solid var(--ok)}
+.val b.t{color:var(--ok)}
+.eye{background:#33261a;border-left:4px solid var(--warn)}
+.eye b.t{color:var(--warn)}
+.term{background:#2a2438;border-left:4px solid #a58bff}
+.term b.t{color:#a58bff}
+.box ul{margin:2px 0;padding-left:1.2em}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+.check li{margin:6px 0}
+.check label{cursor:pointer}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out;padding:20px;flex-direction:column}
+#lb.open{display:flex}
+#lb img{max-width:96vw;max-height:88vh;border-radius:6px}
+#lb p{color:#ddd;margin:10px 0 0;font-size:14px;text-align:center}
+footer{margin-top:40px;color:var(--sub);font-size:13px}
+@media (max-width:860px){
+  :root{--side:0px}
+  body{font-size:16px}
+  #progress{padding:0 12px;height:46px}
+  nav#nav{position:static;width:auto;border:0;border-bottom:1px solid var(--line);margin-top:46px;max-height:none;overflow:visible;padding:10px 16px}
+  nav#nav .toc{display:none}
+  nav#nav.open .toc{display:block;max-height:55vh;overflow:auto}
+  #navToggle{display:block;width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px}
+  main{margin-left:0;padding:16px 16px 60px}
+  .chips,ol.ops,.figs,.box{margin-left:0}
+  .step{padding:14px 14px}
+  .step-head h3{font-size:18px}
+}
+.sitenav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;max-width:900px;margin:0 0 14px;padding:8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.6}
+.sitenav .grp{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.sitenav .lbl{color:var(--sub);margin-right:2px}
+.sitenav a,.sitenav .cur,.sitenav .soon{display:inline-block;padding:1px 10px;border-radius:12px;text-decoration:none}
+.sitenav a{background:var(--chip);color:#cfe3ff}
+.sitenav a:hover{background:#38507a}
+.sitenav .cur{background:var(--accent);color:#0b1626;font-weight:700}
+.sitenav .soon{background:var(--panel2);color:#6f7684;border:1px dashed var(--line)}
+.sub{margin:4px 0 6px;padding-left:1.3em}
+ol.ops li>ul.sub li,.box ul.sub li{margin:2px 0}
+.sub li.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;color:#cfe3ff}
+.item-note{color:var(--sub);font-size:.92em;margin:2px 0}
+</style>
+</head>
+<body>
+<div id="progress"><span class="num" id="progNum">0 / 0 完了</span><div class="bar"><div class="fill" id="progFill"></div></div></div>
+<nav id="nav"><button id="navToggle" type="button">目次を開く／閉じる</button><div class="toc" id="toc"></div></nav>
+<main><div class="sitenav" id="sitenav"><a class="home" href="../index.html">トップ</a><span class="grp"><span class="lbl">WEEK1</span><a href="../week1/w1_k1.html" title="課題① 概要説明・グリーンバック切り抜き編">①グリーンバック</a><a href="../week1/w1_k2.html" title="課題② 通常・ツッコミテロップ編">②通常・ツッコミ</a><a href="../week1/w1_k3.html" title="課題③ 右上・自己紹介テロップ編">③右上・自己紹介</a><a href="../week1/w1_k4.html" title="課題④ 左上テロップ編">④左上</a></span><span class="grp"><span class="lbl">WEEK2</span><a href="w2_k1.html" title="課題① 通常・強調テロップ編">①通常・強調</a><a href="w2_k2.html" title="課題② 自己紹介テロップ編">②自己紹介</a><span class="cur" aria-current="page" title="課題③ 特殊テーマ・上部テロップ編">③特殊・上部</span></span></div><div class="wrap" id="root"></div></main>
+<div id="lb"><img id="lbImg" alt=""><p id="lbCap"></p></div>
+
+<script>
+var VIDEO_ID = "7lgz_FPxHtg";
+var STORE_KEY = "zaishin_k3_steps_v1";
+
+var chapters = [
+  {id:"A", title:"A 特殊テロップ（赤い「テーマ」の帯）を作る", range:"元動画 0:00〜4:57", lead:"長方形を描いて、シアー（斜めに傾ける）・フィレット（角の丸み）・ドロップシャドウ（影）で形を作り、最後に文字を入れます。この章がいちばん長く、あとの上部テロップはこの応用です。"},
+  {id:"B", title:"B 上部テロップ（右上のボックスと左上のタイトル帯）を作る", range:"元動画 4:58〜8:24", lead:"右上の白いボックスは「角丸＋内側の影」、左上のタイトル帯は「角丸＋シアー」の合わせ技です。A章でやったことの組み合わせです。"},
+  {id:"C", title:"C 課題の提出方法", range:"元動画 8:25〜8:56", lead:"作ったテロップをスクリーンショットにして、ドキュメントに貼って提出します。PSDファイルも一緒に出します。"},
+  {id:"D", title:"D 完成チェックリスト", range:"", lead:""}
+];
+
+/* t: 元動画の秒数。imgs: [画像ファイル名(拡張子なし), キャプション]
+   vals=画面で読み取れた値(動画の例) / eye=お手本と見比べて調整 / term=用語 / tips=注意点 */
+var steps = [
+/* ---------- A 特殊テロップ ---------- */
+{ch:"A", title:"お手本のテロップと、これから作るものを確認する", t:[0,3],
+ ops:["出題で渡されたPSDファイルをPhotoshopで開く（動画のタブには「【特殊テロップ】テンプレ講座.psd」と出ている）。","右下の「レイヤー」パネルを見る。一番上に「お手本」レイヤー（お手本チャンネルの画面）がある。この上に自分でテロップを作って重ねていく。","最初に作るのは「特殊テロップ」。赤い帯に白抜きの「テーマ」の文字、右に白い角丸のパネルがつくデザイン。","青い三本線（／／／）は、課題①の自己紹介テロップで作ったものを流用できる、と動画で話している。"],
+ imgs:[["01a","Photoshopでお手本のレイヤーを開いたところ"],["01b","ほぼ完成した特殊テロップ（動画 4:46 ごろ）"]],
+ term:["お手本レイヤー：お手本チャンネルの画面を貼ったレイヤー。上に自分のテロップを重ねて、見比べながら合わせます。","シアー：図形を平行四辺形のように斜めに傾ける変形。","フィレット：角の丸み。Photoshopでは「角丸」の半径のことです。"],
+ tips:["この動画で使っているソフトは Photoshop です（Premiere Pro ではありません）。","テロップの文字は動画ごとに変わるので、実務ではPremiere Pro上で文字を入れるほうが使いやすい、と動画で話しています。この課題は提出用に、Photoshopの中で文字まで入れます。"]},
+
+{ch:"A", title:"長方形ツールで、赤い長方形を描く", t:[6,12,17],
+ ops:["ツールバーから「長方形ツール」を選ぶ。","お手本の赤い帯（「テーマ」と書いてある所）の上で、ドラッグして長方形を描く。","塗りの色を赤にする。"],
+ imgs:[["02a","長方形をドラッグして描いているところ（赤い四角が出る）"]],
+ tips:["シアーをかける図形は、お手本の「上の辺の長さ」を目安に長方形の幅を決めると、間違いが起きにくい（動画の説明）。","シアーの範囲がキャンバス（画面）からはみ出すと、端が切れてしまうので気をつける（動画の説明）。","傾け具合の目安は「グリッドの半分くらい」と話している（字幕）。次の手順のシアーの画面で確認してください。"],
+ eye:["長方形の大きさと位置は、お手本の赤い帯と重ねて見比べて合わせる。"]},
+
+{ch:"A", title:"メニュー「フィルター > 変形 > シアー」を選ぶ", t:[19,22],
+ ops:["描いた長方形のレイヤーを選んだまま、上のメニュー「フィルター」を開く。","「変形」にマウスを合わせて、出てくる一覧から「シアー…」を選ぶ。","「このシェイプレイヤーは、あらかじめラスタライズするか、スマートオブジェクトに変換する必要があります。」と出る。「スマートオブジェクトに変換(C)」を押す。"],
+ imgs:[["03a","フィルターのメニューで「変形」にマウスを合わせたところ"],["03b","「スマートオブジェクトに変換(C)」を押す（マウスが重なっているボタン）"]],
+ term:["スマートオブジェクト：あとから設定を直せる状態で包んだレイヤー。シアーをかけたあとも、レイヤーパネルに「スマートフィルター → シアー」と出て、設定をやり直せます。"],
+ tips:["長方形のままのシェイプには、シアーのようなフィルターを直接かけられません。そのため「スマートオブジェクトに変換」を選びます。「ラスタライズ」だと、あとから形を編集できなくなります（ダイアログの注意書きより）。"]},
+
+{ch:"A", title:"シアーのダイアログで、斜めに傾ける", t:[25,27,31],
+ ops:["「シアー」のウィンドウが開く。左上の四角い升目の中に、縦の線が入っている。","線の上の点と下の点を、左右にドラッグして斜めの線にする。右下のプレビューに、傾いた形が出る。","お手本の赤い帯と同じ向き・同じくらいの傾きに見えたら、右上の「OK」を押す。","赤い長方形が、平行四辺形のように斜めになる。"],
+ imgs:[["04a","シアーのダイアログ。線を斜めにして、プレビューで確認する"],["04b","シアーをかけた後の赤い帯"]],
+ vals:["「未定義領域」：「ラップアラウンド（巻き戻す）」を選んだ状態（動画の例）"],
+ tips:["シアーが使いにくい・見つからないときは、Ctrl+T（Macは Cmd+T）で自由変形にして、Controlキーを押しながらクリック（2本指クリック。Windowsの右クリック）→「ゆがみ」でも斜めにできます。","これは出題文の補足です。動画では上のフィルターの「シアー」を使っています。"],
+ eye:["傾けた量の数字は画面から読み取れませんでした。お手本の赤い帯の斜めの角度と見比べて調整してください。"]},
+
+{ch:"A", title:"後ろに置く、細長い赤い帯を描く", t:[34,38,41],
+ ops:["もう一度「長方形ツール」で、赤い帯の上にのる細長い長方形を描く（お手本の赤い帯の上に、細く飛び出している部分）。","「後ろのレイヤーに入れる」ので、動画では少し大きめ（長め）に作っている。","右の「プロパティ」パネルの「塗り」を赤にして、赤い帯と同じ色にする。"],
+ imgs:[["05a","細長い長方形を描いて、プロパティで色を選んでいる"],["05b","「シェイプのプロパティ」。W・Hが大きさ、X・Yが位置"]],
+ vals:["W 576px／H 44px／X 304px／Y 704px（動画の例）"],
+ term:["プロパティパネル：長方形を選ぶと「シェイプのプロパティ」に、W（幅）・H（高さ）・X・Y（位置）や角丸の数字が出る場所。"],
+ eye:["長さ・位置は、お手本と重ねて見比べて合わせる。"]},
+
+{ch:"A", title:"細長い帯にも、同じシアーをかける", t:[44,50,56],
+ ops:["細長い長方形のレイヤーを選ぶ。","メニュー「フィルター > 変形 > シアー」を選ぶ（スマートオブジェクトの確認が出たら、同じく「スマートオブジェクトに変換」を押す）。","1つ目の赤い帯と同じ向き・同じくらいの傾きにして「OK」。","2つの赤い帯がそろって、お手本と同じ形になる。"],
+ imgs:[["06a","メニュー「フィルター」の「変形」にマウスを合わせたところ"],["06b","斜めになった細い帯が、赤い帯の上にそろった"]],
+ tips:["動画では「同じくかけます」と話しています。傾きがずれると見た目が崩れるので、1つ目と同じ向き・同じ量にします。","フィルターメニューの一番上には、前回使った「シアー（Alt+Ctrl+F）」が出ています。ここからもう一度開けます（動画のメニュー画面で確認）。","Macでは、Alt→Option・Ctrl→Commandの読み替えどおり Option+Command+F にあたります（Macの実際のメニュー表示は、筆者がまだ確認していません）。","シアーの代わりに Ctrl+T →右クリック →「ゆがみ」でも傾けられます（出題文の補足）。Mac: Command+T → Controlキーを押しながらクリック（または2本指クリック）→「ゆがみ」。"]},
+
+{ch:"A", title:"白い長方形を描く", t:[60,66,70],
+ ops:["「長方形ツール」で、お手本の白いパネル（タイトル文字がのる部分）の上に、白い長方形を描く。","プロパティパネルの「塗り」を白にする。","W・H・X・Yの数字で、大きさと位置を整える。"],
+ imgs:[["07a","白い長方形を、お手本の白いパネルに重ねたところ"],["07b","このときのシェイプのプロパティ"]],
+ vals:["W 1665px／H 252px／X 195px／Y 753px（動画の例）"],
+ eye:["大きさ・位置は、お手本と見比べて合わせる。"]},
+
+{ch:"A", title:"フィレットを最大にして、両端が丸いパネルにする", t:[69,73],
+ ops:["白い長方形を選んだまま、プロパティパネルの下のほう「アピアランス」を見る。","四隅の「角丸（フィレット）」の数字欄（画像の赤枠）に、同じ数字を入れる。4つは鎖のマークでつながっていて、1つ入れると全部が変わる。","動画では最大の「126px」（高さ252pxのちょうど半分）にしている。両端が完全な半円になる。"],
+ imgs:[["08a","四隅のフィレット欄（赤枠）。4つとも126px"],["08b","両端が丸くなった白いパネル"]],
+ vals:["フィレット（角丸）：四隅とも126px（動画の例。高さ252pxの半分＝最大）"],
+ tips:["「片側だけ丸いパネル」は、両端をいったん丸くして、左側の丸い端を赤い帯で隠して作っています（次の手順で順番を整えます）。"]},
+
+{ch:"A", title:"レイヤーの順番を整える", t:[76,78,82],
+ ops:["レイヤーパネルを見て、上から「赤い帯」「細長い赤い帯」「白いパネル」「お手本」の順に並べ替える（レイヤーをドラッグして入れ替える）。","左側の丸い端が赤い帯に隠れ、右側だけが丸いパネルに見えたら成功。"],
+ imgs:[["09a","白いパネルが赤い帯の後ろに入り、左端が隠れた"],["09b","レイヤーパネル。上から長方形4・5・6、その下に「お手本」"]],
+ vals:["レイヤー名の例：赤い帯＝長方形 4／細長い帯＝長方形 5／白いパネル＝長方形 6（動画の例）"],
+ tips:["レイヤー名は描いた順に自動で付く連番なので、自分の画面では番号が違っていて構いません。順番（上から赤い帯→細長い帯→白いパネル）が合っていればOKです。"]},
+
+{ch:"A", title:"赤い帯に、ドロップシャドウ（影）をつける", t:[85,88,100],
+ ops:["レイヤーパネルで、赤い帯のレイヤー（動画では「長方形 4」）を選ぶ。","「レイヤースタイル」を開く（レイヤーをダブルクリック。または、パネル下の「fx」ボタン →「ドロップシャドウ…」）。","左の一覧の「ドロップシャドウ」にチェックを入れて、右の数字を設定する（下の「動画の例」）。","右上の「OK」を押す。"],
+ imgs:[["10a","レイヤースタイルのドロップシャドウ。不透明度30%と入力しているところ"],["10b","影がついて、赤い帯が白いパネルから少し浮いて見える"]],
+ vals:["描画モード：通常／不透明度：30％／角度：155°／距離：20px／スプレッド：6％／サイズ：27px（動画の例）"],
+ term:["ドロップシャドウ：図形の後ろに落ちる影。","距離：影が図形からどれだけ離れるか。スプレッド：影の濃い部分の広がり。サイズ：影のぼかしの大きさ。"],
+ tips:["この影は、あとの手順（19）で「濃すぎる」として数字を下げます。いったんここでは動画と同じ数字で作って大丈夫です。"]},
+
+{ch:"A", title:"青い三本線を持ってきて、右上に置く", t:[104,112,132],
+ ops:["課題①の自己紹介テロップの中にある、青い三本線（／／／）のレイヤーを使う（動画のレイヤー名は「長方形 3」「長方形 3 のコピー」「長方形 3 のコピー 2」の3本）。","3本のレイヤーを選んでグループにまとめ、「青三本線」という名前にする（動画のレイヤーパネルで、グループ1 →「青三本線」と変わっている）。","このグループを、特殊テロップの白いパネルの右上あたりへ持ってくる。","Ctrl+T（Mac: Command+T。自由変形）で、大きさと位置をお手本の三本線に合わせて、Enter（MacはReturn）で確定する。"],
+ imgs:[["11a","レイヤーパネルに、三本線のグループ（グループ1 → 「青三本線」）がある"],["11b","三本線をパネルの右上に置いて、自由変形で大きさを合わせている"]],
+ tips:["青い三本線は新しく描かずに、課題①で作ったものを流用する（動画の最初の説明）。"],
+ eye:["三本線の大きさ・位置は、お手本と見比べて合わせる。"]},
+
+{ch:"A", title:"「テーマ」の文字を入れる", t:[133,146,158],
+ ops:["ツールバーの文字ツール（T）を選ぶ。","赤い帯の上をクリックして、「テーマ」と入力する。","「文字」パネルで、フォント・太さ・サイズ・色を設定する（下の「動画の例」）。","文字レイヤーを、レイヤーパネルの一番上に持ってくる。"],
+ imgs:[["12a","「テーマ」の文字が赤い帯にのった。レイヤーパネルでは文字レイヤーが一番上"],["12b","「文字」パネル。フォントM+ 1p、太さbold、色は白"]],
+ vals:["フォント：M+ 1p／太さ：bold／サイズ：306.25pt／行送り：420.34pt／カーニング：オプティカル／トラッキング：-50／色：白（動画の例）"],
+ term:["行送り：行と行の間隔。","トラッキング：文字と文字の間隔をまとめて変える数字。マイナスにすると詰まる。"],
+ tips:["文字レイヤーは一番上に置く。文字にはシアーを「あえてかけていない」（動画の説明）。","字幕（自動字幕）では「スラ1pのボールド」と出ますが、画面で確認できた表示は「M+ 1p」の「bold」です。","フォント名（M+ 1p）の見た目が、お手本の文字と合っているか見比べて確認してください。"],
+ eye:["文字パネルの「斜体」ボタン（Tが斜めのボタン）が押されているように見えます。お手本の文字が斜めなら、見比べて同じように入れてください。"]},
+
+{ch:"A", title:"中央のタイトル文字を入力する（文字色は少し薄い黒）", t:[167,183,188,262],
+ ops:[{"t":"文字ツールで、白いパネルの上をクリックして、タイトルを入力する。","n":"補足：動画の例は、タイトル「【24時間ジム5選】筋トレ初心者の選び方！」と、2行目「トレーナーオススメ種目・マシン」。"},"文字の色は、真っ黒ではなく少し薄い黒にする。","「文字」パネルで、フォント・太さ・サイズなどを合わせる（下の「動画の例」）。"],
+ imgs:[["13a","タイトルを入力して、大きく表示されている状態"],["13b","のちの場面で映った「文字」パネル（タイトル文字の設定）"]],
+ vals:["フォント：M+ 1p／太さ：bold／サイズ：153.41pt／行送り：210.56pt／トラッキング：25（動画の例。後の場面で映った値）","文字色：少し薄い黒（画面の色見本はおよそ #1d1d1d。動画の画質からの近似値）"],
+ tips:["動画ごとに変わる文字は、実務ではPremiere Pro上で作るほうがよい。ここは提出用に入れています（動画の説明）。"]},
+
+{ch:"A", title:"文字に、白い境界線（ふちどり）をつける", t:[192,200,203],
+ ops:["文字レイヤーの「レイヤースタイル」を開く。","左の一覧の「境界線」にチェックを入れる。","右でサイズ・位置・不透明度・カラーを設定する（下の「動画の例」）。","右上の「OK」を押す。"],
+ imgs:[["14a","境界線の設定。サイズ（赤枠）と不透明度を入力している"],["14b","文字のまわりに白いふちどりがついた"]],
+ vals:["サイズ：8px（初期値の3から変更）／位置：外側／描画モード：通常／不透明度：100％（73％から変更）／カラー：白（動画の例）"],
+ term:["境界線：文字や図形のまわりのふちどり。"]},
+
+{ch:"A", title:"文字のサイズ・位置を、お手本に合わせる", t:[206,212],
+ ops:["お手本の文字と見比べて、文字の大きさを合わせる（Ctrl+T（Mac: Command+T）で拡大縮小するか、「文字」パネルのサイズの数字を変える）。","字と字の間隔が違うと感じたら、カーニング／トラッキングの数字も合わせる（動画では「カーニングが違う」と話している）。","1行目・2行目を、お手本の文字の上に重ねて位置を合わせる。"],
+ imgs:[["15a","自由変形のハンドルで、文字をお手本の位置に合わせている"]],
+ eye:["文字のサイズ・間隔・位置は、お手本と重ねて見比べて合わせる。"]},
+
+{ch:"A", title:"文字に、ドロップシャドウ（影）をつける", t:[214,218,224,273],
+ ops:["文字レイヤーのレイヤースタイルを開く。","左の一覧の「ドロップシャドウ」にチェックを入れる。","「薄くかけたほうがおしゃれになる」と動画で話している。距離を縮めて、不透明度を下げて薄くする。","右上の「OK」を押す。"],
+ imgs:[["16a","文字レイヤーのレイヤースタイル。左の一覧から「ドロップシャドウ」を選ぶ"],["16b","ドロップシャドウの設定。不透明度を入力しているところ"]],
+ vals:[{"t":"このとき映った値（動画の例）：","l":["角度155°","距離4px","スプレッド6％","サイズ27px","不透明度54％"],"f":"あとの手順20で、距離・スプレッド・サイズをさらに変えます。"}],
+ tips:["影は濃くするとお手本から離れてしまいます。薄めから始めて、お手本と見比べながら濃さを足してください。"]},
+
+{ch:"A", title:"3行目（店名の行）の文字を作る", t:[230,237,244],
+ ops:["文字ツールで、3行目「チョコザップ/エニタイムフィットネス/フィットイージー/FIT24/JOYFIT」を入力する。","最初は大きいので、Ctrl+T（Mac: Command+T）の自由変形で小さくして、お手本の3行目に重ねる。","1行目と同じ境界線・ドロップシャドウを入れる（レイヤーパネルに「効果 → 境界線・ドロップシャドウ」と出る）。"],
+ imgs:[["17a","3行目の文字を自由変形で小さくしているところ"],["17b","3行がそろった特殊テロップ"]],
+ eye:["3行目の文字サイズ・位置は、お手本と見比べて合わせる。"]},
+
+{ch:"A", title:"お手本を非表示にして、図形のすき間を確認する", t:[244,250,254],
+ ops:["レイヤーパネルの「お手本」レイヤーの目玉（表示のマーク）をクリックして、オフにする。","自分で作った図形だけを見て、赤い帯・細長い赤い帯・白いパネルの間に、すき間や段差がないか確認する。","くっついていない部分があれば、図形を動かして重ねる（動画の説明：「くっついていないので気持ち悪い。まず被せる」）。"],
+ imgs:[["18a","お手本を消して確認しているところ"],["18b","細長い赤い帯を動かして、赤い帯につなげている"]],
+ tips:["画面の後ろに見える「ざいしん」の自己紹介テロップは、課題①の素材（別のレイヤー）です。この手順では気にしなくて大丈夫です。"]},
+
+{ch:"A", title:"赤い帯の影が濃すぎるので、薄くする", t:[254,258,260],
+ ops:["赤い帯のレイヤー（長方形 4）のレイヤースタイルを開く。","「ドロップシャドウ」を選ぶ。","距離を小さくして、影を赤い帯に近づける。","不透明度を下げて、影を薄くする（動画の説明：「濃すぎて浮いちゃっている」）。","右上の「OK」を押す。"],
+ imgs:[["19a","赤い帯のドロップシャドウ。不透明度を19に、距離は9に下げた"],["19b","影を調整したあとのレイヤーパネル"]],
+ vals:["距離：20px → 9px／不透明度：30％ → 19％（動画の例。角度155°・スプレッド6％・サイズ27pxは同じ）"]},
+
+{ch:"A", title:"文字の影を仕上げて、特殊テロップを完成させる", t:[266,273,279,286],
+ ops:["1行目の文字（「【24時間ジム5選】…」）のレイヤースタイルを開き、「ドロップシャドウ」の数字を整える（下の「動画の例」）。","2行目・3行目の文字にも、同じように影を入れる。","表示を引いて（全体が見える大きさにして）、お手本と見比べる。違和感がなければ完成。"],
+ imgs:[["20a","1行目の文字の影。サイズ（赤枠）を18に変えているところ"],["20b","影までついて、特殊テロップの完成に近づいた画面"]],
+ vals:["1行目の文字の影（最終に近い値・動画の例）：不透明度54％／角度155°／距離13px／スプレッド0％／サイズ18px"],
+ eye:["動画では、最初は影を近く・薄くしています（距離4px。手順16）。",{"t":"仕上げで、次の値に変えています。","l":["距離13px","スプレッド0","サイズ18px"]},"途中で数字が変わるので、数字よりも、お手本と見比べて自然な影に合わせてください。"]},
+
+/* ---------- B 上部テロップ ---------- */
+{ch:"B", title:"右上のボックス用に、長めの白い長方形を描く", t:[298,304,310,316],
+ ops:["上部テロップ用のPSDを開く（動画のタブは「【上部テロップ】テンプレ講座.psd」）。","「長方形ツール」で、お手本の右上のボックス（「筋トレ初心者の選び方」の箇条書きがのる白い箱）の上に、白い長方形を描く。","あとで行が増えても直しやすいように、「めっちゃ長めに作っておく」（動画の説明）。長さは、あとから変えられる。"],
+ imgs:[["21a","右上に、白い長方形を描いたところ"],["21b","長方形の大きさを調整している"]],
+ tips:["最初に長めに作っておくと、文字が増えたときに長方形だけ引き伸ばして対応できて便利、と動画で話しています。"],
+ eye:["ボックスの位置と大きさは、お手本と見比べて合わせる。"]},
+
+{ch:"B", title:"フィレット（角の丸み）を40px前後にする", t:[317,320,323],
+ ops:["白い長方形を選んで、プロパティパネルの「アピアランス」を見る。","四隅の「角丸（フィレット）」の数字欄に、40と入力する（4つは鎖のマークでつながっている）。","動画では「厳密じゃなくていい」と話している。お手本の丸みに近づける。"],
+ imgs:[["22a","四隅の角丸の数字。4つとも40px"],["22b","角が丸くなった白いボックス"]],
+ vals:["フィレット（角丸）：四隅とも40px（動画の例）"]},
+
+{ch:"B", title:"「シャドウ（内側）」で、ふちをうっすら赤くにじませる", t:[327,330,334,338],
+ ops:["レイヤースタイルを開き、左の一覧の「シャドウ（内側）」にチェックを入れる。","右の設定を整える（下の「動画の例」）。","影の色（描画モードの右にある黒い四角）をクリックして、カラーピッカーを開く。","色を赤系にして「OK」を押す。もう一度、レイヤースタイルの「OK」。"],
+ imgs:[["23a","シャドウ（内側）の設定。サイズ（赤枠）を入力している"],["23b","影の色を赤系にしている（カラーピッカー）"]],
+ vals:["描画モード：乗算／不透明度：35％／角度：90°（包括光源を使用：オン）／距離：0px／チョーク：0％／サイズ：18px（動画の例）","影の色：#de213d（R222・G33・B61）（動画の例）"],
+ term:["シャドウ（内側）：図形の内側のふちに入る影。ふちの色づけに使える。","チョーク：影の濃い部分の広がり。"],
+ tips:["お手本のボックスは、ふちがうっすら赤くにじんで見えます。「一番気になるのは内側シャドウ」と動画で話しています。"]},
+
+{ch:"B", title:"ボックスの中に、文字を入れる", t:[341,346,349,358],
+ ops:[{"t":"文字ツールで、ボックスの中をクリックして、箇条書きの文字を入力する。","n":"補足：動画の例は、次のような文字など。","l":["「筋トレ初心者の選び方」","「24時間ジムを」","「初心者が使う際の注意点」"]},"「文字」パネルで、フォント・太さ・サイズ・行送りを合わせる（下の「動画の例」）。","文字がボックスの中におさまるように、位置を整える。"],
+ imgs:[["24a","動画内の注意書き。文字は「スクリーンショットを撮るために一旦Photoshopで入れている」"],["24b","「文字」パネル。フォントM+ 1p、太さmedium"]],
+ vals:["フォント：M+ 1p／太さ：medium／サイズ：108.93pt → 107.25pt／行送り：149.52pt → 141pt／トラッキング：25（動画の例。途中で変えている）"],
+ tips:["動画には「※スクリーンショットを撮るために一旦Photoshopで入れてます」という注意書きが出ます。実務では、こういう文字はPremiere Proで入れる前提で作ります。","右上のボックスの文字は、お手本のように斜めに見えます。文字パネルの「斜体」ボタンが押されているように見えます。"],
+ eye:["行間（行送り）や文字の位置は、お手本と見比べて合わせる。"]},
+
+{ch:"B", title:"見出しの行だけ、赤色にする", t:[362,364],
+ ops:["文字ツールで、見出しの行（動画の例：「筋トレ初心者の選び方」）をドラッグして選ぶ。","「文字」パネルの「カラー」の四角をクリックして、カラーピッカー（テキストカラー）を開く。","赤を入力して「OK」を押す。"],
+ imgs:[["25a","カラーピッカー。現在の色（少し薄い黒）から、赤へ変えている"],["25b","見出しが赤になった右上のボックス"]],
+ vals:["赤の色コード：#e12440（R225・G36・B64）（動画の例）"],
+ eye:["赤の色味は、お手本と見比べて合わせる。"]},
+
+{ch:"B", title:"左上のタイトル帯：赤い細長い帯を描く", t:[385,391,398],
+ ops:["「長方形ツール」で、お手本の左上のタイトル帯の下にある、赤い細長い帯（「コンプレックス解消トレーナー」がのる部分）の上に、細長い長方形を描く。","塗りを赤にする。","プロパティパネルのフィレット（角丸）を最大にして、両端を丸くする。"],
+ imgs:[["26a","細長い長方形を描いて、色を選んでいる"],["26b","赤い細長い帯の両端が丸くなった"]],
+ tips:["最大のフィレットは「図形の高さの半分」の数字です。ステップ8と同じやり方です。"],
+ eye:["帯の長さ・位置は、お手本と見比べて合わせる。"]},
+
+{ch:"B", title:"左上のタイトル帯：白い長めの長方形を描く", t:[400,404,409,412],
+ ops:["「長方形ツール」で、白い長めの長方形を描く。","動画では「編集しやすいよう、やや長めに作る」と話している。","塗りを白にする。"],
+ imgs:[["27a","白い長方形を、タイトル帯の位置に描いているところ"]],
+ tips:["あとで文字の長さに合わせて直せるよう、少し長めに作っておきます。"]},
+
+{ch:"B", title:"フィレットをかけてから、シアーをかける", t:[409,415,418,424],
+ ops:["白い長方形を選び、プロパティパネルで角丸（フィレット）をかける（動画の例のフィレットの値は画面から読み取れませんでした）。","メニュー「フィルター > 変形 > シアー」を選ぶ。メニューの一番上にある、前回使った「シアー」を選んでもよい。","傾きを、お手本のタイトル帯と合わせて「OK」。"],
+ imgs:[["28a","フィルターメニュー。一番上に前回使った「シアー（Alt+Ctrl+F）」、その下に「変形」"],["28b","フィレットとシアーの合わせ技になった白い帯"]],
+ tips:["「フィレットとシアーの合わせ技です」と動画で話しています。順番はフィレットが先、シアーが後です（シアーをかけるとスマートオブジェクトになり、プロパティの角丸が使えなくなるため）。","シアーの代わりに、Ctrl+T →右クリック →「ゆがみ」でも傾けられます（出題文の補足）。Mac: Command+T → Controlキーを押しながらクリック（または2本指クリック）→「ゆがみ」。","メニューの「シアー（Alt+Ctrl+F）」は、Macでは Alt→Option・Ctrl→Commandの読み替えどおり Option+Command+F にあたります（Macの実際のメニュー表示は、筆者がまだ確認していません）。"],
+ eye:["フィレットの数字・傾け具合は画面から読み取れませんでした。お手本と見比べて合わせてください。"]},
+
+{ch:"B", title:"左上のタイトル帯に、文字を入れる（1行にまとめる）", t:[426,430,436,444],
+ ops:["文字ツールで、白い帯の上をクリックして、タイトルを入力する（動画の例：「【24時間ジム5選】筋トレ初心者の選び方！」）。","「文字」パネルで、フォント・太さ・サイズを設定する（下の「動画の例」）。","最初は2行になってしまうので、「本当は1行の方がいい」と話して、1行にまとめている。"],
+ imgs:[["29a","タイトルを入力した直後。文字が大きく、2行になっている"],["29b","「文字」パネル。フォントM+ 1p、太さbold、色は少し薄い黒"]],
+ vals:["フォント：M+ 1p／太さ：bold／サイズ：181.44pt／行送り：249.04pt／トラッキング：25／色：少し薄い黒（動画の例）"]},
+
+{ch:"B", title:"文字を、帯の余白の真ん中に置く", t:[442,448,451],
+ ops:["文字のサイズを小さくして、白い帯におさまるようにする。","文字の左右・上下の余白が同じになるように、位置を動かす。","動画では「基本的に文字は余白の中央に配置します」と話している。"],
+ imgs:[["30a","文字を小さくして、帯の中に入れているところ"],["30b","帯の中央に、1行で置いた状態"]],
+ tips:["「コンプレックス解消トレーナー」の文字も同じ考え方で、赤い帯の中央に置きます（動画の説明）。"],
+ eye:["文字のサイズは、お手本と見比べて合わせる。"]},
+
+{ch:"B", title:"赤い帯に、「コンプレックス解消トレーナー」の文字を入れる", t:[457,462,470],
+ ops:["文字ツールで、赤い細長い帯の上に「コンプレックス解消トレーナー」と入力する。","文字の色を白にする（カラーピッカー（テキストカラー）を開いて、白を選ぶ）。","タイトルの文字より一回り小さくして、赤い帯の中央に置く。"],
+ imgs:[["31a","カラーピッカーで、文字の色を白にしている"],["31b","赤い帯に白い文字がのった上部テロップ"]],
+ vals:["文字色：白（#ffffff）（動画の例）"],
+ tips:["動画では、文字の太さ（スタイル）の一覧を開いて選んでいます。「ボールドでもおしゃれ」と話しています（字幕より）。"],
+ eye:["最終的な太さの名前は画面から読み取れませんでした。文字のサイズ・太さは、お手本と見比べて合わせてください。"]},
+
+{ch:"B", title:"青い丸を3つ、タイトル帯の右に足す", t:[471,480,489],
+ ops:["お手本には、タイトル帯の上に青い小さな丸（「●●●」）が並んでいる。動画では「あとの丸がない」と気づいて追加している（字幕より）。","丸のシェイプを作り、プロパティパネルで大きさ・位置を決める（下の「動画の例」）。","「塗り」の色をクリックして、カラーピッカー（「べた塗り」）で紺色〜青系の色にする。","お手本と同じ数・同じ間隔で、丸を並べる。"],
+ imgs:[["32a","丸のシェイプのプロパティ。W・Hとも15px、塗りの色を選ぶところ"],["32b","丸が並んだ状態（拡大表示）"]],
+ vals:["丸の大きさ：W 15px／H 15px（動画の例）","丸の色：R62・G64・B105（#3e4069に当たる紺色。動画のカラーピッカーの表示より）"],
+ tips:["丸の作り方（どのツールで描くか）は、動画ではほとんど映っていません。お手本の丸と同じ形になるように、プロパティの数字で整えてください。","1つ作ってから複製して並べると、大きさがそろって早い。"],
+ eye:["丸の数・間隔・位置は、お手本と見比べて合わせる。"]},
+
+{ch:"B", title:"完成を確認する", t:[497,500],
+ ops:["お手本と見比べて、右上のボックス・左上のタイトル帯・赤い帯の文字・青い丸の位置と大きさを確認する。","表示を引いて、全体を見る。","違和感がなければ、上部テロップの完成。"],
+ imgs:[["33a","完成した上部テロップ（左上のタイトル帯と、右上のボックス）"]],
+ tips:["動画では、ここまでできたら「提出のやり方まで、このまま録画していきます」と話して、次の提出方法へ進みます（字幕より）。"]},
+
+/* ---------- C 提出 ---------- */
+{ch:"C", title:"テロップごとに、書き出し形式でJPGのスクショを作る", t:[505,512,516,520],
+ ops:["レイヤーパネルで、見せたいテロップのグループだけ目玉をオンにする（動画のレイヤー：「上部テロップ」「特殊テロップ」「自己紹介テロップ」）。","メニュー「ファイル > 書き出し > 書き出し形式…」を開く。","フォーマットがJPGになっていることを確認して、「書き出し」を押す。","動画では「上部テロップ → 特殊テロップ → 自己紹介テロップ」の順に、それぞれスクショを作っている。"],
+ imgs:[["34a","「ファイル > 書き出し > 書き出し形式…」のメニュー。右のレイヤーパネルにグループがある"],["34b","「書き出し形式」のウィンドウ。JPG・1890×1063px"]],
+ vals:["書き出し形式：JPG／幅1890px×高さ1063px／拡大・縮小100％（動画の例）"],
+ tips:["レイヤーのグループ名は、自分の課題PSDに合わせてください。"]},
+
+{ch:"C", title:"ドキュメントに貼って提出する。PSDも一緒に納品する", t:[524,528,531],
+ ops:["提出用のドキュメント（動画では「【動画デザインPRO】テンプレ提案ドキュメント」）を開く。","各テロップの書き出したスクショを、ドキュメントの該当する場所に貼る。動画では「上部テロップ・特殊テロップ・自己紹介テロップ・通常テロップ・ツッコミテロップ」を貼ったら完成、と話している。","ドキュメントを提出する。","PSDファイルも一緒に出す（動画の注意書き：「※PSDの納品も必ずお願いいたします」。PSDがあると、より細かいフィードバックができる）。"],
+ imgs:[["35a","書き出したスクショのフォルダ（左）と、貼り付け先のドキュメント（右）"],["35b","動画内の注意書き：PSDの納品も必ず"]],
+ tips:["提出先・ファイルの出し方は、出題文の指示に従ってください（動画では、ドキュメントに貼ったものを提出しています）。"]}
+];
+
+var checklist = [
+ "特殊テロップ：赤い帯・細長い赤い帯が、お手本と同じ傾き・位置になっている（シアー）",
+ "特殊テロップ：白いパネルが、右側だけ丸く見える（フィレット最大＋赤い帯で隠す）",
+ "特殊テロップ：赤い帯のドロップシャドウが濃すぎない",
+ "特殊テロップ：青い三本線が右上に置けている",
+ "特殊テロップ：「テーマ」の文字（白）が赤い帯の上にある",
+ "特殊テロップ：3行の文字に、白い境界線と薄いドロップシャドウがついている",
+ "上部テロップ：右上のボックスが、角丸＋内側のシャドウ（赤系）になっている",
+ "上部テロップ：左上のタイトル帯が、フィレット＋シアーになっている",
+ "上部テロップ：文字はボックス・帯の余白の中央に置けている",
+ "上部テロップ：赤い帯の文字（白）と、青い丸3つがある",
+ "テロップごとに書き出して、スクショをドキュメントに貼った",
+ "PSDも一緒に納品する",
+ "お手本と重ねて見て、位置・形・色・影の向きに大きなずれがない"
+];
+
+var valueRows = [
+ ["シアー：未定義領域","ラップアラウンド（巻き戻す）","4"],
+ ["細長い赤い帯（シェイプ）","W 576px／H 44px／X 304px／Y 704px","5"],
+ ["白いパネル（シェイプ）","W 1665px／H 252px／X 195px／Y 753px","7"],
+ ["白いパネルのフィレット","四隅とも126px（高さの半分＝最大）","8"],
+ ["赤い帯のドロップシャドウ（最初）","通常／不透明度30％／角度155°／距離20px／スプレッド6％／サイズ27px","10"],
+ ["赤い帯のドロップシャドウ（調整後）","不透明度19％／距離9px（ほかは同じ）","19"],
+ ["「テーマ」の文字","M+ 1p／bold／306.25pt／行送り420.34pt／トラッキング-50／白","12"],
+ ["タイトル文字（中央）","M+ 1p／bold／153.41pt／行送り210.56pt／トラッキング25／少し薄い黒","13"],
+ ["文字の境界線","サイズ8px／外側／通常／不透明度100％／白","14"],
+ ["文字のドロップシャドウ（途中）","角度155°／距離4px／スプレッド6％／サイズ27px／不透明度54％","16"],
+ ["文字のドロップシャドウ（最終に近い値）","不透明度54％／角度155°／距離13px／スプレッド0％／サイズ18px","20"],
+ ["右上ボックスのフィレット","四隅とも40px","22"],
+ ["右上ボックスのシャドウ（内側）","乗算／不透明度35％／角度90°／距離0px／チョーク0％／サイズ18px／色 #de213d","23"],
+ ["右上ボックスの文字","M+ 1p／medium／108.93pt→107.25pt／行送り149.52pt→141pt／トラッキング25","24"],
+ ["見出しの赤","#e12440","25"],
+ ["左上タイトル帯の文字","M+ 1p／bold／181.44pt／行送り249.04pt／トラッキング25／少し薄い黒","29"],
+ ["赤い帯の文字","白（#ffffff）","31"],
+ ["青い丸","W 15px／H 15px／色 R62・G64・B105","32"],
+ ["書き出し","JPG／1890×1063px／100％","34"]
+];
+var eyeRows = [
+ "シアーの傾け具合（4・6・28）","細長い赤い帯・白いパネルの色味（赤は動画では色コードが読み取れませんでした）","3行目の文字の大きさ・位置（17）","青い三本線の大きさ・位置（11）",
+ "左上タイトル帯のフィレットの数字（28）","青い丸の大きさ・色・間隔（32）","赤い帯の文字の大きさ・太さ（31）","各テロップの文字の位置と最終的なサイズ微調整"
+];
+
+/* ---------- 描画 ---------- */
+var root = document.getElementById("root");
+var tocEl = document.getElementById("toc");
+var saved = {};
+try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch (e) { saved = {}; }
+function persist() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch (e) { /* 保存できなくても表示は動く */ }
+}
+
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function fmt(sec) { return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2); }
+
+function mkItem(o) {
+  var li = el("li");
+  if (typeof o === "string") { li.textContent = o; return li; }
+  li.appendChild(document.createTextNode(o.t));
+  if (o.n) li.appendChild(el("div", "item-note", o.n));
+  if (o.l) {
+    var u = el("ul", "sub");
+    o.l.forEach(function (x) { u.appendChild(el("li", o.code ? "code" : null, x)); });
+    li.appendChild(u);
+  }
+  if (o.f) li.appendChild(el("div", "item-note", o.f));
+  return li;
+}
+
+function box(cls, label, items) {
+  var b = el("div", "box " + cls);
+  b.appendChild(el("b", "t", label));
+  if (items.length === 1 && typeof items[0] === "string") { b.appendChild(document.createTextNode(items[0])); }
+  else {
+    var ul = el("ul");
+    items.forEach(function (s) { ul.appendChild(mkItem(s)); });
+    b.appendChild(ul);
+  }
+  return b;
+}
+
+root.appendChild(el("h1", null, "ざいしんチャンネル完コピ ③特殊テーマ・上部テロップ編　操作手順"));
+
+var about = el("div", "about");
+about.appendChild(el("h2", null, "このページについて"));
+var ul0 = el("ul");
+(function () {
+  var li = el("li");
+  li.appendChild(document.createTextNode("元の動画：「ざいしんチャンネル完コピ 課題③特殊テーマ・上部テロップ編」（8分56秒）　"));
+  var a = el("a", null, "YouTubeで開く");
+  a.href = "https://youtu.be/" + VIDEO_ID; a.target = "_blank"; a.rel = "noopener";
+  li.appendChild(a);
+  ul0.appendChild(li);
+})();
+[{"t":"使うソフト：Adobe Photoshop（動画の画面で確認。この課題は Premiere Pro ではなく Photoshop で作ります）。","f":"※Photoshopの2027版の画面は、筆者が実際の画面でまだ確認していない部分です。メニューの位置や名前が違うときは、画面を見て探してください。見当たらない場合は、依頼元（案件の担当者）に確認してください。"},{"t":"Macの方へ：動画はWindows画面です。次のように読み替えてください。","l":["Ctrl→Command","Alt→Option","右クリック→Controlキーを押しながらクリック（またはトラックパッドの2本指クリック）","エクスプローラー→Finder"]},"所要時間の目安：動画を止めながら進めて、60〜90分ほど（慣れるともっと早くなります）","内容：お手本チャンネルのテロップ2種類（特殊テロップ「テーマ」・上部テロップ）を、Photoshopで再現して、スクショにして提出する","使い方：上から順に作業して、できたステップのチェックを入れてください（ブラウザに保存されます）。画像はクリックで拡大できます。"].forEach(function (s) { ul0.appendChild(mkItem(s)); });
+about.appendChild(ul0);
+about.appendChild(el("div", "key", "数値は目安です。お手本と見比べて、目で合わせるのが基本です。「動画の例」と書いてある数字は、動画の画面から読み取れた値です。読み取れなかった値は「お手本と見比べて調整」と書いています。"));
+var legend = box("tip", "このページの読み方（最初に1回だけ）", [
+  "画像は元動画（Windows・Premiere Pro 2024など）の画面です。自分の画面と少し違うことがあります。各章の最初の画像には「（クリックで拡大）」と付けています。",
+  "合格の目安：お手本を半透明で重ねて、文字の縁・影の広がりがほぼずれなければOKです。",
+  "「字幕」と書いてあるのは、YouTube動画の自動字幕のことです（聞き間違いが多いので、数字や名前は画面の表示を優先しています）。",
+  "「未確認」と書いてある部分は、筆者が実際の画面でまだ確認していない部分です。見当たらない場合は、依頼元（案件の担当者）に確認してください。",
+  {"t":"Macのキー読み替え：","l":["Ctrl→Command","Alt→Option","右クリック→Controlキーを押しながらクリック（または2本指クリック）","エクスプローラー→Finder","Backspace→Delete","Enter→Return"],"f":"詳しい表と用語集はトップページにあります。"}
+]);
+legend.style.marginLeft = "0";
+about.appendChild(legend);
+about.appendChild(el("p", null, "※ 動画の字幕（YouTubeの自動字幕）は誤認識が多いので、画面で確認できたものだけを載せています。※ スクリーンショットは元動画（お手本チャンネル）のものです。社内での学習用にだけ使ってください。"));
+root.appendChild(about);
+
+var stepNo = 0;
+var stepEls = [];
+
+chapters.forEach(function (ch) {
+  var firstImg = true;
+  var chDiv = el("section", "chapter");
+  chDiv.id = "ch-" + ch.id;
+  chDiv.appendChild(el("h2", null, ch.title));
+  if (ch.range) chDiv.appendChild(el("div", "range", ch.range));
+  if (ch.lead) chDiv.appendChild(el("p", null, ch.lead));
+  root.appendChild(chDiv);
+
+  tocEl.appendChild(el("div", "ch", ch.title));
+
+  if (ch.id === "D") {
+    var fb = el("div", "step");
+    fb.appendChild(el("h3", null, "できているか確認する"));
+    var cul = el("ul", "check");
+    checklist.forEach(function (s, i) {
+      var li = el("li");
+      var lab = el("label");
+      var cb = document.createElement("input");
+      cb.type = "checkbox"; cb.id = "chk" + i;
+      cb.checked = !!saved["chk" + i];
+      cb.addEventListener("change", function () { saved["chk" + i] = cb.checked; persist(); });
+      lab.appendChild(cb);
+      lab.appendChild(document.createTextNode(" " + s));
+      li.appendChild(lab); cul.appendChild(li);
+    });
+    fb.appendChild(cul);
+    root.appendChild(fb);
+
+    var vb = el("div", "step");
+    vb.appendChild(el("h3", null, "動画の画面から読み取れた値の一覧（動画の例）"));
+    var tbl = el("table");
+    var thead = el("tr");
+    ["項目", "値", "ステップ"].forEach(function (s) { thead.appendChild(el("th", null, s)); });
+    tbl.appendChild(thead);
+    valueRows.forEach(function (r) {
+      var tr = el("tr");
+      r.forEach(function (c) { tr.appendChild(el("td", null, c)); });
+      tbl.appendChild(tr);
+    });
+    vb.appendChild(tbl);
+    vb.appendChild(box("eye", "お手本と見比べて合わせるもの（数字が読み取れなかった）", eyeRows));
+    root.appendChild(vb);
+    var tf = el("a", null, "チェックリスト・値の一覧");
+    tf.href = "#ch-D";
+    tocEl.appendChild(tf);
+    return;
+  }
+
+  steps.forEach(function (s) {
+    if (s.ch !== ch.id) return;
+    stepNo++;
+    var id = "s" + stepNo;
+    var card = el("article", "step");
+    card.id = id;
+    var head = el("div", "step-head");
+    var cb = document.createElement("input");
+    cb.type = "checkbox"; cb.setAttribute("aria-label", "ステップ" + stepNo + "を完了");
+    cb.checked = !!saved[id];
+    cb.addEventListener("change", function () {
+      saved[id] = cb.checked; persist(); refresh();
+    });
+    head.appendChild(cb);
+    var h3 = el("h3");
+    h3.appendChild(el("span", "no", String(stepNo) + "."));
+    h3.appendChild(document.createTextNode(s.title));
+    head.appendChild(h3);
+    card.appendChild(head);
+
+    var chips = el("div", "chips");
+    s.t.forEach(function (sec) {
+      var a = el("a", "chip", "元動画 " + fmt(sec));
+      a.href = "https://youtu.be/" + VIDEO_ID + "?t=" + sec;
+      a.target = "_blank"; a.rel = "noopener";
+      chips.appendChild(a);
+    });
+    card.appendChild(chips);
+
+    if (s.ops) {
+      var ol = el("ol", "ops");
+      s.ops.forEach(function (o) { ol.appendChild(mkItem(o)); });
+      card.appendChild(ol);
+    }
+    if (s.imgs) {
+      var figs = el("div", "figs");
+      s.imgs.forEach(function (im) {
+        var fg = el("figure");
+        var img = document.createElement("img");
+        img.src = "images/k3_" + im[0] + ".jpg";
+        img.alt = im[1]; img.loading = "lazy";
+        img.addEventListener("click", function () { openLb(img.src, im[1]); });
+        fg.appendChild(img);
+        var capText = im[1];
+        if (firstImg) { capText += "（クリックで拡大）"; firstImg = false; }
+        fg.appendChild(el("figcaption", null, capText));
+        figs.appendChild(fg);
+      });
+      card.appendChild(figs);
+    }
+    if (s.term) card.appendChild(box("term", "用語メモ", s.term));
+    if (s.vals) card.appendChild(box("val", "動画の例（画面で読み取れた値）", s.vals));
+    if (s.tips) card.appendChild(box("tip", "ポイント・つまずきメモ", s.tips));
+    if (s.eye) card.appendChild(box("eye", "お手本と見比べながら調整", s.eye));
+    root.appendChild(card);
+    stepEls.push({id: id, card: card});
+
+    var ta = el("a", null, stepNo + ". " + s.title);
+    ta.href = "#" + id; ta.dataset.step = id;
+    tocEl.appendChild(ta);
+  });
+});
+
+var foot = el("footer");
+var footNav = document.getElementById("sitenav").cloneNode(true);
+footNav.removeAttribute("id");
+foot.appendChild(footNav);
+root.appendChild(foot);
+
+function refresh() {
+  var done = 0;
+  stepEls.forEach(function (o) {
+    var on = !!saved[o.id];
+    if (on) done++;
+    o.card.classList.toggle("checked", on);
+    var a = tocEl.querySelector('a[data-step="' + o.id + '"]');
+    if (a) a.classList.toggle("done", on);
+  });
+  document.getElementById("progNum").textContent = done + " / " + stepEls.length + " 完了";
+  document.getElementById("progFill").style.width = (stepEls.length ? done * 100 / stepEls.length : 0) + "%";
+}
+refresh();
+
+// ライトボックス
+var lb = document.getElementById("lb");
+var lbImg = document.getElementById("lbImg");
+var lbCap = document.getElementById("lbCap");
+function openLb(src, cap) { lbImg.src = src; lbCap.textContent = cap; lb.classList.add("open"); }
+function closeLb() { lb.classList.remove("open"); lbImg.removeAttribute("src"); }
+lb.addEventListener("click", closeLb);
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLb(); });
+
+// スマホ用の目次開閉
+var nav = document.getElementById("nav");
+document.getElementById("navToggle").addEventListener("click", function () { nav.classList.toggle("open"); });
+tocEl.addEventListener("click", function () { nav.classList.remove("open"); });
+</script>
+</body>
+</html>

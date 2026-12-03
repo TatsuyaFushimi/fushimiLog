@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WEEK1 課題① 概要説明・グリーンバック切り抜き編 手順</title>
+<style>
+:root{
+  --bg:#14161a; --panel:#1c1f25; --panel2:#232730; --line:#2f343e;
+  --text:#e8eaee; --sub:#a4abb8; --accent:#4da3ff; --accent2:#ffd54a;
+  --ok:#47c97e; --warn:#ff9f5a; --chip:#2b3a52;
+  --side:292px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:17px;line-height:1.8}
+a{color:var(--accent)}
+#progress{position:fixed;top:0;left:0;right:0;height:46px;background:#0e1013;border-bottom:1px solid var(--line);z-index:30;display:flex;align-items:center;gap:12px;padding:0 16px 0 calc(var(--side) + 20px)}
+#progress .bar{flex:1;height:10px;background:var(--panel2);border-radius:6px;overflow:hidden}
+#progress .fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .25s}
+#progress .num{font-size:14px;color:var(--sub);white-space:nowrap}
+nav#nav{position:fixed;top:46px;left:0;bottom:0;width:var(--side);overflow:auto;background:var(--panel);border-right:1px solid var(--line);padding:16px 14px 40px}
+nav#nav h2{font-size:15px;margin:0 0 10px;color:var(--accent2)}
+nav#nav .ch{margin:14px 0 4px;font-weight:700;font-size:15px;color:var(--text)}
+nav#nav a{display:block;text-decoration:none;color:var(--sub);font-size:14px;line-height:1.5;padding:4px 6px;border-radius:6px}
+nav#nav a:hover{background:var(--panel2);color:var(--text)}
+nav#nav a.done{color:var(--ok)}
+nav#nav a.done::before{content:"✓ "}
+#navToggle{display:none}
+main{margin-left:var(--side);padding:70px 28px 80px;max-width:calc(var(--side) + 980px)}
+.wrap{max-width:900px}
+h1{font-size:28px;line-height:1.4;margin:0 0 6px}
+.about{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:18px 0 10px}
+.about h2{margin:0 0 8px;font-size:19px}
+.about ul{margin:6px 0 0;padding-left:1.3em}
+.key{background:#2a2410;border:1px solid #6b5a1a;border-radius:8px;padding:10px 14px;margin-top:12px;color:#ffe9a3}
+.chapter{margin:54px 0 10px;padding-top:6px;border-top:2px solid var(--accent)}
+.chapter h2{font-size:24px;margin:10px 0 2px}
+.chapter .range{color:var(--sub);font-size:14px}
+.chapter p{margin:6px 0 0;color:var(--sub)}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:18px 0}
+.step.checked{border-color:#2d6b49;background:#1a2620}
+.step-head{display:flex;gap:12px;align-items:flex-start}
+.step-head input{width:26px;height:26px;margin-top:6px;flex:none;accent-color:var(--ok);cursor:pointer}
+.step-head h3{margin:0;font-size:20px;line-height:1.5}
+.step-head .no{color:var(--accent2);margin-right:6px}
+.chips{margin:6px 0 4px 38px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;background:var(--chip);color:#cfe3ff;text-decoration:none;font-size:13px;padding:1px 10px;border-radius:12px}
+.chip:hover{background:#38507a}
+ol.ops{margin:10px 0 6px 38px;padding-left:1.4em}
+ol.ops li{margin:4px 0}
+.figs{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 8px 38px}
+.figs figure{margin:0;flex:1 1 300px;max-width:100%}
+.figs img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;cursor:zoom-in;background:#000}
+.figs figcaption{font-size:13px;color:var(--sub);margin-top:4px;line-height:1.5}
+.box{margin:10px 0 4px 38px;padding:10px 14px;border-radius:8px;font-size:16px}
+.box b.t{display:block;font-size:13px;letter-spacing:.05em;margin-bottom:2px}
+.tip{background:#1e2c3d;border-left:4px solid var(--accent)}
+.tip b.t{color:var(--accent)}
+.val{background:#1f2c24;border-left:4px solid var(--ok)}
+.val b.t{color:var(--ok)}
+.eye{background:#33261a;border-left:4px solid var(--warn)}
+.eye b.t{color:var(--warn)}
+.term{background:#2a2438;border-left:4px solid #a58bff}
+.term b.t{color:#a58bff}
+.mac{background:#17302f;border-left:4px solid #35c2c2}
+.mac b.t{color:#35c2c2}
+.v27{background:#33203a;border-left:4px solid #e07bd1}
+.v27 b.t{color:#e07bd1}
+.box ul{margin:2px 0;padding-left:1.2em}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+.check li{margin:6px 0}
+.check label{cursor:pointer}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out;padding:20px;flex-direction:column}
+#lb.open{display:flex}
+#lb img{max-width:96vw;max-height:88vh;border-radius:6px}
+#lb p{color:#ddd;margin:10px 0 0;font-size:14px;text-align:center}
+footer{margin-top:40px;color:var(--sub);font-size:13px}
+@media (max-width:860px){
+  :root{--side:0px}
+  body{font-size:16px}
+  #progress{padding:0 12px;height:46px}
+  nav#nav{position:static;width:auto;border:0;border-bottom:1px solid var(--line);margin-top:46px;max-height:none;overflow:visible;padding:10px 16px}
+  nav#nav .toc{display:none}
+  nav#nav.open .toc{display:block;max-height:55vh;overflow:auto}
+  #navToggle{display:block;width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px}
+  main{margin-left:0;padding:16px 16px 60px}
+  .chips,ol.ops,.figs,.box{margin-left:0}
+  .step{padding:14px 14px}
+  .step-head h3{font-size:18px}
+}
+.sitenav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;max-width:900px;margin:0 0 14px;padding:8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.6}
+.sitenav .grp{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.sitenav .lbl{color:var(--sub);margin-right:2px}
+.sitenav a,.sitenav .cur,.sitenav .soon{display:inline-block;padding:1px 10px;border-radius:12px;text-decoration:none}
+.sitenav a{background:var(--chip);color:#cfe3ff}
+.sitenav a:hover{background:#38507a}
+.sitenav .cur{background:var(--accent);color:#0b1626;font-weight:700}
+.sitenav .soon{background:var(--panel2);color:#6f7684;border:1px dashed var(--line)}
+.sub{margin:4px 0 6px;padding-left:1.3em}
+ol.ops li>ul.sub li,.box ul.sub li{margin:2px 0}
+.sub li.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;color:#cfe3ff}
+.item-note{color:var(--sub);font-size:.92em;margin:2px 0}
+</style>
+</head>
+<body>
+<div id="progress"><span class="num" id="progNum">0 / 0 完了</span><div class="bar"><div class="fill" id="progFill"></div></div></div>
+<nav id="nav"><button id="navToggle" type="button">目次を開く／閉じる</button><div class="toc" id="toc"></div></nav>
+<main><div class="sitenav" id="sitenav"><a class="home" href="../index.html">トップ</a><span class="grp"><span class="lbl">WEEK1</span><span class="cur" aria-current="page" title="課題① 概要説明・グリーンバック切り抜き編">①グリーンバック</span><a href="w1_k2.html" title="課題② 通常・ツッコミテロップ編">②通常・ツッコミ</a><a href="w1_k3.html" title="課題③ 右上・自己紹介テロップ編">③右上・自己紹介</a><a href="w1_k4.html" title="課題④ 左上テロップ編">④左上</a></span><span class="grp"><span class="lbl">WEEK2</span><a href="../week2/w2_k1.html" title="課題① 通常・強調テロップ編">①通常・強調</a><a href="../week2/w2_k2.html" title="課題② 自己紹介テロップ編">②自己紹介</a><a href="../week2/w2_k3.html" title="課題③ 特殊テーマ・上部テロップ編">③特殊・上部</a></span></div><div class="wrap" id="root"></div></main>
+<div id="lb"><img id="lbImg" alt=""><p id="lbCap"></p></div>
+
+<script>
+var VIDEO_ID = "VQbpKalCrCg";
+var STORE_KEY = "w1k1-steps-v1";
+var DRIVE_URL = "https://drive.google.com/drive/folders/1GLXOiy8UtuQX_GPIjiks6bHUWYChTjFn?usp=drive_link";
+
+var chapters = [
+  {id:"A", title:"A 準備：素材・お手本・サイズ合わせ", range:"元動画 0:00〜1:38", lead:"StockSunチャンネルの作りを知り、緑の背景（グリーンバック）で撮った素材をお手本と同じ大きさ・位置に合わせます。この後のテロップづくりの土台になります。"},
+  {id:"B", title:"B Ultraキーで緑の背景を切り抜く", range:"元動画 1:41〜3:50", lead:"緑の背景を消して人物だけを残す作業です。派手な色の「カラーマット」を後ろに敷いて、切り抜きの粗を見つけながら数字を詰めていきます。"},
+  {id:"C", title:"C 背景を置いて、色味を整える", range:"元動画 3:50〜5:30", lead:"切り抜いた人物の後ろにお手本と同じ和室の背景画像を置き、Lumetriカラーで肌や明るさをなじませます。"},
+  {id:"D", title:"D 完成チェックリスト", range:"", lead:""}
+];
+
+/* t: 元動画の秒数。imgs: [画像ファイル名(w1k1_ と拡張子なし), キャプション]
+   vals=画面で読み取れた値(動画の例) / eye=お手本と見比べて調整 / term=用語 / tips=注意点
+   mac=Macでの読み替え / v27=2025以降・2027版の場合 */
+var steps = [
+/* ---------- A ---------- */
+{ch:"A", title:"StockSunチャンネルの構成要素を知る", t:[0,10,20],
+ ops:["お手本のYouTube動画を見て、どんな部品でできているかを確認する。",{"t":"動画では、構成要素として次の7つが挙げられている。","l":["自己紹介テロップ","下の通常テロップ","右上の目次テロップ","左上のサービスを訴求するテロップ","赤いツッコミテロップ","キラキラしたツッコミ・強調のテロップ","カットイン（アイキャッチ）"]},{"t":"配布素材の「お手本スクショ」フォルダには、お手本を部品ごとに撮った画像が入っている。","n":"補足：ファイル名は、画面では次のように読めた。","l":["カットイン","キラキラツッコミテロップ","ツッコミテロップ","左上、通常、右上目次","自己紹介テロップ"],"code":true}],
+ imgs:[["a1_ref","お手本のYouTube動画（Premiere Proの横に表示）"],["a1_finder","お手本スクショの一覧"],["a1_names","画像のファイル名（部品ごとに分かれている）"]],
+ tips:["この動画は、テロップそのものは作りません。冒頭で部品を紹介し、そのあとグリーンバック素材の「サイズ・色味・切り抜き」の調整をやります。","動画では、グリーンバックの使い方も覚えてほしいので、同じ素材を使って進めると話しています。"],
+ mac:["動画はWindowsの画面です。エクスプローラー＝Macでは「Finder」です。"]},
+
+{ch:"A", title:"グリーンバック素材をPremiere Proに入れる", t:[25,31,33],
+ ops:["素材フォルダを開き、緑の背景で撮った動画ファイルを探す（動画では「C0008.MP4」を使用）。","Premiere Proを開き、そのファイルをタイムライン（画面の下の編集エリア）にドラッグして置く。","空の状態のタイムラインには「メディアをここにドロップしてシーケンスを作成します」と出ている。ここに落とすと、動画に合ったシーケンス（編集用の台）が自動でできる。"],
+ imgs:[["a2_folder","素材フォルダ。緑背景の動画ファイルが並ぶ"],["a2_timeline","タイムラインに素材が置かれた状態"]],
+ term:["シーケンス：動画を並べて編集するための「台」。ここに素材を並べて書き出します。"],
+ tips:["素材フォルダ（Googleドライブ）の中に、お手本スクショ・テクスチャ・写真・イラストがあります。動画で使っているファイル名と同じとは限らないので、緑の背景で撮った動画を探してください。"],
+ mac:["動画はWindows画面です。エクスプローラー＝Finder。フォルダからPremiere Proへのドラッグ操作はMacでも同じです。"]},
+
+{ch:"A", title:"お手本のスクショをタイムラインに置く", t:[34,40,43],
+ ops:["お手本スクショのフォルダを開く。","スクショ（動画では「自己紹介テロップ」の画像）をタイムラインの、緑背景の素材より上のトラックに置く。","プログラムモニター（映像が見える画面）に、お手本が表示される。"],
+ imgs:[["a3_finder","お手本スクショのフォルダを開いたところ"],["a3_placed","スクショがタイムライン上（ピンクのクリップ）に置かれた"]],
+ tips:["お手本を上に重ねると、大きさや位置を目で比べながら合わせられます（動画の字幕でも「重ねながらやるとやりやすい」と話しています）。","この場面では画面に「Alt」キーの表示が出ています。何のための操作かは画面からは確定できませんでした。ドラッグで置くだけで構いません。"],
+ mac:["動画の「Alt」キーは、Macでは「Option」キーです。"]},
+
+{ch:"A", title:"お手本を透かして、緑の素材と見比べられるようにする", t:[47,50],
+ ops:["タイムラインでお手本のクリップをクリックして選ぶ。","画面左上の「エフェクトコントロール」パネルを開く。","「不透明度」の数字を下げて、お手本が透けるようにする。","後ろの素材（人物）が見える状態にする。"],
+ imgs:[["a4_opacity","お手本が透けて、後ろの素材と見比べられる"],["a4_opacity_c","不透明度の欄（赤枠）。数字はカーソルで隠れて読めない"]],
+ term:["エフェクトコントロール：選んだクリップの大きさ・位置・不透明度などを数字で変えるパネル。","不透明度：100％で完全に見える、下げるほど透ける。"],
+ eye:["不透明度の数字は、動画ではカーソルに隠れて読み取れませんでした。お手本と自分の素材の両方が見えるくらいに調整してください。"],
+ v27:["エフェクトコントロールの2025以降・2027での名称と位置は、筆者が実際の画面でまだ確認していない部分です。"]},
+
+{ch:"A", title:"「スケール」で人物の大きさをお手本に合わせる", t:[47,58,66],
+ ops:["タイムラインで緑背景の素材（C0008.MP4）をクリックして選ぶ。","エフェクトコントロールの「モーション」を開く。","「スケール」の数字の上を左右にドラッグして、数字を変える（直接打ち込んでもよい）。","お手本の人物と、顔の大きさが同じくらいになるまで調整する。"],
+ imgs:[["a5_scale","スケールを触りながら、お手本と重ねて見ている"],["a5_scale_c","スケールの欄（赤枠）。途中の値が126.0"]],
+ term:["スケール：画像や動画の拡大率。100が元の大きさ。","縦横比を固定：チェックが入っていると、縦と横が同じ割合で変わる（画面ではチェック済み。字幕では「ロックスケール」と聞こえる箇所）。"],
+ vals:["スケール：途中126.0 → 最終135.0（動画の例）"],
+ eye:["動画でも「およそお手本と同じくらいの大きさ」と話しています。お手本と重ねて目で合わせてください。"],
+ mac:["数字の上のドラッグはMacでも同じです。"],
+ v27:["エフェクトコントロールのモーション項目が2025以降・2027でどこにあるかは、筆者が実際の画面でまだ確認していない部分です。"]},
+
+{ch:"A", title:"「位置」の横の数字で、左右の余白を整える", t:[68,78,85],
+ ops:["「モーション」の「位置」の左の数字（横方向）を変える。","お手本の人物と重なる位置まで、左右に動かす。","左右の余白が不自然でないか確認する（動画では「右と左の余白が気持ち悪いので独自で調整」と話している）。"],
+ imgs:[["a6_pos","人物を左右に動かして位置を決めている"],["a6_pos_c","位置の横の数字（赤枠）。この時点で1083.0"]],
+ vals:["位置の横の数字：1002.0 → 1083.0（動画の例。このとき縦は543.0）"],
+ tips:["動画では、お手本そのままではなく「右に寄りすぎ」と感じて自分で寄せ直しています。完全コピーより「見て気持ちいいか」で判断してよい場面です。"]},
+
+{ch:"A", title:"人物を少し上げて、背景を見せる余裕を作る", t:[90,96],
+ ops:["「位置」の右の数字（縦方向）を変えて、人物を少し上に上げる。","動画の話：左右に空きが多いので、後ろの背景（動画では「ビジョンプロ」＝Apple Vision Proの展示物）がしっかり見えるように上げたほうがよい。",{"t":"お手本スクショを使っていたクリップは、確認が終わったら位置・不透明度が元の値に戻っているか見ておく。","n":"補足：画面では位置が960.0／540.0、不透明度が100.0％の欄に赤枠が出ていた。"}],
+ imgs:[["a7_final","お手本の透け・位置を戻し、素材の位置を決めた状態"],["a7_final_c","最終の位置とスケール"]],
+ vals:["位置：1083.0／468.0、スケール：135.0（動画の例の最終値）"]},
+
+/* ---------- B ---------- */
+{ch:"B", title:"エフェクトパネルで「Ultra キー」を探す", t:[101,106,114],
+ ops:["画面下の「エフェクト」パネルを開く。","検索欄に「ultra」と入力する（動画では「ultr」まで打つと出てくる）。","「ビデオエフェクト」→「キーイング」の中の「Ultra キー」が見つかる。","「Ultra キー」を、緑背景の素材のクリップにドラッグして当てる。"],
+ imgs:[["b1_list","エフェクトパネル。ビデオエフェクトの中を探している"],["b1_applied","Ultra キーが素材に当たり、エフェクトコントロールに出た"]],
+ term:["Ultra キー：指定した色（ここでは緑）を透明にして、背景を抜く機能。「クロマキー」と呼ばれる処理の一種。"],
+ tips:[{"t":"エフェクトコントロールに「Ultra キー」の次の項目が増えれば成功です。","l":["出力","設定","キーカラー","マットの生成","マットのクリーンアップ","スピルサプレッション","カラー補正"]}],
+ v27:["エフェクトパネルと「Ultra キー」の2025以降・2027での場所は、筆者が実際の画面でまだ確認していない部分です。"]},
+
+{ch:"B", title:"スポイトで背景の緑を取る（キーカラー）", t:[114,118,121],
+ ops:["エフェクトコントロールの「Ultra キー」の中の「キーカラー」を見つける。","キーカラーの右にあるスポイトのアイコンをクリックする。","プログラムモニターの緑の背景をクリックする。","キーカラーの四角が緑になり、背景が消える。"],
+ imgs:[["b2_before","色を取る前（キーカラーの四角が暗い）"],["b2_after","緑を取ったあと（四角が緑になった）"]],
+ tips:["動画では、字幕で「グリーンバックの暗いところを選択して」と話しています。背景の暗めの緑の部分をクリックしています。"]},
+
+{ch:"B", title:"検査用に、派手な色の「カラーマット」を作る", t:[131,138,146],
+ ops:["画面左下の「プロジェクト」パネルの空いている場所で右クリックする。","「新規項目」→「カラーマット...」を選ぶ。","出てくる設定画面でOKを押す。","「カラーピッカー」が開くので、検査用の色を選んでOKを押す（動画では赤系）。","「名前」の画面が出たら、名前を付けてOKを押す（動画では「赤マット」）。"],
+ imgs:[["b3_menu","右クリック → 新規項目 → カラーマット..."],["b3_picker","カラーピッカーで色を選ぶ"],["b3_name","名前を付ける画面"]],
+ term:["カラーマット：ただの色ベタの画像。ここでは、切り抜いた人物の後ろに敷いて、切り抜きの粗を見つけるために使います。"],
+ tips:["動画の話：背景が黒のままだと、仕上がりの良し悪しが分かりにくい。だから派手な色を後ろに置いて検査する。"],
+ mac:["右クリック → Controlキーを押しながらクリック（または2本指クリック）。","動画のメニュー名はWindowsのものです。Macでも同じ名前のはずですが、動画からは確認できません。"]},
+
+{ch:"B", title:"カラーマットを、人物の下のトラックに置く", t:[148,150,156],
+ ops:["作った「赤マット」をプロジェクトパネルからタイムラインへドラッグする。","人物の素材より「下」のトラックに置く。","プログラムモニターで、人物の後ろが赤になっていることを確認する。"],
+ imgs:[["b4_red","後ろが赤くなり、切り抜きの粗が見やすい"],["b4_dark","別の色にすると、また見え方が変わる"]],
+ tips:["人物の素材を上、カラーマットを下にするのがポイント。逆にすると、人物がマットに隠れて見えなくなります。","これはPremiere Proの一般的な仕様です。動画では口頭の説明はありません。"]},
+
+{ch:"B", title:"暗い色と明るい色の両方で、切り抜きの粗を検査する", t:[160,162,168],
+ ops:[{"t":"カラーマットの色を変える。","n":"補足：動画ではカラーピッカーが開いている。開き方は画面からは確定できないため、プロジェクトパネルのマットをダブルクリックするなど、試して探す。"},"暗い色にしたとき：白いモヤ（もやもやした白い縁）が残っていないか見る。","明るい色（動画ではピンク）にしたとき：変な影（暗い縁）が残っていないか見る。","問題が見つかった所を、次のステップから数字で直していく。"],
+ imgs:[["b5_picker","マットの色を変えるカラーピッカー"],["b5_pink","明るい色（ピンク）の背景"],["b5_dark","暗い色の背景"]],
+ tips:["動画では、はじめに暗い色で見て「モヤが残っている」→明るい部分を調整、と進めています。","検査用の色は何でも構いません。暗い色と明るい色の2パターンで見ることが大事です。"],
+ eye:["マットに使った色の数値（カラーコード）は、画面から読み取れませんでした。好みの色で大丈夫です。"]},
+
+{ch:"B", title:"「マットの生成」の数字を確認し、ハイライトを調整する", t:[172,176,180],
+ ops:["エフェクトコントロールで、緑背景の素材を選ぶ。","「Ultra キー」の「マットの生成」を開く。","明るい部分の白いモヤが気になるときは「ハイライト」の数字を下げる（動画の話：明るい部分は、大体ハイライトを下げれば解決する）。","ここでは、画面に見えた値のまま進める。"],
+ imgs:[["b6_matte","マットの生成を開いたところ"],["b6_matte_c","マットの生成の各項目。ペデスタルは途中の値（赤枠）"]],
+ term:["マットの生成：どこまでを背景（透明）として扱うかを決める項目グループ。"],
+ vals:["透明度：45.0／ハイライト：0.0／シャドウ：64.0／許容量：50.0（動画の例）"],
+ tips:["動画の字幕では「ハイライト液」と出ますが、画面の項目名は「ハイライト」です。"],
+ eye:["素材（撮影の明るさ・緑の色）が違えば、最適な数字も変わります。動画の数字は参考にして、検査用の背景で見ながら合わせてください。"]},
+
+{ch:"B", title:"ペデスタルを100に、許容量を50にする", t:[180,184,190],
+ ops:["「マットの生成」の「ペデスタル」の数字を上げて、100にする。","「許容量」は50にする。","背景のノイズ（ざらざらした残り）が消えているか確認する。"],
+ imgs:[["b7_ped_c","ペデスタル（赤枠）を触っている。途中の値94.0"],["b7_tol_c","許容量（赤枠）を触っている"],["b7_view","調整中の画面"]],
+ term:["ペデスタル：ノイズ（背景のざらつき）を除去するための項目。動画では「基本100にしておけば問題ない」と説明。","許容量：どこまでの色の幅を背景として許すかの数字。動画では「基本50で大丈夫」と説明。"],
+ vals:["ペデスタル：10.0 → 94.0 → 100.0／許容量：50.0（動画の例。最終値は後のフレームで確認）"]},
+
+{ch:"B", title:"「チョーク」で縁のチラチラを消す", t:[196,202],
+ ops:["エフェクトコントロールの「マットのクリーンアップ」を開く。","「チョーク」の数字を、少しだけ上げる。","縁（人物の輪郭）に出ていたチラチラが消えたか、プログラムモニターで確認する。"],
+ imgs:[["b8_chalk_c","チョーク（赤枠）。動画の例は6.0"],["b8_view","縁の確認をしている画面"]],
+ term:["チョーク：切り抜きの縁を内側に食い込ませる（または緩める）項目。縁の残りカスを削るイメージ。"],
+ vals:["チョーク：6.0（動画の例。動画では「5とか6とか」と話している）"]},
+
+{ch:"B", title:"「柔らかく」で縁をなじませる", t:[207,214],
+ ops:["「マットのクリーンアップ」の「柔らかく」の数字を、軽くかける。","縁がぎざぎざでなく、自然になじんでいるか確認する。"],
+ imgs:[["b9_soft_c","柔らかく（赤枠）。動画の例は3.0"],["b9_view","調整後の画面"]],
+ term:["柔らかく：縁をぼかして、背景となじませる項目。"],
+ vals:["柔らかく：3.0（動画の例）"],
+ tips:["動画では「これも軽くかけます」と話しています。かけすぎると縁がぼやけるので注意。"]},
+
+{ch:"B", title:"コントラストを上げて、ぼやけた縁を引き締める", t:[213,220],
+ ops:["「柔らかく」をかけたあと、周りがぼやっとしすぎていないか見る。","「マットのクリーンアップ」の「コントラスト」の数字を高くして、縁を引き締める。","動画の話：柔らかくしすぎた分、コントラストを高くしておくと、より自然になる。"],
+ imgs:[["b10_contrast","コントラストを調整している画面"],["b10_c","マットのクリーンアップの4項目（最終値）"]],
+ term:["コントラスト（マットのクリーンアップ内）：縁のぼかし具合のメリハリ。ここは色味のコントラストとは別物。"],
+ vals:["コントラスト：100.0／中間ポイント：50.0（動画の例）"]},
+
+{ch:"B", title:"指などに残る黒い縁は、チョークをさらに上げて消す", t:[224,226],
+ ops:["切り抜きをよく見て、指などに黒い縁（線）が出ていないか確認する。","「チョーク」の数字をもっと上げる。","黒い線が消えたら完了。"],
+ imgs:[["b11_chalk18","チョークを上げた画面（赤枠が18.0）"]],
+ vals:["チョーク：6.0 → 18.0（動画の例の最終値）"],
+ eye:["チョークを上げすぎると、人物の輪郭が痩せます。黒い線が消える最小限の数字を探してください。"]},
+
+/* ---------- C ---------- */
+{ch:"C", title:"Lumetriカラーを追加して、映像を明るくする", t:[227,232,238],
+ ops:["エフェクトパネルの検索欄に「lumetri」と入力して、「Lumetriカラー」を探す（動画では「lume」まで入力）。","「Lumetriカラー」を、緑背景の素材にドラッグして当てる。","エフェクトコントロールに「Lumetriカラー」が追加されたら、「基本補正」の「ライト」を開く。","「露光量」の数字を上げて、映像を明るくする。"],
+ imgs:[["c1_search","エフェクトの検索欄にlumeと入力している（画面の注釈に注目）"],["c1_added","Lumetriカラーが素材に追加された"],["c2_exp_c","露光量（赤枠）。この時点で1.1"]],
+ term:["Lumetriカラー：明るさ・色味を調整するエフェクト。","露光量：映像全体の明るさ。"],
+ vals:["露光量：1.1 → 最終1.4（動画の例。1.4は後のフレームで確認）"],
+ tips:["画面に「誤 lumetriキー／正 lumetriカラー」という注釈が出ます。「Lumetriキー」という名前のものではなく「Lumetriカラー」を使います。","動画では、映像が暗いので明るくする、と話しています。"],
+ v27:["Adobe公式ヘルプ（英語）の情報では、27.0でLumetriカラーの「パネル」が廃止され、色調整は上部の「カラー」タブか、エフェクトのLumetriカラーで行う形になったとされています。","日本語のメニュー名や実際の画面は、筆者が実際の画面でまだ確認していない部分です。","この動画は「エフェクトで適用してエフェクトコントロールで調整」する方式なので、2027でもやり方の考え方は同じ。"]},
+
+{ch:"C", title:"エフェクトの順番を「Ultra キー → Lumetriカラー」にする", t:[240,244],
+ ops:["エフェクトコントロールで、エフェクトが上から「Ultra キー」「Lumetriカラー」の順に並んでいるか確認する。","逆になっていたら、エフェクト名をドラッグして上下を入れ替える。"],
+ imgs:[["c1_order","Ultra キーの下にLumetriカラーが並んでいる"]],
+ tips:["順番が逆（明るくしたあとで切り抜く）だと、切り抜きの値が変わってしまいます（動画の話）。必ず「切り抜く → 明るくする」の順にします。","動画では、明るさはお手本を参考に合わせるのがよい、と話しています。"],
+ eye:["露光量の最終値は、お手本の明るさと見比べて決めてください。"]},
+
+{ch:"C", title:"背景の画像を後ろに置く", t:[258,262,268],
+ ops:["素材フォルダから、お手本と同じ和室の背景画像を探す（動画では「IMG_4425.jpg」を使用）。","背景画像を人物の素材より下のトラックに置く。","背景画像のクリップを選び、エフェクトコントロールで「スケール」と「位置」を調整する。","お手本の天井の高さと、人物の目線が合うように、位置の縦の数字を変えて背景を下げる。"],
+ imgs:[["c3_bg","背景画像を置いた。まだ天井が高く見える"],["c3_pos1_c","位置は960.0／585.0、スケール163.0"],["c3_pos2","位置の縦を変えて背景を下げている途中"],["c3_pos3_c","最終は位置960.0／719.0"]],
+ vals:["背景画像：スケール163.0／位置 960.0・719.0（途中585.0 → 642.0 → 719.0）／アンカーポイント600.0・450.0（動画の例）"],
+ tips:["動画の話：お手本のままだと、背景が高すぎる感じがする。だから天井を下げて、同じような目線に合わせる。"],
+ eye:["背景の位置はお手本と見比べて、自分の素材に合う高さにしてください。"]},
+
+{ch:"C", title:"背景に「ガウスブラー」をかけて、少しぼかす", t:[275,280,282],
+ ops:["エフェクトパネルの検索欄で「ブラー（ガウス）」を探す（動画では「ブラー」と入力）。","背景画像のクリップに「ブラー（ガウス）」を当てる。","エフェクトコントロールの「ブラー」の数字を5にする。"],
+ imgs:[["c4_list","エフェクトパネルでブラー（ガウス）を探している"],["c4_blur_c","ブラーの欄（赤枠）が5.0"]],
+ term:["ブラー（ガウス）：画像をぼかすエフェクト。数字が大きいほどぼける。"],
+ vals:["ブラー：5.0（動画の例）"],
+ tips:["動画の話：本来、背景は少しボケているはずなので、ブラーをかけて自然にする。"]},
+
+{ch:"C", title:"コントラストを下げ、ハイライトを上げる（人物の色味）", t:[287,292,296],
+ ops:["緑背景の素材を選び、エフェクトコントロールの「Lumetriカラー」→「基本補正」→「ライト」を開く。","「コントラスト」の数字を下げる（動画の話：元の素材がやや強めなので、下げる）。","「ハイライト」の数字を高めにする（動画の話：肌を良く見せるため）。"],
+ imgs:[["c5_con_c","コントラスト（赤枠）。最終は-16.0"],["c5_view","調整中の画面"]],
+ term:["ハイライト：映像の明るい部分だけの明るさ。"],
+ vals:["コントラスト：-16.0／ハイライト：46.0 → 44.0（動画の例）"]},
+
+{ch:"C", title:"シャドウと白レベルを上げて、柔らかく立体的にする", t:[299,304],
+ ops:["「シャドウ」の数字を上げる（動画の話：コントラストやパキッと感が弱まって、柔らかく見える）。","「白レベル」も上げる（動画の話：顔の立体感が出る）。"],
+ imgs:[["c6_sha_c","シャドウ（赤枠）。途中が33.0で、最終は22.0"],["c6_view","調整中の画面"]],
+ term:["シャドウ：映像の暗い部分の明るさ。","白レベル：一番明るい点（白）の位置。上げると全体がくっきりする。"],
+ vals:["シャドウ：33.0（途中）→ 22.0／白レベル：3.0（動画の例）"]},
+
+{ch:"C", title:"黒レベルを下げて、全体を引き締める", t:[306,310],
+ ops:["「黒レベル」の数字を下げる。","動画の話：シャドウを上げた分、黒レベルを下げると、柔らかいけれど引き締まった印象になる。","お手本と見比べてOKなら、素材の調整は完了。"],
+ imgs:[["c7_black_c","黒レベル（赤枠）。最終は-8.0"],["c7_view","調整が終わりに近づいた画面"]],
+ term:["黒レベル：一番暗い点（黒）の位置。下げると黒がしまる。"],
+ vals:["黒レベル：-8.0（動画の例）"],
+ v27:["Adobe公式ヘルプ（英語）の情報では、27.0でLumetriカラーの「パネル」が廃止され、色調整は上部の「カラー」タブか、エフェクトのLumetriカラーで行う形になったとされています。","日本語のメニュー名や実際の画面は、筆者が実際の画面でまだ確認していない部分です。","「ライト」の項目名と並びの2027での位置は、筆者が実際の画面でまだ確認していない部分です。"]},
+
+{ch:"C", title:"完成を確認する（冒頭1分カットは今回は省略）", t:[314,317],
+ ops:["お手本と見比べて、人物の大きさ・位置・切り抜き・背景・色味を最終確認する。","動画の話：冒頭1分間のカットも、本当はしておくとよい。ただし今回は割愛する。","テロップの停止画（動きを付けない段階）では、1分にカットしなくてもデザインを進められる。動きを付ける場合は、その分の編集が必要になる。"],
+ imgs:[["d1_end","完成した素材。和室の背景に人物が乗っている"],["d2_end","動画の最後の画面"]],
+ tips:["字幕では、動きを付けない場合は「このままでもデザインを進めていくことは可能」と話しています。"]}
+];
+
+var checklist = [
+ "人物の大きさ・位置がお手本に近い（スケール・位置）",
+ "Ultra キーで緑の背景が消えている（キーカラーを背景の緑から取った）",
+ "暗い色・明るい色のマットの両方で、白いモヤ・黒い縁が残っていない",
+ "「Ultra キー → Lumetriカラー」の順番になっている",
+ "背景画像を人物の下に置き、天井の高さとぼかしをお手本に合わせた",
+ "Lumetriカラーで、肌がなじんで明るさがお手本に近い"
+];
+
+var valueRows = [
+ ["人物クリップ：スケール","135.0（途中126.0）","A"],
+ ["人物クリップ：位置","1083.0／468.0（途中 1002.0／543.0 → 1083.0／543.0）","A"],
+ ["Ultra キー：マットの生成","透明度45.0／ハイライト0.0／シャドウ64.0／許容量50.0／ペデスタル100.0（途中10.0・94.0）","B"],
+ ["Ultra キー：マットのクリーンアップ","チョーク6.0 → 最終18.0／柔らかく3.0／コントラスト100.0／中間ポイント50.0","B"],
+ ["Lumetriカラー：ライト","露光量1.4（途中1.1）／コントラスト-16.0／ハイライト44.0（途中46.0）／シャドウ22.0（途中33.0）／白レベル3.0／黒レベル-8.0","C"],
+ ["背景画像（IMG_4425.jpg）","スケール163.0／位置 960.0・719.0（途中585.0・642.0）／アンカーポイント600.0・450.0","C"],
+ ["背景画像：ブラー（ガウス）","5.0","C"]
+];
+var eyeRows = [
+ "お手本クリップを透かすときの不透明度の数字（カーソルで隠れていて読めなかった）",
+ "検査用カラーマットの色（赤→ピンク→暗い色。数値は読めない。好みの色でよい）",
+ "ペデスタル・許容量の最終値の瞬間（動画では途中の値しか見えない箇所があった。字幕の「100」「50」と、後のフレームの値で確認）",
+ "チョークの最終値（素材ごとに変わる。動画の18.0は参考）",
+ "露光量の最終的な明るさ（お手本と見比べる）",
+ "背景画像の位置の高さ（天井の高さ・目線をお手本に合わせる）"
+];
+
+/* ---------- 描画 ---------- */
+var root = document.getElementById("root");
+var tocEl = document.getElementById("toc");
+var saved = {};
+try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch (e) { saved = {}; }
+function persist() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch (e) { /* 保存できなくても表示は動く */ }
+}
+
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function fmt(sec) { return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2); }
+function link(href, text, newTab) {
+  var a = el("a", null, text);
+  a.href = href;
+  if (newTab) { a.target = "_blank"; a.rel = "noopener"; }
+  return a;
+}
+
+function mkItem(o) {
+  var li = el("li");
+  if (typeof o === "string") { li.textContent = o; return li; }
+  li.appendChild(document.createTextNode(o.t));
+  if (o.n) li.appendChild(el("div", "item-note", o.n));
+  if (o.l) {
+    var u = el("ul", "sub");
+    o.l.forEach(function (x) { u.appendChild(el("li", o.code ? "code" : null, x)); });
+    li.appendChild(u);
+  }
+  if (o.f) li.appendChild(el("div", "item-note", o.f));
+  return li;
+}
+
+function box(cls, label, items) {
+  var b = el("div", "box " + cls);
+  b.appendChild(el("b", "t", label));
+  if (items.length === 1 && typeof items[0] === "string") { b.appendChild(document.createTextNode(items[0])); }
+  else {
+    var ul = el("ul");
+    items.forEach(function (s) { ul.appendChild(mkItem(s)); });
+    b.appendChild(ul);
+  }
+  return b;
+}
+
+root.appendChild(el("h1", null, "WEEK1 課題①　概要説明・グリーンバック切り抜き編　操作手順"));
+
+var about = el("div", "about");
+about.appendChild(el("h2", null, "この課題について"));
+var ul0 = el("ul");
+(function () {
+  var li = el("li");
+  li.appendChild(document.createTextNode("お手本チャンネル：StockSun"));
+  ul0.appendChild(li);
+
+  li = el("li");
+  li.appendChild(document.createTextNode("元の動画：「課題①StockSunチャンネル完コピ ①概要説明・グリーンバック切り抜き編」（5分32秒）　"));
+  li.appendChild(link("https://youtu.be/" + VIDEO_ID, "YouTubeで開く", true));
+  ul0.appendChild(li);
+
+  li = el("li");
+  li.appendChild(document.createTextNode("使用素材フォルダ：お手本スクショ・テクスチャ・写真・イラストが入っています。不備があれば依頼元へ連絡してください。　"));
+  li.appendChild(link(DRIVE_URL, "素材フォルダを開く（Googleドライブ）", true));
+  ul0.appendChild(li);
+})();
+["使うソフト：Adobe Premiere Pro（動画の画面は「Adobe Premiere Pro 2024」、Windows）","内容：お手本チャンネルの構成要素を知り、緑背景の素材をお手本と同じ大きさ・位置に合わせて、Ultra キーで切り抜き、背景と色味を整える","使い方：上から順に作業して、できたステップのチェックを入れてください（ブラウザに保存されます）。画像はクリックで拡大できます。"].forEach(function (s) { ul0.appendChild(mkItem(s)); });
+about.appendChild(ul0);
+about.appendChild(el("div", "key", "数値は目安です。お手本と見比べて、目で合わせるのが基本です。「動画の例」と書いてある数字は、動画の画面から読み取れた値です。"));
+var legend = box("tip", "このページの読み方（最初に1回だけ）", [
+  "画像は元動画（Windows・Premiere Pro 2024など）の画面です。自分の画面と少し違うことがあります。各章の最初の画像には「（クリックで拡大）」と付けています。",
+  "合格の目安：お手本を半透明で重ねて、文字の縁・影の広がりがほぼずれなければOKです。",
+  "「字幕」と書いてあるのは、YouTube動画の自動字幕のことです（聞き間違いが多いので、数字や名前は画面の表示を優先しています）。",
+  "「未確認」と書いてある部分は、筆者が実際の画面でまだ確認していない部分です。見当たらない場合は、依頼元（案件の担当者）に確認してください。",
+  {"t":"Macのキー読み替え：","l":["Ctrl→Command","Alt→Option","右クリック→Controlキーを押しながらクリック（または2本指クリック）","エクスプローラー→Finder","Backspace→Delete","Enter→Return"],"f":"詳しい表と用語集はトップページにあります。"}
+]);
+legend.style.marginLeft = "0";
+about.appendChild(legend);
+about.appendChild(el("p", null, "※ 動画はWindowsの画面です。Macの読み替えは、下の「このページの読み方」とトップページの表にまとめています。各ステップの「Macの場合」欄には、そのステップ固有のことだけを書いています。"));
+about.appendChild(el("p", null, "※ 「2025以降・2027版の場合」の欄は、公式情報で確認できた事実と、筆者がまだ画面で確認していない部分を分けて書いています。"));
+about.appendChild(el("p", null, "※ スクリーンショットは元動画のものです。社内での学習用にだけ使ってください。"));
+root.appendChild(about);
+
+// 章ごとに描画
+var stepNo = 0;
+var stepEls = [];
+
+chapters.forEach(function (ch) {
+  var firstImg = true;
+  var chDiv = el("section", "chapter");
+  chDiv.id = "ch-" + ch.id;
+  chDiv.appendChild(el("h2", null, ch.title));
+  if (ch.range) chDiv.appendChild(el("div", "range", ch.range));
+  if (ch.lead) chDiv.appendChild(el("p", null, ch.lead));
+  root.appendChild(chDiv);
+
+  tocEl.appendChild(el("div", "ch", ch.title));
+
+  if (ch.id === "D") {
+    var fb = el("div", "step");
+    fb.appendChild(el("h3", null, "できているか確認する"));
+    var cul = el("ul", "check");
+    checklist.forEach(function (s, i) {
+      var li = el("li");
+      var lab = el("label");
+      var cb = document.createElement("input");
+      cb.type = "checkbox"; cb.id = "chk" + i;
+      cb.checked = !!saved["chk" + i];
+      cb.addEventListener("change", function () { saved["chk" + i] = cb.checked; persist(); });
+      lab.appendChild(cb);
+      lab.appendChild(document.createTextNode(" " + s));
+      li.appendChild(lab); cul.appendChild(li);
+    });
+    fb.appendChild(cul);
+    root.appendChild(fb);
+
+    var vb = el("div", "step");
+    vb.appendChild(el("h3", null, "動画の画面から読み取れた値の一覧（動画の例）"));
+    var tbl = el("table");
+    var thead = el("tr");
+    ["項目", "値", "章"].forEach(function (s) { thead.appendChild(el("th", null, s)); });
+    tbl.appendChild(thead);
+    valueRows.forEach(function (r) {
+      var tr = el("tr");
+      r.forEach(function (c) { tr.appendChild(el("td", null, c)); });
+      tbl.appendChild(tr);
+    });
+    vb.appendChild(tbl);
+    var eb = box("eye", "お手本と見比べて合わせるもの（数字が読み取れなかった・素材ごとに変わる）", eyeRows);
+    eb.style.marginLeft = "0";
+    vb.appendChild(eb);
+    root.appendChild(vb);
+
+    var tf = link("#ch-D", "チェックリスト・値の一覧");
+    tocEl.appendChild(tf);
+    return;
+  }
+
+  steps.forEach(function (s) {
+    if (s.ch !== ch.id) return;
+    stepNo++;
+    var id = "s" + stepNo;
+    var card = el("article", "step");
+    card.id = id;
+    var head = el("div", "step-head");
+    var cb = document.createElement("input");
+    cb.type = "checkbox"; cb.setAttribute("aria-label", "ステップ" + stepNo + "を完了");
+    cb.checked = !!saved[id];
+    cb.addEventListener("change", function () {
+      saved[id] = cb.checked; persist(); refresh();
+    });
+    head.appendChild(cb);
+    var h3 = el("h3");
+    h3.appendChild(el("span", "no", String(stepNo) + "."));
+    h3.appendChild(document.createTextNode(s.title));
+    head.appendChild(h3);
+    card.appendChild(head);
+
+    var chips = el("div", "chips");
+    s.t.forEach(function (sec) {
+      var a = el("a", "chip", "元動画 " + fmt(sec));
+      a.href = "https://youtu.be/" + VIDEO_ID + "?t=" + sec;
+      a.target = "_blank"; a.rel = "noopener";
+      chips.appendChild(a);
+    });
+    card.appendChild(chips);
+
+    if (s.ops) {
+      var ol = el("ol", "ops");
+      s.ops.forEach(function (o) { ol.appendChild(mkItem(o)); });
+      card.appendChild(ol);
+    }
+    if (s.imgs) {
+      var figs = el("div", "figs");
+      s.imgs.forEach(function (im) {
+        var fg = el("figure");
+        var img = document.createElement("img");
+        img.src = "images/w1k1_" + im[0] + ".jpg";
+        img.alt = im[1]; img.loading = "lazy";
+        img.addEventListener("click", function () { openLb(img.src, im[1]); });
+        fg.appendChild(img);
+        var capText = im[1];
+        if (firstImg) { capText += "（クリックで拡大）"; firstImg = false; }
+        fg.appendChild(el("figcaption", null, capText));
+        figs.appendChild(fg);
+      });
+      card.appendChild(figs);
+    }
+    if (s.term) card.appendChild(box("term", "用語メモ", s.term));
+    if (s.vals) card.appendChild(box("val", "動画の例（画面で読み取れた値）", s.vals));
+    if (s.tips) card.appendChild(box("tip", "ポイント・つまずきメモ", s.tips));
+    if (s.eye) card.appendChild(box("eye", "お手本と見比べながら調整", s.eye));
+    if (s.mac) card.appendChild(box("mac", "Macの場合", s.mac));
+    if (s.v27) card.appendChild(box("v27", "2025以降・2027版の場合", s.v27));
+    root.appendChild(card);
+    stepEls.push({id: id, card: card});
+
+    var ta = el("a", null, stepNo + ". " + s.title);
+    ta.href = "#" + id; ta.dataset.step = id;
+    tocEl.appendChild(ta);
+  });
+});
+
+function refresh() {
+  var done = 0;
+  stepEls.forEach(function (o) {
+    var on = !!saved[o.id];
+    if (on) done++;
+    o.card.classList.toggle("checked", on);
+    var a = tocEl.querySelector('a[data-step="' + o.id + '"]');
+    if (a) a.classList.toggle("done", on);
+  });
+  document.getElementById("progNum").textContent = done + " / " + stepEls.length + " 完了";
+  document.getElementById("progFill").style.width = (stepEls.length ? done * 100 / stepEls.length : 0) + "%";
+}
+refresh();
+
+// ライトボックス
+var lb = document.getElementById("lb");
+var lbImg = document.getElementById("lbImg");
+var lbCap = document.getElementById("lbCap");
+function openLb(src, cap) { lbImg.src = src; lbCap.textContent = cap; lb.classList.add("open"); }
+function closeLb() { lb.classList.remove("open"); lbImg.removeAttribute("src"); }
+lb.addEventListener("click", closeLb);
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLb(); });
+
+// スマホ用の目次開閉
+var nav = document.getElementById("nav");
+document.getElementById("navToggle").addEventListener("click", function () { nav.classList.toggle("open"); });
+tocEl.addEventListener("click", function () { nav.classList.remove("open"); });
+</script>
+</body>
+</html>

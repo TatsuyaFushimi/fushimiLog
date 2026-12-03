@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WEEK1 課題④ 左上テロップ編 操作手順</title>
+<style>
+:root{
+  --bg:#14161a; --panel:#1c1f25; --panel2:#232730; --line:#2f343e;
+  --text:#e8eaee; --sub:#a4abb8; --accent:#4da3ff; --accent2:#ffd54a;
+  --ok:#47c97e; --warn:#ff9f5a; --chip:#2b3a52;
+  --side:292px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:17px;line-height:1.8}
+a{color:var(--accent)}
+#progress{position:fixed;top:0;left:0;right:0;height:46px;background:#0e1013;border-bottom:1px solid var(--line);z-index:30;display:flex;align-items:center;gap:12px;padding:0 16px 0 calc(var(--side) + 20px)}
+#progress .bar{flex:1;height:10px;background:var(--panel2);border-radius:6px;overflow:hidden}
+#progress .fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .25s}
+#progress .num{font-size:14px;color:var(--sub);white-space:nowrap}
+nav#nav{position:fixed;top:46px;left:0;bottom:0;width:var(--side);overflow:auto;background:var(--panel);border-right:1px solid var(--line);padding:16px 14px 40px}
+nav h2{font-size:15px;margin:0 0 10px;color:var(--accent2)}
+nav .ch{margin:14px 0 4px;font-weight:700;font-size:15px;color:var(--text)}
+nav a{display:block;text-decoration:none;color:var(--sub);font-size:14px;line-height:1.5;padding:4px 6px;border-radius:6px}
+nav a:hover{background:var(--panel2);color:var(--text)}
+nav a.done{color:var(--ok)}
+nav a.done::before{content:"✓ "}
+#navToggle{display:none}
+main{margin-left:var(--side);padding:70px 28px 80px;max-width:calc(var(--side) + 980px)}
+.wrap{max-width:900px}
+h1{font-size:28px;line-height:1.4;margin:0 0 6px}
+.about{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:18px 0 10px}
+.about h2{margin:0 0 8px;font-size:19px}
+.about ul{margin:6px 0 0;padding-left:1.3em}
+.key{background:#2a2410;border:1px solid #6b5a1a;border-radius:8px;padding:10px 14px;margin-top:12px;color:#ffe9a3}
+.chapter{margin:54px 0 10px;padding-top:6px;border-top:2px solid var(--accent)}
+.chapter h2{font-size:24px;margin:10px 0 2px}
+.chapter .range{color:var(--sub);font-size:14px}
+.chapter p{margin:6px 0 0;color:var(--sub)}
+.chapter p.n27{font-size:13px;color:#8e96a6}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:18px 0}
+.step.checked{border-color:#2d6b49;background:#1a2620}
+.step-head{display:flex;gap:12px;align-items:flex-start}
+.step-head input{width:26px;height:26px;margin-top:6px;flex:none;accent-color:var(--ok);cursor:pointer}
+.step-head h3{margin:0;font-size:20px;line-height:1.5}
+.step-head .no{color:var(--accent2);margin-right:6px}
+.chips{margin:6px 0 4px 38px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;background:var(--chip);color:#cfe3ff;text-decoration:none;font-size:13px;padding:1px 10px;border-radius:12px}
+.chip:hover{background:#38507a}
+ol.ops{margin:10px 0 6px 38px;padding-left:1.4em}
+ol.ops li{margin:4px 0}
+.figs{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 8px 38px}
+.figs figure{margin:0;flex:1 1 300px;max-width:100%}
+.figs img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;cursor:zoom-in;background:#000}
+.figs figcaption{font-size:13px;color:var(--sub);margin-top:4px;line-height:1.5}
+.box{margin:10px 0 4px 38px;padding:10px 14px;border-radius:8px;font-size:16px}
+.box b.t{display:block;font-size:13px;letter-spacing:.05em;margin-bottom:2px}
+.tip{background:#1e2c3d;border-left:4px solid var(--accent)}
+.tip b.t{color:var(--accent)}
+.val{background:#1f2c24;border-left:4px solid var(--ok)}
+.val b.t{color:var(--ok)}
+.eye{background:#33261a;border-left:4px solid var(--warn)}
+.eye b.t{color:var(--warn)}
+.term{background:#2a2438;border-left:4px solid #a58bff}
+.term b.t{color:#a58bff}
+.gen{background:#2b2b2b;border-left:4px solid #9aa0a6}
+.gen b.t{color:#c4c8cd}
+.v27{background:#1d2a2c;border-left:4px solid #4fd1c5}
+.v27 b.t{color:#4fd1c5}
+.box ul{margin:2px 0;padding-left:1.2em}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel2)}
+.check li{margin:6px 0}
+.check label{cursor:pointer}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:50;cursor:zoom-out;padding:20px;flex-direction:column}
+#lb.open{display:flex}
+#lb img{max-width:96vw;max-height:88vh;border-radius:6px}
+#lb p{color:#ddd;margin:10px 0 0;font-size:14px;text-align:center}
+footer{margin-top:40px;color:var(--sub);font-size:13px}
+@media (max-width:860px){
+  :root{--side:0px}
+  body{font-size:16px}
+  #progress{padding:0 12px;height:46px}
+  nav#nav{position:static;width:auto;border:0;border-bottom:1px solid var(--line);margin-top:46px;max-height:none;overflow:visible;padding:10px 16px}
+  nav .toc{display:none}
+  nav.open .toc{display:block;max-height:55vh;overflow:auto}
+  #navToggle{display:block;width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px}
+  main{margin-left:0;padding:16px 16px 60px}
+  .chips,ol.ops,.figs,.box{margin-left:0}
+  .step{padding:14px 14px}
+  .step-head h3{font-size:18px}
+}
+.sitenav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;max-width:900px;margin:0 0 14px;padding:8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.6}
+.sitenav .grp{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.sitenav .lbl{color:var(--sub);margin-right:2px}
+.sitenav a,.sitenav .cur,.sitenav .soon{display:inline-block;padding:1px 10px;border-radius:12px;text-decoration:none}
+.sitenav a{background:var(--chip);color:#cfe3ff}
+.sitenav a:hover{background:#38507a}
+.sitenav .cur{background:var(--accent);color:#0b1626;font-weight:700}
+.sitenav .soon{background:var(--panel2);color:#6f7684;border:1px dashed var(--line)}
+.sub{margin:4px 0 6px;padding-left:1.3em}
+ol.ops li>ul.sub li,.box ul.sub li{margin:2px 0}
+.sub li.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;color:#cfe3ff}
+.item-note{color:var(--sub);font-size:.92em;margin:2px 0}
+</style>
+</head>
+<body>
+<div id="progress"><span class="num" id="progNum">0 / 0 完了</span><div class="bar"><div class="fill" id="progFill"></div></div></div>
+<nav id="nav"><button id="navToggle" type="button">目次を開く／閉じる</button><div class="toc" id="toc"></div></nav>
+<main><div class="sitenav" id="sitenav"><a class="home" href="../index.html">トップ</a><span class="grp"><span class="lbl">WEEK1</span><a href="w1_k1.html" title="課題① 概要説明・グリーンバック切り抜き編">①グリーンバック</a><a href="w1_k2.html" title="課題② 通常・ツッコミテロップ編">②通常・ツッコミ</a><a href="w1_k3.html" title="課題③ 右上・自己紹介テロップ編">③右上・自己紹介</a><span class="cur" aria-current="page" title="課題④ 左上テロップ編">④左上</span></span><span class="grp"><span class="lbl">WEEK2</span><a href="../week2/w2_k1.html" title="課題① 通常・強調テロップ編">①通常・強調</a><a href="../week2/w2_k2.html" title="課題② 自己紹介テロップ編">②自己紹介</a><a href="../week2/w2_k3.html" title="課題③ 特殊テーマ・上部テロップ編">③特殊・上部</a></span></div><div class="wrap" id="root"></div></main>
+<div id="lb"><img id="lbImg" alt=""><p id="lbCap"></p></div>
+
+<script>
+var VIDEO_ID = "Byn5HODYnl0";
+var STORE_KEY = "w1k4-steps-v1";
+var DRIVE_URL = "https://drive.google.com/drive/folders/1GLXOiy8UtuQX_GPIjiks6bHUWYChTjFn?usp=drive_link";
+
+var chapters = [
+  {id:"A", title:"A 準備：長方形で枠のもとを作る", range:"元動画 0:00〜0:25", lead:"お手本の左上テロップ（StockSunのロゴ付き）を再現します。最初は、文字を入れる白っぽい長方形の枠を作ります。", n27:true},
+  {id:"B", title:"B 枠の境界線（ふちどり）を作る", range:"元動画 0:25〜1:25", lead:"レイヤースタイルという機能で、枠にふちどりを付けます。お手本は上と下で色が違うので、グラデーションにします。", n27:true},
+  {id:"C", title:"C テキストを入れて、お手本の質感に寄せる", range:"元動画 1:41〜3:30", lead:"文字を入れ、枠から「レイヤースタイル」をコピーして、境界線・ベベル・影を整えます。この章が一番長いです。", n27:true},
+  {id:"D", title:"D 左の丸いロゴ枠を作る", range:"元動画 3:43〜5:20", lead:"角を丸めるだけでは作れない形なので、丸と長方形を組み合わせて作ります。", n27:true},
+  {id:"E", title:"E StockSunロゴを置く", range:"元動画 5:20〜6:32", lead:"ロゴのSVGをIllustratorで開き、背景が透明なPNGにしてPhotoshopへ置きます。", n27:true},
+  {id:"F", title:"F 仕上げ：Premiere Proで確認して、提出する", range:"元動画 6:34〜8:31", lead:"完成したPSDをPremiere Proの映像に載せて確認し、ドキュメントに貼って提出します。", n27:false},
+  {id:"G", title:"G 完成チェックリスト", range:"", lead:"", n27:false}
+];
+
+/* t: 元動画の秒数。imgs: [画像ファイル名(拡張子なし), キャプション]
+   vals=画面で読み取れた値(動画の例) / eye=見比べて調整 / term=用語 / tips=注意点 / gen=動画で確認できず一般的な操作で補った箇所 / v27=2025以降・2027版 */
+var V27_PPRO = ["動画の画面は「Adobe Premiere Pro 2024」です。この操作では、エッセンシャルグラフィックスやLumetriカラー（2025以降で変更があったもの）は使いません。","2025以降・2027版でこの操作のメニュー位置が変わっているかは、筆者が実際の画面でまだ確認していない部分です。"];
+
+var steps = [
+/* ---------- A ---------- */
+{ch:"A", title:"お手本の画面と、作業用の透明ドキュメントを用意する", t:[0,4],
+ ops:["素材フォルダ（Googleドライブ）から、お手本のスクリーンショットを保存して、Photoshopで開く。","背景が透明（白とグレーの市松模様）のドキュメントを用意する。動画ではこの状態から始まっている。","お手本の左上テロップ（StockSunのロゴ＋「TechEliteの無料面談受付中」）と見比べながら作っていく。"],
+ imgs:[["a1a","動画の冒頭。Premiere Proに出ているお手本（左上のテロップが作る対象）"],["a1b","Photoshopで開いた透明背景のドキュメント"]],
+ tips:["動画では「左上テロップが多分一番難しい」と話しています。難しいので、手順を1つずつ進めてください。"],
+ gen:["透明ドキュメントの新規作成方法は動画に映っていません。一般的には、メニュー「ファイル」→「新規…」で、背景コンテンツを「透明」にして作ります。"]},
+
+{ch:"A", title:"長方形ツールで長方形を作り、塗りの色を合わせる", t:[8,12,18],
+ ops:["ツールバーの「長方形ツール」を選ぶ。","ドキュメントの上をドラッグして、お手本の枠と同じくらいの大きさの長方形を作る。","線（ふちどり）はあえて付けず、塗りだけを設定する。","塗りの色の四角をクリックして「カラーピッカー」を開き、お手本の色に合わせる。"],
+ imgs:[["a2a","長方形を描いた直後（最初は青灰色）。塗りの色の四角を押すとカラーピッカーが開く"],["a2b","カラーピッカー。動画の例は #dfdbda"]],
+ term:["カラーピッカー：色を選ぶ小さな画面。一番下の「#」の欄に6桁の色コードを入れると、その色になる。"],
+ vals:["塗りの色：#dfdbda（R223／G219／B218）"],
+ tips:["字幕（自動字幕）は「東海線はここはあえて線はつけずに塗りだけ合わせます」と出ますが、意味は「線はここではあえて付けず、塗りだけ合わせる」です。"]},
+
+{ch:"A", title:"角を丸める（フィレット）", t:[18,24],
+ ops:["長方形のレイヤーを選んだ状態で、右側の「プロパティ」パネルを見る（動画では「シェイプのプロパティ」）。","角の丸みを入れる欄（四隅に4つ並んでいる）に数字を入れる。","お手本の枠の角の丸さと見比べて合わせる。"],
+ imgs:[["a3a","塗りをお手本の色にした長方形"],["a3b","プロパティパネルの、角の丸みを入れる4つの欄（赤枠）。この時点では0px"]],
+ term:["フィレット：長方形などの角を丸める処理のこと（動画内の注釈）。"],
+ eye:["動画で「フィレットの値も大体でいいので合わせます」と話しています。このステップの数値は画面から読み取れませんでした。お手本と見比べて、同じくらいの丸さにしてください。"],
+ gen:["「プロパティ」パネルが出ていないときは、メニュー「ウィンドウ」→「プロパティ」で表示できます（一般的な操作）。"]},
+
+/* ---------- B ---------- */
+{ch:"B", title:"レイヤースタイルを開いて「境界線」を付ける", t:[33,39,44],
+ ops:["長方形のレイヤーを選ぶ。","メニュー「レイヤー」→「レイヤースタイル」→「境界線…」を選ぶ。「レイヤースタイル」の画面が開く。","左のリストの「境界線」にチェックが入っていることを確認する。","「サイズ」の数字を変える。動画の例は9px。"],
+ imgs:[["b1a","レイヤースタイルの画面。左のリストの「境界線」にチェックが入っている"],["b1b","サイズの欄（赤枠）を9にしたところ"]],
+ term:["レイヤースタイル：レイヤーに、ふちどり・影・光などの効果をあとから付ける機能。数字はいつでも直せます。"],
+ vals:["境界線のサイズ：9px（動画の例）"],
+ gen:["レイヤースタイルの開き方は、動画ではダイアログが開いた後の画面から映っています。","上のメニューの経路は一般的な操作です。","補足：レイヤーを右クリック／Controlキー＋クリックして「描画オプション…」でも開けます。"]},
+
+{ch:"B", title:"境界線の位置を「内側」にする", t:[44,47],
+ ops:["「境界線」の設定の「位置」の欄（初期は「外側」）をクリックする。","メニューから「内側」を選ぶ。"],
+ imgs:[["b2a","位置の欄（赤枠）。「外側」から「内側」へ変える"]],
+ tips:["動画では「外側にすると（枠の）太さを超えちゃうので内側に境界線つけます」と話しています。外側にすると、枠そのものが大きくなってしまうためです。"]},
+
+{ch:"B", title:"境界線の色をお手本に合わせる", t:[48,50,53],
+ ops:["境界線の設定の「カラー」の四角をクリックする。","カラーピッカーが開くので、お手本の色に合わせる。","動画では、色コードの欄に「98a5b0」と入っている。"],
+ imgs:[["b3a","境界線のカラーピッカー。動画の例は #98a5b0"]],
+ vals:["境界線の色（最初の1色）：#98a5b0（R152／G165／B176）"],
+ tips:["動画では色を見比べて「ちょっと濃いですね」と話し、そのあと「よく見たら、これ（お手本は）グラデーションの境界線を付けている。上と下で色が違います」と気づきます。次のステップでグラデーションにします。","字幕の「クの境界線」は「グラデーションの境界線」の聞き間違いです。"]},
+
+{ch:"B", title:"境界線を「グラデーション」にする", t:[53,57,61],
+ ops:["「塗りつぶしタイプ」の欄（赤枠）をクリックして「グラデーション」を選ぶ。","「グラデーション」の細長いバーをクリックして、グラデーションエディターを開く。","角度は「90」から始まる（次のステップで -85 にする）。"],
+ imgs:[["b4a","塗りつぶしタイプを「グラデーション」にした画面。角度は90、スケールは100"]],
+ term:["グラデーション：色がだんだん変わる塗り。ここでは枠のふちが、上と下で違う色に見えるようにします。"]},
+
+{ch:"B", title:"グラデーションの色を決める", t:[61,66,70,74],
+ ops:["グラデーションエディターで、バーの下にある小さな四角（カラー分岐点）をクリックする。","カラーピッカーが開くので、色を入れる。動画では、白（#ffffff）と、2つの青みがかったグレーを使っている。","グラデーションの角度を「-85」にする（動画の画面で確認）。","プレビューを見て、お手本のふちの上下の色の違いに近づける。"],
+ imgs:[["b5a","分岐点のカラーピッカー。#c2cad4（R194／G202／B212）"],["b5b","もう1つの分岐点。#9ca5b4（R156／G165／B180）"]],
+ vals:["グラデーションの色：白 #ffffff／#c2cad4／#9ca5b4（動画の例）","角度：-85（動画の画面で確認）"],
+ eye:["3色のうち、どの分岐点にどの色を置いたか、バー上の位置（％）は画面から確実には読み取れませんでした。お手本のふちの上下の色と見比べて調整してください。"]},
+
+{ch:"B", title:"グラデーションの明暗を、見やすくアレンジする", t:[68,73,85],
+ ops:["お手本のグラデーションは明暗の差が小さくて分かりにくい。","動画では「ちょっとオリジナルを加えちゃいます」と、明暗の差をはっきりさせている。","プレビューを見ながら、「これぐらいで」と思うところで止める。"],
+ imgs:[["b5c","動画内の注釈：「コピー元のグラデーションの明暗が分かりにくいので アレンジを加えています」"]],
+ tips:["字幕の「もっと皿つけちゃった方がかっこいい」は、画面の注釈から考えると「もっと差を付けた方が」（明暗の差）の意味だと思われます。","動画の投稿者は、お手本どおりではなく少しアレンジしています。課題でアレンジしてよいかは動画では説明がないので、迷ったら依頼元に確認してください。"],
+ eye:["明暗の付け方（どれくらい濃淡を付けるか）は動画では「これぐらいで」と大まかです。お手本と見比べて、同じくらいに合わせてください。"]},
+
+/* ---------- C ---------- */
+{ch:"C", title:"文字ツールでテロップの文字を入力する", t:[100,106,118],
+ ops:["ツールバーの「T」（横書き文字ツール）を選ぶ。","画面の上をクリックして、「TechEliteの無料面談受付中」と入力する。","フォントを「平成明朝 Std」にする（動画の画面上部の表示。小さくて判読しづらい）。","文字を選んで、サイズを合わせる。"],
+ imgs:[["c1a","文字ツールで「TechElite」と入力しているところ"],["c1b","「TechEliteの無料面談受付中」を入力した状態（まだスタイルなし）"]],
+ vals:["フォント：平成明朝 Std（動画の画面の表示）","入力する文字：TechEliteの無料面談受付中"],
+ tips:["動画では「本家の方はダサいので、少し修正を加えながらやっていきます」と話しています。"],
+ eye:["ウェイト（太さ）と文字サイズの数字は画面から読み取れませんでした。お手本と見比べて合わせてください。"]},
+
+{ch:"C", title:"字間（カーニング）の考え方を知る", t:[113,120,132],
+ ops:["文字と文字の間（字間）が詰まりすぎていないか、お手本と見比べる。","動画では、お手本の字間は詰まりすぎていると判断して、少しゆとりを持たせている。"],
+ imgs:[["c2a","動画内の注釈：「カーニング（字間）が狭すぎると せわしない印象に見えてしまうため このチャンネルの雰囲気には合わないのでは？」と財頭は考えています"]],
+ term:["カーニング／字間：文字と文字の間の空き。狭いとせわしなく、広いとゆったり見えます。"],
+ tips:["字間の実際の数字は、このあと「字間を広げる」のステップで設定します。"]},
+
+{ch:"C", title:"枠のレイヤースタイルをテキストにコピーする", t:[132,138,146],
+ ops:["枠（長方形）のレイヤーを、Controlキーを押しながらクリック（または2本指クリック）する（動画：右クリック）。","メニューから「レイヤースタイルをコピー」を選ぶ。","テキストのレイヤーでも同じようにメニューを出して「レイヤースタイルをペースト」を選ぶ。","テキストのレイヤースタイルの画面を開くと、枠と同じ境界線（9px・内側）が付いている。"],
+ imgs:[["c2b","テキストのレイヤースタイル。枠の境界線（サイズ9・位置 内側）が貼り付いている"]],
+ gen:["メニューの項目名（「レイヤースタイルをコピー」「レイヤースタイルをペースト」）は、動画では右クリックメニューが小さく映っていて判読しづらい場面です。一般的な名前で書いています。"],
+ tips:["動画では「レイヤースタイル寄せていきます」と、枠の設定を使い回して始めています。"]},
+
+{ch:"C", title:"テキストの境界線を「黒・4px・外側」にする", t:[146,150,161,164],
+ ops:["テキストのレイヤースタイルの「境界線」を開く。","「位置」を「外側」にする。","「サイズ」を調整する（動画では6→5→4と試して、4にしている）。","色は黒。「塗りつぶしタイプ」を「グラデーション」にすると、黒系のグラデーションになる（角度 -85、スケール 100）。"],
+ imgs:[["c3a","境界線：サイズ4（赤枠）／位置 外側／カラー 黒"],["c3b","塗りつぶしタイプを「グラデーション」にしたところ。角度は-85"]],
+ vals:["境界線のサイズ：4px／位置：外側（動画の例）","塗りつぶしタイプ：グラデーション（黒系）／角度：-85／スケール：100"],
+ eye:["グラデーションの黒の濃さ・分岐点の位置は画面から読み取れませんでした。お手本と見比べてください。"]},
+
+{ch:"C", title:"ベベルとエンボスで、文字を少しカクッとさせる", t:[152,156,159],
+ ops:["レイヤースタイルの左のリストで「ベベルとエンボス」にチェックを入れ、クリックして設定を開く。","動画の例の値を入れる（下の「動画の例」を参照）。","「輪郭」の項目にもチェックが入る。"],
+ imgs:[["c4a","ベベルとエンボスの設定。サイズ1px・ソフト0px・方向 上へ・角度90°・高度30°"]],
+ term:["ベベルとエンボス：文字のふちに、立体的な角（かど）や光沢を付ける効果。"],
+ vals:["スタイル：ベベル（内側）／テクニック：滑らかに／深さ：100%／方向：上へ","サイズ：1px／ソフト：0px","角度：90°（包括光源を使用：オン）／高度：30°","ハイライトのモード：スクリーン（白）／不透明度：50%"],
+ tips:["動画では「若干ベベルを付けているのかな、なんかクッとしてますよね。左下のこのベベルとエンボスというやつを付けると、文字がちょっとだけカクッとします」と話しています。"],
+ eye:["下の方（シャドウのモード・不透明度）は画面に映っておらず読み取れませんでした。お手本と見比べて、文字のカクッと感を合わせてください。"]},
+
+{ch:"C", title:"ドロップシャドウ（影）を付ける", t:[164,168,171],
+ ops:["レイヤースタイルの左のリストで「ドロップシャドウ」にチェックを入れ、クリックして設定を開く。","描画モードは「通常」、色は黒。","不透明度・角度・距離・スプレッド・サイズを、動画の例の値に近づける。"],
+ imgs:[["c5a","ドロップシャドウ：不透明度60％／角度137°／距離4（→0）／スプレッド33％／サイズ9px"]],
+ term:["ドロップシャドウ：文字の後ろに出る影。","距離：影が文字からどれだけ離れるか。","スプレッド：影の広がり（濃い部分の広さ）。","サイズ：影のぼかしの大きさ。"],
+ vals:["描画モード：通常（黒）／不透明度：60％／角度：137°","距離：4px → 0px／スプレッド：33％／サイズ：9px（動画の例）"],
+ tips:["動画では距離を4から0に変える場面があり、影が文字のまわり全体に出る形になります。"]},
+
+{ch:"C", title:"文字の色を整える（TechEliteは緑、あとは白）", t:[171,177,186,190],
+ ops:["文字ツールで「TechElite」の部分だけを選ぶ。","上のオプションバーの色の四角をクリックして、カラーピッカーを開く。","色コードに「2aff00」を入れて、OKを押す。","「の無料面談受付中」の部分は白のままにする。"],
+ imgs:[["c6a","テキストカラーのカラーピッカー。#2aff00（R42／G255／B0）"]],
+ vals:["TechEliteの文字色：#2aff00（H110／S100／B100）（動画の例）","「の無料面談受付中」：白"],
+ tips:["動画では「この無料面談受付中も真っ白にしていないんですけど、真っ白のが信頼性高そうなので真っ白でいきます」と話しています。","字幕の「エックエリート」は「TechElite」のことです（画面で確認）。"]},
+
+{ch:"C", title:"影と字間を調整して、お手本に寄せる", t:[197,204,208],
+ ops:["お手本と並べて見て、影が足りなければ、ドロップシャドウの「スプレッド」「サイズ」の数字を上げる。","字間を広げるときは、メニュー「ウィンドウ」→「文字」で「文字」パネルを出し、トラッキングの欄（「VA」のマーク）をクリックして数字を選ぶ。","文字が広がって枠に入りきらず、2行に折り返したら、文字サイズや位置を整える。"],
+ imgs:[["c7a","ドロップシャドウの数字を変えているところ（スプレッド39％・サイズ19px付近。小さくて判読しづらい）"],["c7b","「文字」パネルのトラッキング欄。現在は5、リストから大きい数字を選ぶ"]],
+ term:["トラッキング：選んだ文字全体の字間を、まとめて広げ縮めする数字。"],
+ vals:["文字パネルのフォント：平成明朝 Std","トラッキング：5 → リストの「25」付近を選んでいる場面（動画の画面）","ドロップシャドウ：不透明度60％／距離0／スプレッド39％／サイズ19px付近（画面で確認）"],
+ tips:["動画では「ドロップシャドウもうちょっと濃く、カーニングもうちょっと広げて良さそう」と話しています。","画面で動いていたのは、不透明度ではなくスプレッドとサイズの数字でした。","補足：字幕の「濃く」＝影を太くする、の意味。"],
+ eye:["トラッキングの最終値、スプレッド・サイズの最終値は確実には読み取れませんでした。お手本と見比べて、文字の間隔と影の太さを合わせてください。"]},
+
+/* ---------- D ---------- */
+{ch:"D", title:"楕円ツールで丸を描く", t:[226,242,250,256],
+ ops:["動画では、左の丸い枠を「角を丸めるだけでは表現しきれない形」と説明している。","ツールバーの「長方形ツール」のボタンを長押しして「楕円形ツール」に切り替える（一般的な操作）。","左のロゴ枠の位置に、縦長の楕円をドラッグで描く。","塗りの色を、見やすい色（動画では青灰色）にしておく。"],
+ imgs:[["d1a","ロゴ枠の位置に、楕円を描いたところ"],["d1b","楕円に色を付けた状態"]],
+ tips:["字幕「フィレットだけだと表現しきれないので、これでレッマックスにしてもなんか違うみたいな形になる」＝角の丸みを最大にしても、お手本と違う形になる、という意味です。"],
+ gen:["ツールの切り替え方法（長押し）は、動画では映っていません。一般的な操作として書いています。"]},
+
+{ch:"D", title:"長方形を重ねて、お手本の形に近づける", t:[254,262,268],
+ ops:["楕円の左側に、長方形を重ねて描く。","丸と長方形を組み合わせると、お手本に似た形（左が四角め、右が丸み）になる。","重なり具合を見ながら、位置と大きさを合わせる。"],
+ imgs:[["d2a","楕円の左に長方形を足したところ"],["d2b","長方形と楕円の組み合わせ"]],
+ tips:["動画では「丸とおそらく長方形を組み合わせると、似たような形ができるはず」と話しています。"]},
+
+{ch:"D", title:"長方形の四隅を丸める（19px）", t:[266,274],
+ ops:["長方形のレイヤーを選ぶ。","「プロパティ」パネルの、角の丸みの4つの欄に同じ数字を入れる。動画の例は19px。"],
+ imgs:[["d3a","四隅とも19px（赤枠）。鎖のアイコンでつながっているので、1つ変えると4つとも動く"]],
+ vals:["四隅の丸み：19px（動画の例）"]},
+
+{ch:"D", title:"鎖（リンク）を外して、左の角だけ丸める", t:[273,280,286],
+ ops:["プロパティパネルの、4つの欄の左にある鎖のアイコンをクリックして、リンクを外す。","左側の角の欄に数字を入れて、左だけ丸くする。","右側の角は丸みを0にして、丸（楕円）とつながる形にする。"],
+ imgs:[["d4a","リンクを外した状態。四隅の欄に別々の数字が入る（この場面は 0／6／0／0 と入力中）"]],
+ tips:["字幕「こういう時はこの全部が動いて、外して、左だけフィレットかけます」＝4つの角が一緒に動いてしまうので、リンクを外して左だけ丸みを付ける、の意味です。"],
+ eye:["画面に映っていたのは入力の途中の値（0／6／0／0）で、最終的な数字は読み取れませんでした。形がお手本と同じになるように、見比べながら入れてください。"]},
+
+{ch:"D", title:"丸と長方形を1つのシェイプに結合する", t:[284,288,292],
+ ops:["丸（楕円）のレイヤーと長方形のレイヤーを、両方選ぶ。","「シェイプを結合」を実行して、1つのシェイプにする。"],
+ imgs:[["d5a","丸と長方形を選択して、結合する直前"]],
+ tips:["字幕の「シープを結合すれば完成」は「シェイプを結合すれば完成」のことです。"],
+ gen:["「シェイプを結合」を押す場所は、動画では判読できませんでした。一般的には、上のオプションバーの「パスの操作」（四角が重なったアイコン）に「シェイプを結合」があります。実機で確認してください。"]},
+
+{ch:"D", title:"枠のレイヤースタイルをコピーして貼る", t:[297,300,308],
+ ops:["枠（大きな長方形）のレイヤーを、Controlキーを押しながらクリック（または2本指クリック）する（動画：右クリック）。","メニューから「レイヤースタイルをコピー」を選ぶ。","結合した左の枠のレイヤーで同じようにメニューを出して「レイヤースタイルをペースト」を選ぶ。","同じ境界線が付いて、形がぴったりはまる。"],
+ imgs:[["d5b","レイヤーを右クリックしたメニュー（動画ではWindows）。ここに「レイヤースタイルをコピー」などが並ぶ"]],
+ tips:["動画では「これと同じ境界線を、レイヤースタイルのコピーで付けます。……お、はまってくれた、はまった」と話しています。"],
+ gen:["メニュー項目名は、動画では小さくて判読しづらい場面です。一般的な名前で書いています。"]},
+
+{ch:"D", title:"余白を整えて、左の枠を白にする", t:[311,316,326],
+ ops:["「TechElite」の文字が枠に近すぎるので、縮める（動画では「縮めて余白整理」）。","左の丸い枠の塗りを、グレーではなく白にする。","ロゴを置く準備ができたところで、次の章へ進む。"],
+ imgs:[["d6a","左の枠を白にして、テロップの余白を整えたところ"],["d6b","枠が2つ並んだ全体"]],
+ tips:["字幕の「グレーじゃなくて白にして」は、左の枠の塗りの話です。","動画では「あとはStockSunロゴを乗せるだけです」と話しています。"],
+ eye:["文字を縮めた量（サイズの数字）は画面から読み取れませんでした。お手本と見比べて合わせてください。"]},
+
+/* ---------- E ---------- */
+{ch:"E", title:"ロゴのSVGを保存する", t:[330,332,335],
+ ops:["お手本のサイトのロゴの上で、Controlキーを押しながらクリック（または2本指クリック）して、メニューから画像を保存する項目を選ぶ（動画：右クリック）。","保存の画面で、ファイル名を「logo-footer」、ファイルの種類を「SVG Document」にして保存する。"],
+ imgs:[["e0a","ブラウザでロゴを右クリックしたメニュー（動画ではWindows）"],["e0b","保存の画面。ファイル名 logo-footer／ファイルの種類 SVG Document"]],
+ term:["SVG：拡大しても荒れない、図形のデータ形式（ベクターデータ）。Illustratorで中身を編集できます。"],
+ gen:["右クリックメニューの項目名は小さくて判読しづらい画面でした。同じSVGが素材フォルダに入っているかは動画では説明されていません。素材フォルダにロゴがあればそれを使い、なければ依頼元に確認してください。"]},
+
+{ch:"E", title:"SVGをIllustratorで開く", t:[338,344,346,352],
+ ops:["Finderで、保存したSVGファイルをControlキーを押しながらクリック（または2本指クリック）する（動画：エクスプローラーで右クリック）。","「このアプリケーションで開く」（動画：「プログラムから開く」）で「Adobe Illustrator」を選ぶ。","Illustratorにロゴが開く。"],
+ imgs:[["e1a","ファイルを右クリックして、Adobe Illustratorで開く（動画はWindowsのエクスプローラー）"],["e1b","Illustratorで開いたロゴ"]],
+ tips:["字幕の「ストック3ロゴ」は「StockSunのロゴ」のことです。","動画では「SVGでアップされているんです。SVGというのは、イラストレーターで変更できるデータで、こういうふうに編集可能な状態です」と説明しています。"]},
+
+{ch:"E", title:"編集は不要なので、そのまま書き出す", t:[349,352,358],
+ ops:["ロゴをクリックすると、パス（線でできた形）が表示される。このデータは、パスを変形して編集できる。","今回は編集する必要がないので、そのまま次の「書き出し」に進む。"],
+ imgs:[["e2a","ロゴをクリックしてパスが見えている状態"],["e2b","ロゴ全体"]],
+ term:["パス：線と点でできた図形。ベクターデータは、パスの変形ができます。"],
+ tips:["動画では「とはいえ、編集する必要ないので書き出します」と話しています。"]},
+
+{ch:"E", title:"背景が透明なPNGで書き出す", t:[354,364,368],
+ ops:["メニュー「ファイル」→「書き出し」→「書き出し形式…」を選ぶ。","ファイル名は「logo-footer」、ファイルの種類は「PNG」にして書き出す。","「PNGオプション」の画面で、背景色を「透明」にする。解像度は「高解像度（300 ppi）」。","OKを押す。"],
+ imgs:[["e3a","書き出しの画面。ファイルの種類は PNG"],["e3b","PNGオプション。解像度 高解像度（300 ppi）／アンチエイリアス アートに最適／背景色 透明"]],
+ vals:["解像度：高解像度（300 ppi）／アンチエイリアス：アートに最適（スーパーサンプリング）／背景色：透明（動画の例）"],
+ tips:["動画では「PNGと背景が透明な画像にします」と話しています。背景色が「透明」になっていないと、白い四角が付いてしまいます。"],
+ gen:["メニューの経路（ファイル→書き出し→書き出し形式…）は、動画でも小さくしか映っていません。Mac版Illustratorでも同じ名前です。実機で確認してください。"]},
+
+{ch:"E", title:"ロゴをPhotoshopに置いて、大きさと位置を整える", t:[372,380,388,396],
+ ops:["書き出したPNGファイルを、Photoshopのドキュメントの上にドラッグして置く（一般的な方法。動画では、書き出したPNGを置く場面が小さくしか映っていません）。","四隅のハンドルをドラッグして、大きさを合わせる（Shiftキーを押しながらにすると、縦横比が崩れない）。","左の白い丸枠の中央に、ロゴを移動する。","お手本と見比べて、「これでいいでしょう」と思うところで止める。"],
+ imgs:[["e4a","ロゴを置いて、大きさを調整している"],["e4b","ロゴが枠に収まった状態"]],
+ tips:["動画では「綺麗ですね。このままでいいでしょう」と話して、完成にしています（6:32）。"],
+ eye:["ロゴの大きさと位置の数字は動画に出てきません。お手本と見比べて合わせてください。"],
+ gen:["Shiftキーで縦横比を保つのは一般的な操作です。動画では、キー操作は映っていません。"]},
+
+/* ---------- F ---------- */
+{ch:"F", title:"完成したPSDをPremiere Proに載せて確認する", t:[394,420,428],
+ ops:["Photoshopで、左上テロップが完成したことを確認する。","FinderでPSDファイルを探す（動画：エクスプローラー）。","PSDファイルを、Premiere Proのタイムラインにドラッグして置く。","映像に載せた状態で、お手本と見比べる。"],
+ imgs:[["f1a","完成したPhotoshopの画面（左上テロップ）"],["f1b","PSDファイルを、エクスプローラーからPremiere Proのタイムラインへドラッグしている"]],
+ tips:["動画では「ちょっと僕のオリジナルを加えつつ、左上テロップが完成しました」と話しています（6:34）。"],
+ v27:V27_PPRO},
+
+{ch:"F", title:"クリップのラベルの色で整理する", t:[432,436,444],
+ ops:["タイムラインの、置いたPSDクリップを、Controlキーを押しながらクリック（または2本指クリック）する（動画：右クリック）。","メニューの「ラベル」から色を選ぶ。","種類ごとに色を分けておくと、シーケンスが散らかっても見やすい。"],
+ imgs:[["f2a","動画内の注釈：「シーケンスが散らかってきたら ラベルの色を変えて整理しておくと見やすいです」"],["f2b","タイムライン上のクリップが色分けされている"]],
+ tips:["動画では、ラベルの色を変える操作を、注釈のあとに行っています。"],
+ gen:["「ラベル」を選ぶメニューの場所は、動画では小さく映っていて判読しづらい場面です。一般的には、クリップを右クリックして「ラベル」から色を選びます。"],
+ v27:V27_PPRO},
+
+{ch:"F", title:"テロップが薄すぎたら、PSD側で濃さを直して保存する", t:[439,452,457],
+ ops:["Premiere Proで見て、テロップが薄すぎると感じたら、Photoshopで該当のPSDを開く。","Photoshopで、レイヤーの不透明度を上げる。","PSDを保存して、Premiere Proに戻ると、濃さが反映されている。"],
+ imgs:[["f3a","Photoshopで開いたPSD（自己紹介テロップ）。レイヤーパネルが右下に見える"]],
+ tips:["動画では「PSDで置いておくメリットは、こっちのPSDを、例えば薄くしすぎたなと思って35%とかにして、セーブしてこっち戻ると、濃さが反映されているってことです」と説明しています。","動画のあと「45%ぐらいですね。自己紹介テロップOK」と話しています。"],
+ eye:["この%は字幕でだけ確認できた数字です。画面では不透明度の欄が読み取れませんでした。お手本と見比べて濃さを合わせてください。"],
+ v27:V27_PPRO},
+
+{ch:"F", title:"テロップの上の位置を揃える", t:[470,476,480],
+ ops:["映像に載せたテロップを、お手本と合わせて見る。","テロップの上端が揃っていないと、デザインとして良くないので、位置を調整する。","揃ったら、「これで揃いましたね」で完了。"],
+ imgs:[["f4a","Premiere Proでテロップを映像に載せて位置を確認している"]],
+ tips:["動画では「こうやって合わせてみると分かるんですけど、ちょっと上が揃っていないのが、デザイン的にあまり良くないので調整します」と話しています。"],
+ eye:["どのソフトで、どの数字を動かしたかは、画面から読み取れませんでした。お手本と見比べて、上端の位置を揃えてください。","字幕の「ブテロとして目次と素を1個で扱っちゃいましょう」は崩れていて意味が取れません。「上部テロップとして、目次などを1つにして扱う」と推測できますが、確認できていません。"],
+ v27:V27_PPRO},
+
+{ch:"F", title:"完成したテロップをドキュメントに貼り付ける", t:[487,490,498],
+ ops:["Finderで、書き出したテロップ画像を表示する（動画では7枚並んでいる）。","Googleドキュメントのテンプレートを開く。","見出しごと（<A.自己紹介テロップ>、<B.特殊テロップ> など）に、完成したテロップの画像を貼り付ける。"],
+ imgs:[["f5a","書き出したテロップ画像がFinder（エクスプローラー）に並んでいる"],["f5b","Googleドキュメント「【動画デザインPRO】テンプレ…」。見出しごとにテロップを貼る"]],
+ tips:["動画では「これで大体出来上がったので、またこのテロップをドキュメントに貼り付けていきます」と話しています。"],
+ eye:["どのテロップをどの見出しに貼るかは、動画の画面だけでは決められません。お手本のドキュメントと依頼元の指示に合わせてください。"]},
+
+{ch:"F", title:"PSDとドキュメントを共有フォルダに入れて提出する", t:[495,506],
+ ops:["動画では、ドキュメントはコピーして使ってもらう形にしている。","Googleドライブに、新しいフォルダを作る。","そのフォルダに、ドキュメントのデータとPSDなどを入れて提出する。"],
+ imgs:[["f6a","Googleドライブ。動画内の見出しは「psdファイルとドキュメントの共有方法」"]],
+ tips:["動画では「PSDとこのドキュメントを共有お願いします。ドキュメントはコピーして使ってほしいというのと、新しいフォルダーを作って、ここにドキュメントのデータとかPSDとかを入れて提出してください。お願いします」と話しています。"],
+ eye:["フォルダの名前・場所・提出先は動画では指定されていません。依頼元の指示を確認してください。"]}
+];
+
+var checklist = [
+ "お手本の左上テロップ（ロゴ枠＋文字枠）が、お手本と見比べて同じ形・同じ色になっている",
+ "枠のふちどり（境界線）が、内側に付いていて、上と下で色が違って見える",
+ "テキストに、境界線・ベベルとエンボス・ドロップシャドウが付いている",
+ "「TechElite」が緑、「の無料面談受付中」が白になっている",
+ "左の丸いロゴ枠が、丸と長方形を結合した形になっている",
+ "StockSunのロゴが、背景が透明なPNGで置かれている",
+ "完成したPSDを、Premiere Proの映像に載せて確認した",
+ "ドキュメントに貼り付けて、PSDと一緒に共有フォルダへ入れた"
+];
+
+var valueRows = [
+ ["枠の塗りの色","#dfdbda（R223／G219／B218）","A"],
+ ["枠の境界線","サイズ9px／位置 内側／最初の色 #98a5b0（R152／G165／B176）","B"],
+ ["枠の境界線のグラデーション","白 #ffffff／#c2cad4（R194／G202／B212）／#9ca5b4（R156／G165／B180）／角度 -85","B"],
+ ["フォント","平成明朝 Std","C"],
+ ["テキストの境界線","サイズ4px／位置 外側／黒系グラデーション（角度 -85／スケール100）","C"],
+ ["ベベルとエンボス","ベベル（内側）／滑らかに／深さ100%／上へ／サイズ1px／ソフト0／角度90°／高度30°／ハイライト スクリーン白 50%","C"],
+ ["ドロップシャドウ","通常（黒）／不透明度60％／角度137°／距離 4→0／スプレッド 33→39％付近／サイズ 9→19px付近","C"],
+ ["TechEliteの文字色","#2aff00（R42／G255／B0）","C"],
+ ["トラッキング","5 → リストの25付近を選択","C"],
+ ["左枠の四隅の丸み（最初）","19px（リンクを外したあとの値は読み取れず）","D"],
+ ["PNG書き出し","解像度 高解像度（300 ppi）／アンチエイリアス アートに最適／背景色 透明","E"],
+ ["PSDの不透明度（自己紹介テロップ）","45%ぐらい（字幕のみ。画面では確認できず）","F"]
+];
+var eyeRows = [
+ "枠の角の丸み（フィレット）の値（A）",
+ "グラデーションの3色の位置（％）と明暗のつけ方（B）",
+ "文字のウェイト（太さ）と文字サイズ（C）",
+ "ベベルの下側（シャドウ側）の設定（C）",
+ "トラッキング・影のスプレッド／サイズの最終値（C）",
+ "左枠の、リンクを外したあとの角の数字と、文字を縮めた量（D）",
+ "ロゴの大きさと位置（E）",
+ "PSDの不透明度の最終値、テロップ上端の揃え方（F）"
+];
+var diffRows = [
+ "字幕「エックエリート」「ストック3ロゴ」は、画面では「TechElite」「StockSun」",
+ "字幕「シープを結合」は「シェイプを結合」、「クの境界線」は「グラデーションの境界線」",
+ "字幕「もっと皿つけちゃった方が」は、画面の注釈から「明暗の差を付ける」の意味と判断",
+ "字幕「影をもうちょっと濃く」だが、画面で動いていたのは不透明度（60のまま）ではなく、スプレッドとサイズ",
+ "字幕「東海線はここはあえて線はつけずに」は「線はここではあえて付けず」の意味"
+];
+
+/* ---------- 描画 ---------- */
+var root = document.getElementById("root");
+var tocEl = document.getElementById("toc");
+var saved = {};
+try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch (e) { saved = {}; }
+function persist() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(saved)); } catch (e) { /* 保存できなくても表示は動く */ }
+}
+
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function fmt(sec) { return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2); }
+
+function mkItem(o) {
+  var li = el("li");
+  if (typeof o === "string") { li.textContent = o; return li; }
+  li.appendChild(document.createTextNode(o.t));
+  if (o.n) li.appendChild(el("div", "item-note", o.n));
+  if (o.l) {
+    var u = el("ul", "sub");
+    o.l.forEach(function (x) { u.appendChild(el("li", o.code ? "code" : null, x)); });
+    li.appendChild(u);
+  }
+  if (o.f) li.appendChild(el("div", "item-note", o.f));
+  return li;
+}
+
+function box(cls, label, items) {
+  var b = el("div", "box " + cls);
+  b.appendChild(el("b", "t", label));
+  if (items.length === 1 && typeof items[0] === "string") { b.appendChild(document.createTextNode(items[0])); }
+  else {
+    var ul = el("ul");
+    items.forEach(function (s) { ul.appendChild(mkItem(s)); });
+    b.appendChild(ul);
+  }
+  return b;
+}
+
+root.appendChild(el("h1", null, "WEEK1 課題④ 左上テロップ編　操作手順"));
+
+var about = el("div", "about");
+about.appendChild(el("h2", null, "この課題について"));
+var ul0 = el("ul");
+(function () {
+  var li = el("li");
+  li.appendChild(document.createTextNode("元の動画：「StockSunチャンネル完コピ 課題④ 左上テロップ編」（8分32秒）　"));
+  var a = el("a", null, "YouTubeで開く");
+  a.href = "https://youtu.be/" + VIDEO_ID; a.target = "_blank"; a.rel = "noopener";
+  li.appendChild(a);
+  ul0.appendChild(li);
+  var li2 = el("li");
+  li2.appendChild(document.createTextNode("お手本チャンネル：StockSun　／　使う素材フォルダ（お手本のスクショ・テクスチャ・写真・イラスト入り）："));
+  var a2 = el("a", null, "Googleドライブで開く");
+  a2.href = DRIVE_URL; a2.target = "_blank"; a2.rel = "noopener";
+  li2.appendChild(a2);
+  li2.appendChild(document.createTextNode("　※素材に不備があれば、依頼元へ連絡してください。"));
+  ul0.appendChild(li2);
+})();
+[{"t":"使うソフト：","l":["Adobe Photoshop（メイン）","Adobe Illustrator（ロゴの書き出しだけ）","Adobe Premiere Pro（完成したPSDを映像に載せて確認）"],"f":"※Photoshop・Illustratorの2027版の画面は、筆者が実際の画面でまだ確認していない部分です。メニューの位置や名前が違うときは、画面を見て探してください。見当たらない場合は、依頼元（案件の担当者）に確認してください。"},"内容：お手本の左上テロップ（StockSunのロゴ付き。ロゴ枠＋文字枠）を、Photoshopで再現する","所要時間の目安：動画を止めながら進めて、90〜120分ほど（慣れるともっと早くなります）","使い方：上から順に作業して、できたステップのチェックを入れてください（ブラウザに保存されます）。画像はクリックで拡大できます。"].forEach(function (s) { ul0.appendChild(mkItem(s)); });
+about.appendChild(ul0);
+about.appendChild(el("div", "key", "数値は目安です。お手本と見比べて、目で合わせるのが基本です。「動画の例」と書いてある数字は、動画の画面から読み取れた値です。読み取れなかった数字は「お手本と見比べて調整」と書いてあります。"));
+var legend = box("tip", "このページの読み方（最初に1回だけ）", [
+  "画像は元動画（Windows・Premiere Pro 2024など）の画面です。自分の画面と少し違うことがあります。各章の最初の画像には「（クリックで拡大）」と付けています。",
+  "合格の目安：お手本を半透明で重ねて、文字の縁・影の広がりがほぼずれなければOKです。",
+  "「字幕」と書いてあるのは、YouTube動画の自動字幕のことです（聞き間違いが多いので、数字や名前は画面の表示を優先しています）。",
+  "「未確認」と書いてある部分は、筆者が実際の画面でまだ確認していない部分です。見当たらない場合は、依頼元（案件の担当者）に確認してください。",
+  {"t":"Macのキー読み替え：","l":["Ctrl→Command","Alt→Option","右クリック→Controlキーを押しながらクリック（または2本指クリック）","エクスプローラー→Finder","Backspace→Delete","Enter→Return"],"f":"詳しい表と用語集はトップページにあります。"}
+]);
+legend.style.marginLeft = "0";
+about.appendChild(legend);
+about.appendChild(el("p", null, "※ スクリーンショットは元動画（お手本チャンネル）のものです。社内での学習用にだけ使ってください。"));
+root.appendChild(about);
+
+var mac = el("div", "about");
+mac.appendChild(el("h2", null, "Macで作業する人へ：動画はWindowsの画面です"));
+var macTbl = el("table");
+(function () {
+  var h = el("tr");
+  ["動画（Windows）の表記","Macでの操作"].forEach(function (s) { h.appendChild(el("th", null, s)); });
+  macTbl.appendChild(h);
+  [["Ctrlキー","Commandキー"],["Altキー","Optionキー"],["Backspaceキー","Deleteキー"],["Enterキー","Returnキー"],["右クリック","Controlキーを押しながらクリック（または2本指クリック）"],["エクスプローラー","Finder"],["「プログラムから開く」","「このアプリケーションで開く」"],["保存（Ctrl＋S）","Command＋S"]].forEach(function (r) {
+    var tr = el("tr");
+    r.forEach(function (c) { tr.appendChild(el("td", null, c)); });
+    macTbl.appendChild(tr);
+  });
+})();
+mac.appendChild(macTbl);
+mac.appendChild(box("v27", "2025以降・2027版について", ["Photoshop・Illustratorの2027版の画面は、筆者が実際の画面でまだ確認していない部分です。メニューの位置や名前が違うときは、画面を見て探してください。","Premiere Proの該当ステップ（F章）には、「2025以降・2027版」の小さな欄を付けています。"]));
+root.appendChild(mac);
+
+// 章ごとに描画
+var stepNo = 0;
+var stepEls = [];
+
+chapters.forEach(function (ch) {
+  var firstImg = true;
+  var chDiv = el("section", "chapter");
+  chDiv.id = "ch-" + ch.id;
+  chDiv.appendChild(el("h2", null, ch.title));
+  if (ch.range) chDiv.appendChild(el("div", "range", ch.range));
+  if (ch.lead) chDiv.appendChild(el("p", null, ch.lead));
+  if (ch.n27) chDiv.appendChild(el("p", "n27", "※ 2027版のPhotoshop・Illustratorの画面は、筆者が実際の画面でまだ確認していない部分です。"));
+  root.appendChild(chDiv);
+
+  tocEl.appendChild(el("div", "ch", ch.title));
+
+  if (ch.id === "G") {
+    var fb = el("div", "step");
+    fb.appendChild(el("h3", null, "できているか確認する"));
+    var cul = el("ul", "check");
+    checklist.forEach(function (s, i) {
+      var li = el("li");
+      var lab = el("label");
+      var cb = document.createElement("input");
+      cb.type = "checkbox"; cb.id = "chk" + i;
+      cb.checked = !!saved["chk" + i];
+      cb.addEventListener("change", function () { saved["chk" + i] = cb.checked; persist(); });
+      lab.appendChild(cb);
+      lab.appendChild(document.createTextNode(" " + s));
+      li.appendChild(lab); cul.appendChild(li);
+    });
+    fb.appendChild(cul);
+    root.appendChild(fb);
+
+    var vb = el("div", "step");
+    vb.appendChild(el("h3", null, "動画の画面から読み取れた値の一覧（動画の例）"));
+    var tbl = el("table");
+    var thead = el("tr");
+    ["項目", "値", "章"].forEach(function (s) { thead.appendChild(el("th", null, s)); });
+    tbl.appendChild(thead);
+    valueRows.forEach(function (r) {
+      var tr = el("tr");
+      r.forEach(function (c) { tr.appendChild(el("td", null, c)); });
+      tbl.appendChild(tr);
+    });
+    vb.appendChild(tbl);
+    vb.appendChild(box("eye", "お手本と見比べて合わせるもの（数字が読み取れなかった）", eyeRows));
+    vb.appendChild(box("tip", "字幕と画面で食い違っていたところ（画面を優先しています）", diffRows));
+    root.appendChild(vb);
+    var tf = el("a", null, "チェックリスト・値の一覧");
+    tf.href = "#ch-G";
+    tocEl.appendChild(tf);
+    return;
+  }
+
+  steps.forEach(function (s) {
+    if (s.ch !== ch.id) return;
+    stepNo++;
+    var id = "s" + stepNo;
+    var card = el("article", "step");
+    card.id = id;
+    var head = el("div", "step-head");
+    var cb = document.createElement("input");
+    cb.type = "checkbox"; cb.setAttribute("aria-label", "ステップ" + stepNo + "を完了");
+    cb.checked = !!saved[id];
+    cb.addEventListener("change", function () {
+      saved[id] = cb.checked; persist(); refresh();
+    });
+    head.appendChild(cb);
+    var h3 = el("h3");
+    h3.appendChild(el("span", "no", String(stepNo) + "."));
+    h3.appendChild(document.createTextNode(s.title));
+    head.appendChild(h3);
+    card.appendChild(head);
+
+    var chips = el("div", "chips");
+    s.t.forEach(function (sec) {
+      var a = el("a", "chip", "元動画 " + fmt(sec));
+      a.href = "https://youtu.be/" + VIDEO_ID + "?t=" + sec;
+      a.target = "_blank"; a.rel = "noopener";
+      chips.appendChild(a);
+    });
+    card.appendChild(chips);
+
+    if (s.ops) {
+      var ol = el("ol", "ops");
+      s.ops.forEach(function (o) { ol.appendChild(mkItem(o)); });
+      card.appendChild(ol);
+    }
+    if (s.imgs) {
+      var figs = el("div", "figs");
+      s.imgs.forEach(function (im) {
+        var fg = el("figure");
+        var img = document.createElement("img");
+        img.src = "images/w1k4_" + im[0] + ".jpg";
+        img.alt = im[1]; img.loading = "lazy";
+        img.addEventListener("click", function () { openLb(img.src, im[1]); });
+        fg.appendChild(img);
+        var capText = im[1];
+        if (firstImg) { capText += "（クリックで拡大）"; firstImg = false; }
+        fg.appendChild(el("figcaption", null, capText));
+        figs.appendChild(fg);
+      });
+      card.appendChild(figs);
+    }
+    if (s.term) card.appendChild(box("term", "用語メモ", s.term));
+    if (s.vals) card.appendChild(box("val", "動画の例（画面で読み取れた値）", s.vals));
+    if (s.tips) card.appendChild(box("tip", "ポイント・つまずきメモ", s.tips));
+    if (s.eye) card.appendChild(box("eye", "お手本と見比べながら調整", s.eye));
+    if (s.gen) card.appendChild(box("gen", "動画で確認できなかった点（一般的な操作で補足）", s.gen));
+    if (s.v27) card.appendChild(box("v27", "2025以降・2027版の場合", s.v27));
+    root.appendChild(card);
+    stepEls.push({id: id, card: card});
+
+    var ta = el("a", null, stepNo + ". " + s.title);
+    ta.href = "#" + id; ta.dataset.step = id;
+    tocEl.appendChild(ta);
+  });
+});
+
+function refresh() {
+  var done = 0;
+  stepEls.forEach(function (o) {
+    var on = !!saved[o.id];
+    if (on) done++;
+    o.card.classList.toggle("checked", on);
+    var a = tocEl.querySelector('a[data-step="' + o.id + '"]');
+    if (a) a.classList.toggle("done", on);
+  });
+  document.getElementById("progNum").textContent = done + " / " + stepEls.length + " 完了";
+  document.getElementById("progFill").style.width = (stepEls.length ? done * 100 / stepEls.length : 0) + "%";
+}
+refresh();
+
+// ライトボックス
+var lb = document.getElementById("lb");
+var lbImg = document.getElementById("lbImg");
+var lbCap = document.getElementById("lbCap");
+function openLb(src, cap) { lbImg.src = src; lbCap.textContent = cap; lb.classList.add("open"); }
+function closeLb() { lb.classList.remove("open"); lbImg.removeAttribute("src"); }
+lb.addEventListener("click", closeLb);
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLb(); });
+
+// スマホ用の目次開閉
+var nav = document.getElementById("nav");
+document.getElementById("navToggle").addEventListener("click", function () { nav.classList.toggle("open"); });
+tocEl.addEventListener("click", function () { nav.classList.remove("open"); });
+</script>
+</body>
+</html>
