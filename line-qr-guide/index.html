@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LINE QR作成手順</title><style>
+:root{--bg:#fff;--sub:#f6f8fa;--line:#d0d7de;--text:#1f2328;--mute:#59636e;--accent:#0969da;--red:#d1242f;--warn-bg:#fff8c5;--warn-line:#d4a72c}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.9 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--text);background:var(--bg)}
+header{border-bottom:1px solid var(--line);background:var(--sub);padding:18px 24px}
+header h1{margin:0;font-size:20px}
+.wrap{display:flex;max-width:1180px;margin:0 auto}
+nav{width:260px;flex:none;position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;padding:20px 16px;border-right:1px solid var(--line);font-size:13.5px}
+nav a{display:block;padding:4px 8px;color:var(--text);text-decoration:none;border-radius:4px;line-height:1.5;margin-bottom:2px}
+nav a:hover{background:var(--sub)}
+nav .g{margin:14px 8px 4px;color:var(--mute);font-size:12px;font-weight:600}
+main{flex:1;min-width:0;padding:24px 32px 80px}
+h2{font-size:20px;margin:56px 0 14px;padding:0 0 8px;border-bottom:2px solid var(--text);display:flex;align-items:center;gap:10px}
+h2:first-child{margin-top:0}
+.no{flex:none;font-size:15px;font-weight:700;color:#fff;background:var(--text);border-radius:3px;padding:0 9px;line-height:28px}
+.lead{font-size:17px;background:var(--sub);border-left:4px solid var(--accent);padding:8px 14px;margin:0 0 14px}
+.btn{display:inline-block;padding:4px 14px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--accent);text-decoration:none;font-size:14px;font-weight:600}
+.btn:hover{background:var(--sub)}
+ol.acts{padding-left:0;list-style:none;counter-reset:a;margin:10px 0}
+ol.acts[start]{counter-reset:a calc(var(--s,0))}
+ol.acts li{counter-increment:a;position:relative;padding-left:34px;margin:6px 0}
+ol.acts li::before{content:counter(a);position:absolute;left:0;top:4px;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;font-weight:700;border:1.5px solid var(--text);border-radius:50%}
+ul.plain{padding-left:22px}
+.ui{display:inline-block;padding:0 7px;border:1px solid #8c959f;border-bottom-width:2px;border-radius:4px;background:var(--sub);font-weight:700;font-size:14.5px;line-height:1.6;margin:0 1px}
+code.val{background:#ddf4ff;color:#0550ae;border:1px solid #9cd0f5;border-radius:4px;padding:1px 7px;font:600 14.5px ui-monospace,Menlo,monospace}
+.k{background:var(--sub);border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 6px;font-size:13px}
+.red{color:var(--red)}
+.bd{display:inline-block;width:20px;height:20px;line-height:18px;text-align:center;font:700 12px/18px sans-serif;font-style:normal;color:var(--red);border:2px solid var(--red);border-radius:50%;background:#fff;vertical-align:1px}
+figure{margin:10px 0 18px;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.shot,.zoom{position:relative;overflow:hidden}
+.shot img{display:block;width:100%;height:auto}
+.zoom{border-top:1px solid var(--line)}
+.zoom img{position:absolute;height:auto}
+.zoomlabel{font-size:12px;font-weight:700;color:var(--red);background:#fff;padding:2px 12px;border-top:1px solid var(--line)}
+.box{position:absolute;border:3px solid var(--red);border-radius:3px;box-shadow:0 0 0 1px #fff}
+.box i{position:absolute;right:-3px;top:-23px;min-width:20px;height:20px;line-height:20px;padding:0 5px;text-align:center;font:700 12px/20px sans-serif;font-style:normal;color:#fff;background:var(--red);border-radius:3px}
+figcaption{font-size:13px;color:var(--mute);background:var(--sub);padding:6px 12px;border-top:1px solid var(--line)}
+.note{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:4px;padding:8px 14px;margin:12px 0;font-size:15px}
+.note::before{content:"注意　";font-weight:700;color:#7d4e00}
+.info{background:#ddf4ff;border:1px solid #9cd0f5;border-radius:4px;padding:8px 14px;margin:12px 0;font-size:15px}
+.legend{font-size:13.5px;color:var(--mute);border:1px dashed var(--line);border-radius:4px;padding:8px 14px;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:7px 12px;text-align:left;vertical-align:top}
+th{background:var(--sub);white-space:nowrap}
+@media(max-width:820px){nav{display:none}main{padding:20px 16px 60px}}
+
+:root{--crm:#0969da;--hub:#c2410c;--sheet:#1a7f37}
+body{background:#fff}
+main{max-width:880px;padding-left:56px}
+.stp{position:relative;padding:4px 0 30px 34px;border-left:2px solid var(--line);margin-left:6px}
+.stp::before{content:"";position:absolute;left:-9px;top:10px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--text)}
+.stp[data-sys=crm]{border-left-color:var(--crm)} .stp[data-sys=crm]::before{border-color:var(--crm)}
+.stp[data-sys=hub]{border-left-color:var(--hub)} .stp[data-sys=hub]::before{border-color:var(--hub)}
+.stp[data-sys=sheet]{border-left-color:var(--sheet)} .stp[data-sys=sheet]::before{border-color:var(--sheet)}
+h2{border:none;margin:0 0 12px;font-size:21px}
+.stp[data-sys=crm] .no{background:var(--crm)} .stp[data-sys=hub] .no{background:var(--hub)} .stp[data-sys=sheet] .no{background:var(--sheet)}
+.sys{margin-left:auto;font-size:12px;font-weight:700;padding:1px 10px;border:1.5px solid currentColor;border-radius:3px}
+.stp[data-sys=crm] .sys{color:var(--crm)} .stp[data-sys=hub] .sys{color:var(--hub)} .stp[data-sys=sheet] .sys{color:var(--sheet)}
+.lead{background:none;border-left:none;padding:0;font-size:17px;color:var(--text);font-weight:600}
+.topnav{display:none}
+
+:root{--crm:#0a74c9;--crm-l:#e3f1fc;--crm-m:#b5d9f5;--hub:#e8501f;--hub-l:#fdece5;--hub-m:#f7c4b0;--sheet:#188038;--sheet-l:#e2f4e7;--sheet-m:#aedcb9;--ink:#13243a;--bg:#f5f8fb}
+body{background:var(--bg);color:var(--ink)}
+header{background:var(--ink);border:none;padding:16px 28px}
+header h1{color:#fff;font-size:19px;letter-spacing:.06em}
+header::after{content:"CRM × HubSpot";display:inline-block;margin-left:14px;font-size:12px;color:#9fb6d0;vertical-align:2px}
+nav{background:#fff;border-right:1px solid var(--line)}
+nav .g{color:var(--ink);font-weight:700}
+nav a{border-left:4px solid transparent;border-radius:0;padding-left:10px}
+nav a.c-crm{border-left-color:var(--crm)} nav a.c-hub{border-left-color:var(--hub)} nav a.c-sheet{border-left-color:var(--sheet)}
+nav a:hover{background:var(--bg)}
+main{max-width:900px;padding-left:56px;background:transparent}
+.stp{position:relative;padding:0 0 38px 34px;border-left:3px solid var(--line);margin-left:6px}
+.stp::before{content:"";position:absolute;left:-10px;top:14px;width:17px;height:17px;border-radius:50%;background:#fff;border:4px solid var(--ink)}
+.stp[data-sys=crm]{border-left-color:var(--crm)} .stp[data-sys=crm]::before{border-color:var(--crm)}
+.stp[data-sys=hub]{border-left-color:var(--hub)} .stp[data-sys=hub]::before{border-color:var(--hub)}
+.stp[data-sys=sheet]{border-left-color:var(--sheet)} .stp[data-sys=sheet]::before{border-color:var(--sheet)}
+h2{margin:0 0 14px;padding:9px 14px;border:none;border-radius:4px;color:#fff;background:var(--ink);font-size:20px}
+.stp[data-sys=crm] h2{background:var(--crm)} .stp[data-sys=hub] h2{background:var(--hub)} .stp[data-sys=sheet] h2{background:var(--sheet)}
+h2 .no{background:#fff;color:var(--ink);font-size:16px;line-height:26px;padding:0 10px}
+.stp[data-sys=crm] h2 .no{color:var(--crm)} .stp[data-sys=hub] h2 .no{color:var(--hub)} .stp[data-sys=sheet] h2 .no{color:var(--sheet)}
+.sys{margin-left:auto;font-size:12px;font-weight:700;color:#fff;border:1.5px solid #fff;border-radius:3px;padding:0 10px}
+.stp[data-sys] h2 .no{background:#fff}
+.stp[data-sys] h2 .sys{color:#fff;border-color:#fff}
+.lead{border:none;border-left:5px solid var(--ink);background:#fff;color:var(--ink);font-weight:700;font-size:17px;padding:10px 16px}
+.stp[data-sys=crm] .lead{border-left-color:var(--crm);background:var(--crm-l)}
+.stp[data-sys=hub] .lead{border-left-color:var(--hub);background:var(--hub-l)}
+.stp[data-sys=sheet] .lead{border-left-color:var(--sheet);background:var(--sheet-l)}
+.btn{border:2px solid var(--ink);color:var(--ink);font-weight:700}
+.stp[data-sys=crm] .btn{border-color:var(--crm);color:var(--crm);background:#fff}
+.stp[data-sys=hub] .btn{border-color:var(--hub);color:var(--hub);background:#fff}
+ol.acts li::before{border-color:var(--ink);background:#fff;color:var(--ink)}
+.stp[data-sys=crm] ol.acts li::before{background:var(--crm);border-color:var(--crm);color:#fff}
+.stp[data-sys=hub] ol.acts li::before{background:var(--hub);border-color:var(--hub);color:#fff}
+.stp[data-sys=sheet] ol.acts li::before{background:var(--sheet);border-color:var(--sheet);color:#fff}
+.ui{background:#fff;border-color:var(--ink);border-bottom-width:3px;color:var(--ink)}
+.stp[data-sys=crm] .ui{border-color:var(--crm);background:var(--crm-l);color:#06518f}
+.stp[data-sys=hub] .ui{border-color:var(--hub);background:var(--hub-l);color:#a63510}
+.stp[data-sys=sheet] .ui{border-color:var(--sheet);background:var(--sheet-l);color:#0f5c25}
+code.val{background:#fff6bf;color:#6b4e00;border:1px solid #e0c44a}
+figure{background:#fff;border:2px solid var(--ink)}
+.stp[data-sys=crm] figure{border-color:var(--crm)} .stp[data-sys=hub] figure{border-color:var(--hub)} .stp[data-sys=sheet] figure{border-color:var(--sheet)}
+figcaption{background:var(--ink);color:#fff;border:none}
+.stp[data-sys=crm] figcaption{background:var(--crm)} .stp[data-sys=hub] figcaption{background:var(--hub)} .stp[data-sys=sheet] figcaption{background:var(--sheet)}
+.zoomlabel{background:#fff;color:var(--red)}
+.note{background:#fff3b0;border:none;border-left:6px solid #e0a800;border-radius:0;color:#4a3800}
+.note::before{content:"⚠ 注意　";color:#a05a00}
+.info{background:#dff2ff;border:none;border-left:6px solid var(--crm);border-radius:0;color:#0b3a63}
+.legend{background:#fff}
+table{background:#fff}
+th{background:var(--ink);color:#fff;border-color:var(--ink)}
+td{border-color:#c9d3df}
+table.flow tr:nth-child(2) td:nth-child(2),table.flow tr:nth-child(3) td:nth-child(2),table.flow tr:nth-child(5) td:nth-child(2){color:var(--crm);font-weight:700}
+table.flow tr:nth-child(4) td:nth-child(2){color:var(--hub);font-weight:700}
+table.flow tr:nth-child(6) td:nth-child(2){color:var(--sheet);font-weight:700}
+#over,#change{padding-top:0}
+.topnav{display:none}
+</style></head>
+<body>
+<header><h1>LINE QR作成手順</h1></header>
+<div class="wrap"><nav><div class="g">はじめに</div>
+<a href="#over">全体の流れ</a>
+<div class="g">手順</div>
+<a class="c-crm" href="#s1">1. コピー元のQRを探す</a>
+<a class="c-crm" href="#s2">2. QRの名前を直す</a>
+<a class="c-hub" href="#s3">3. HubSpotでプロパティを作る</a>
+<a class="c-crm" href="#s4">4. コードと公開状態を入れる</a>
+<a class="c-crm" href="#s5">5. HubSpotに入れる値を差し替える</a>
+<a class="c-crm" href="#s6">6. 確認して作成</a>
+<a class="c-sheet" href="#s7">7. リンクをシートに貼る</a>
+<div class="g">補足</div>
+<a href="#change">公開日が変わったとき</a></nav><main>
+<section class="stp" data-sys=""><h2 id="over">全体の流れ</h2>
+<p>LINE QRは、<b>CRM</b>と<b>HubSpot</b>の2つの画面を行き来して作ります。ゼロから作らず、<b>同じチャンネルの直近のQRをコピー</b>して書き換えます。</p>
+<table class="flow">
+<tr><th>手順</th><th>画面</th><th>やること</th></tr>
+<tr><td>1</td><td>CRM</td><td>同じチャンネルの直近QRを探して「コピー」を押す</td></tr>
+<tr><td>2</td><td>CRM</td><td>QRの名前を、新しい動画の公開日・名前に直す</td></tr>
+<tr><td>3</td><td>HubSpot</td><td>2で付けた名前と同じ名前で「プロパティ」を作る</td></tr>
+<tr><td>4〜6</td><td>CRM</td><td>コード・公開状態などを直して「このQRを作る」</td></tr>
+<tr><td>7</td><td>管理シート</td><td>できた2種類のリンクを、決まった列に貼る</td></tr>
+</table>
+<div class="legend">この手順書の画像の見かた：<span class="ui">ボタン・メニュー名</span>　<code class="val">入力する文字</code>　赤い枠＋番号<i class="bd">1</i>は、本文の同じ番号の操作の場所です。</div>
+</section><section class="stp" data-sys="crm"><h2 id="s1"><span class="no">1</span>コピー元のQRを探して「コピー」を押す<span class="sys">CRM</span></h2>
+<p class="lead">CRMを開いて、作りたいチャンネルの<b>直近のQR</b>をコピーします。</p>
+<p><a class="btn" href="https://crm.busoken.com/viewpage/wiring?folder=youtube&amp;school=df91ac86-77ef-4222-a8af-947fab8cddba" target="_blank">CRMのQR設定を開く ↗</a></p>
+<ol class="acts">
+<li>上のタブの <span class="ui">制作用</span> <i class="bd">1</i> を押し、すぐ下の <span class="ui">QR設定</span> <i class="bd">2</i> を押す（読み込みに少し時間がかかります）</li>
+</ol>
+<figure><div class="shot"><img src="img/01.jpg" alt=""><span class="box" style="left:1.83%;top:22.27%;width:5.33%;height:4.82%"><i>1</i></span><span class="box" style="left:17.75%;top:28.37%;width:7.50%;height:4.82%"><i>2</i></span></div><div class="zoomlabel">拡大</div><div class="zoom" style="aspect-ratio:600/110"><img src="img/01.jpg" alt="" style="width:200.00%;left:0.00%;top:-127.27%"><span class="box" style="left:3.67%;top:15.45%;width:10.67%;height:30.91%"><i>1</i></span><span class="box" style="left:35.50%;top:54.55%;width:15.00%;height:30.91%"><i>2</i></span></div><figcaption>制作用 → QR設定</figcaption></figure>
+<ol class="acts" style="counter-reset:a 1">
+<li><span class="ui">YouTube</span> <i class="bd">1</i> を押す</li>
+<li>その下に並ぶスクールの中から、作りたいチャンネルを選ぶ <i class="bd">2</i>（例：<span class="ui">BUYMAシークレット</span>）</li>
+<li>一覧の一番上が、そのチャンネルの直近のQR。右の <span class="ui">コピー</span> <i class="bd">3</i> を押す</li>
+</ol>
+<figure><div class="shot"><img src="img/02.jpg" alt=""><span class="box" style="left:18.50%;top:14.47%;width:10.33%;height:4.82%"><i>1</i></span><span class="box" style="left:62.33%;top:22.41%;width:14.33%;height:4.54%"><i>2</i></span><span class="box" style="left:57.50%;top:50.35%;width:6.33%;height:4.82%"><i>3</i></span></div><div class="zoomlabel">拡大</div><div class="zoom" style="aspect-ratio:590/75"><img src="img/02.jpg" alt="" style="width:203.39%;left:-101.69%;top:-446.67%"><span class="box" style="left:-64.07%;top:-310.67%;width:21.02%;height:45.33%"><i>1</i></span><span class="box" style="left:25.08%;top:-236.00%;width:29.15%;height:42.67%"><i>2</i></span><span class="box" style="left:15.25%;top:26.67%;width:12.88%;height:45.33%"><i>3</i></span></div><figcaption>チャンネルで絞り込んだ一覧。「コピー」を押すと、新しいQRの入力画面が開く</figcaption></figure>
+<div class="note">一覧には、別のチャンネルのQRも混ざっています。<b>作りたいチャンネルのQRか</b>を確認してからコピーしてください。</div></section><section class="stp" data-sys="crm"><h2 id="s2"><span class="no">2</span>QRの名前を新しい動画に直す<span class="sys">CRM</span></h2>
+<p class="lead">「QRの名前」の欄を、<b>新しい動画の公開日と名前</b>に書き換えます。</p>
+<p>コピー直後は、コピー元の名前が入っています。</p>
+<figure><div class="shot"><img src="img/03.jpg" alt=""><span class="box" style="left:3.75%;top:69.22%;width:92.50%;height:5.67%"><i>1</i></span></div><div class="zoomlabel">拡大</div><div class="zoom" style="aspect-ratio:700/90"><img src="img/03.jpg" alt="" style="width:171.43%;left:-5.71%;top:-505.56%"><span class="box" style="left:0.71%;top:36.67%;width:158.57%;height:44.44%"><i>1</i></span></div><figcaption>コピー直後（元の動画の名前のまま）</figcaption></figure>
+<p>これを、新しい動画の公開日と名前に直します。長いときは、短い名前を自分で考えて構いません。</p>
+<figure><div class="shot"><img src="img/04.jpg" alt=""><span class="box" style="left:3.75%;top:69.22%;width:92.50%;height:5.67%"><i>1</i></span></div><div class="zoomlabel">拡大</div><div class="zoom" style="aspect-ratio:700/90"><img src="img/04.jpg" alt="" style="width:171.43%;left:-5.71%;top:-505.56%"><span class="box" style="left:0.71%;top:36.67%;width:158.57%;height:44.44%"><i>1</i></span></div><figcaption>例：公開日 2026/12/21 の BUYMA（Yoshi ch）の場合</figcaption></figure>
+<div class="info"><b>この名前は、次のHubSpotでそのまま使います。</b>直し終えたら、欄の中を全部選んでコピー（<span class="k">Cmd</span>＋<span class="k">C</span>）しておいてください。</div></section><section class="stp" data-sys="hub"><h2 id="s3"><span class="no">3</span>HubSpotで「プロパティ」を作る<span class="sys">HubSpot</span></h2>
+<p class="lead">手順2の名前と<b>まったく同じ名前</b>で、日付を入れるプロパティを作ります。</p>
+<p><a class="btn" href="https://app.hubspot.com/" target="_blank">HubSpotを開く ↗</a></p>
+<ol class="acts">
+<li>右上の歯車マーク <i class="bd">1</i> を押す（設定が開きます）</li>
+<li>左のメニューから <span class="ui">データ管理</span> → <span class="ui">プロパティ</span> を開く</li>
+<li>右上の <span class="ui">プロパティを作成</span> <i class="bd">2</i> を押す</li>
+</ol>
+<figure><div class="shot"><img src="img/05.jpg" alt=""><span class="box" style="left:79.00%;top:15.04%;width:2.17%;height:3.97%"><i>1</i></span><span class="box" style="left:86.92%;top:73.19%;width:10.92%;height:4.26%"><i>2</i></span></div><div class="zoomlabel">拡大</div><div class="zoom" style="aspect-ratio:440/60"><img src="img/05.jpg" alt="" style="width:272.73%;left:-172.73%;top:-143.33%"><span class="box" style="left:42.73%;top:33.33%;width:5.91%;height:46.67%"><i>1</i></span><span class="box" style="left:64.32%;top:716.67%;width:29.77%;height:50.00%"><i>2</i></span></div><figcaption>①歯車マーク　②プロパティを作成（プロパティの一覧画面）</figcaption></figure>
+<ol class="acts" style="counter-reset:a 3">
+<li><span class="ui">プロパティラベル</span> <i class="bd">1</i> に、手順2でコピーした名前を<b>貼り付ける</b>（<span class="k">Cmd</span>＋<span class="k">V</span>）</li>
+<li><span class="ui">フィールドタイプ</span> <i class="bd">2</i> は <code class="val">日付入力</code> を選ぶ</li>
+<li>画面下の <span class="ui">作成</span> を押す</li>
+</ol>
+<figure><div class="shot"><img src="img/07.jpg" alt=""><span class="box" style="left:62.00%;top:30.07%;width:33.00%;height:4.82%"><i>1</i></span><span class="box" style="left:62.00%;top:43.40%;width:35.17%;height:4.54%"><i>2</i></span></div><div class="zoomlabel">拡大</div><div class="zoom" style="aspect-ratio:460/190"><img src="img/07.jpg" alt="" style="width:260.87%;left:-158.70%;top:-89.47%"><span class="box" style="left:3.04%;top:22.11%;width:86.09%;height:17.89%"><i>1</i></span><span class="box" style="left:3.04%;top:71.58%;width:91.74%;height:16.84%"><i>2</i></span></div><figcaption>新規プロパティを作成。ラベル＝QRの名前、フィールドタイプ＝日付入力</figcaption></figure>
+<ol class="acts" style="counter-reset:a 6">
+<li>作り終えたら、一覧の検索欄 <i class="bd">1</i> に同じ名前を貼り付けて、プロパティが出る <i class="bd">2</i> か確認する（種類が「日付入力」になっていればOK）</li>
+</ol>
+<figure><div class="shot"><img src="img/08.jpg" alt=""><span class="box" style="left:24.00%;top:73.19%;width:25.83%;height:4.54%"><i>1</i></span><span class="box" style="left:24.00%;top:89.36%;width:73.33%;height:7.09%"><i>2</i></span></div><figcaption>検索して確認</figcaption></figure>
+<div class="note">プロパティの数には上限があります（画面上は 1,500件中1,408件 使用済み）。<b>本番で使うもの以外は、テストでも作らないでください。</b></div></section><section class="stp" data-sys="crm"><h2 id="s4"><span class="no">4</span>CRMに戻って、コードと公開状態を入れる<span class="sys">CRM</span></h2>
+<p class="lead">HubSpotのタブからCRMのタブに戻ります。</p>
+<div class="info">HubSpotで作ったものがCRMに反映されるまで時間がかかるため、<b>CRMの画面は一度「再読み込み」</b>してください。再読み込み後、手順2の画面（コピー後の入力画面）に戻って続けます。</div>
+<ol class="acts">
+<li><span class="ui">コード</span> <i class="bd">1</i> に、<b>チャンネル名＋アンダーバー＋公開日</b>を入れる（トラッキングと同じ形）　例：<code class="val">yoshi_20261221</code></li>
+</ol>
+<figure><div class="shot"><img src="img/09.jpg" alt=""><span class="box" style="left:3.75%;top:45.39%;width:92.50%;height:5.67%"><i>1</i></span></div><div class="zoomlabel">拡大</div><div class="zoom" style="aspect-ratio:700/100"><img src="img/09.jpg" alt="" style="width:171.43%;left:-5.71%;top:-270.00%"><span class="box" style="left:0.71%;top:50.00%;width:158.57%;height:40.00%"><i>1</i></span></div><figcaption>コード欄に入力した状態</figcaption></figure>
+<ol class="acts" style="counter-reset:a 1">
+<li><span class="ui">流入元</span>・<span class="ui">流入元詳細</span> は、コピー元のままでOK。<span class="ui">メモ</span> は書かなくてOK</li>
+<li><span class="ui">公開状態</span> は、<b>左の「公開中」</b> <i class="bd">1</i> を押す（コピー直後は右の「停止中」が選ばれています）</li>
+</ol>
+<figure><div class="shot"><img src="img/10.jpg" alt=""><span class="box" style="left:3.75%;top:57.45%;width:11.50%;height:8.23%"><i>1</i></span></div><div class="zoomlabel">拡大</div><div class="zoom" style="aspect-ratio:400/110"><img src="img/10.jpg" alt="" style="width:300.00%;left:-10.00%;top:-336.36%"><span class="box" style="left:1.25%;top:31.82%;width:34.50%;height:52.73%"><i>1</i></span></div><figcaption>公開状態：この画像は「停止中」が選ばれている。左の「公開中」に変える</figcaption></figure>
+<div class="note"><b>「公開中」にし忘れると、QRが使えません。</b></div><p>そのすぐ下の「① どのLINE公式アカウントに入るか」「すでに友だちの人」「読んだ人に自動で付けるタグ」「自動で始まるステップ配信」は、<b>何も触らずそのままでOK</b>です。</p>
+<figure><div class="shot"><img src="img/11.jpg" alt=""></div><figcaption>ここは触らない（コピー元のままでOK）</figcaption></figure>
+</section><section class="stp" data-sys="crm"><h2 id="s5"><span class="no">5</span>「HubSpotに入れる値」を、新しいプロパティに差し替える<span class="sys">CRM</span></h2>
+<p class="lead">下へスクロールして、<b>「HubSpotに入れる値」</b>の欄を直します。</p>
+<ol class="acts">
+<li>「プロパティ更新」の行のうち、<b>左の枠に書かれている名前</b> <i class="bd">1</i> を、手順3で作ったプロパティの名前（手順2でコピーしたもの）に差し替える</li>
+<li>右の値は <code>{{date}}</code> のまま（変えない）</li>
+</ol>
+<figure><div class="shot"><img src="img/12.jpg" alt=""><span class="box" style="left:6.00%;top:25.67%;width:41.83%;height:4.82%"><i>1</i></span></div><div class="zoomlabel">拡大</div><div class="zoom" style="aspect-ratio:600/90"><img src="img/12.jpg" alt="" style="width:200.00%;left:-10.00%;top:-188.89%"><span class="box" style="left:2.00%;top:12.22%;width:83.67%;height:37.78%"><i>1</i></span></div><figcaption>左の枠に新しいプロパティの名前を入れる。HubSpotで作る前だと「該当するプロパティがありません」と出ます</figcaption></figure>
+<div class="note">「該当するプロパティがありません」と出たら、手順3のHubSpotでの作成がまだです。<b>先にHubSpot、次にCRM</b>の順です。</div><ul class="plain"><li>「Original Source」「掘り起こしフェーズ」などの行は、そのままでOK</li><li>下の方にあるチャンネルごとの行（例：BUYMA、Yoshi ch）が、<b>作るチャンネルのものになっているか</b>だけ確認する。たまに別のスクールのものが入っています</li></ul></section><section class="stp" data-sys="crm"><h2 id="s6"><span class="no">6</span>スクールを確認して「このQRを作る」<span class="sys">CRM</span></h2>
+<p class="lead">一番下の方まで進んで、最後の確認をして作成します。</p>
+<ol class="acts">
+<li>「③ 案内を自動で発行する」の <span class="ui">スクール</span> <i class="bd">1</i> が、<b>作りたいチャンネルのスクール名</b>になっているか確認する（違っていたら選び直す）</li>
+</ol>
+<figure><div class="shot"><img src="img/13.jpg" alt=""><span class="box" style="left:3.75%;top:49.65%;width:92.50%;height:5.11%"><i>1</i></span></div><div class="zoomlabel">拡大</div><div class="zoom" style="aspect-ratio:700/100"><img src="img/13.jpg" alt="" style="width:171.43%;left:-5.71%;top:-300.00%"><span class="box" style="left:0.71%;top:50.00%;width:158.57%;height:36.00%"><i>1</i></span></div><figcaption>スクール欄。コピー元と違うスクールのときは、作るスクール名に直す</figcaption></figure>
+<ol class="acts" style="counter-reset:a 1">
+<li><span class="ui">相談の要否</span> <i class="bd">1</i> が <code class="val">相談（クローザー面談）を必須にする</code> になっているか確認する</li>
+<li>一番下の <span class="ui">このQRを作る</span> <i class="bd">2</i> を押す。これで完成</li>
+</ol>
+<figure><div class="shot"><img src="img/14.jpg" alt=""><span class="box" style="left:3.75%;top:39.29%;width:92.50%;height:4.82%"><i>1</i></span><span class="box" style="left:3.08%;top:89.65%;width:10.50%;height:5.11%"><i>2</i></span></div><div class="zoomlabel">拡大</div><div class="zoom" style="aspect-ratio:700/130"><img src="img/14.jpg" alt="" style="width:171.43%;left:-4.29%;top:-196.15%"><span class="box" style="left:2.14%;top:16.92%;width:158.57%;height:26.15%"><i>1</i></span><span class="box" style="left:1.00%;top:290.00%;width:18.00%;height:27.69%"><i>2</i></span></div><figcaption>相談の要否を確認して、「このQRを作る」</figcaption></figure>
+<p>作ったQRが一覧の一番上に出ます。右の <span class="ui">QR・URL</span> <i class="bd">1</i> を押すと、<b>QRコードと2種類のリンク</b>が出ます。</p>
+<figure><div class="shot"><img src="img/15.jpg" alt=""><span class="box" style="left:64.08%;top:40.43%;width:8.00%;height:4.54%"><i>1</i></span><span class="box" style="left:19.00%;top:62.70%;width:77.67%;height:7.38%"><i>2</i></span><span class="box" style="left:19.00%;top:71.63%;width:77.67%;height:9.08%"><i>3</i></span></div><div class="zoomlabel">拡大</div><div class="zoom" style="aspect-ratio:940/140"><img src="img/15.jpg" alt="" style="width:127.66%;left:-23.94%;top:-310.71%"><span class="box" style="left:57.87%;top:-107.14%;width:10.21%;height:22.86%"><i>1</i></span><span class="box" style="left:0.32%;top:5.00%;width:99.15%;height:37.14%"><i>2</i></span><span class="box" style="left:0.32%;top:50.00%;width:99.15%;height:45.71%"><i>3</i></span></div><figcaption>②YouTube概要欄用のリンク　③LINE直リンク（次の手順でこの2つを使います）</figcaption></figure>
+</section><section class="stp" data-sys="sheet"><h2 id="s7"><span class="no">7</span>2つのリンクを管理シートに貼る<span class="sys">管理シート</span></h2>
+<p class="lead">「YouTube動画制作管理シート」の、この動画の行に貼ります。<b>貼る列を取り違えないでください。</b></p>
+<table class="flow">
+<tr><th>CRMのリンク</th><th>シートの列</th><th>何に使うか</th></tr>
+<tr><td>YouTube概要欄用</td><td><b class="red">LINE追加リンク</b>（H列）</td><td>動画の概要欄に貼るリンク</td></tr>
+<tr><td>LINE直リンク</td><td><b class="red">LINE QRコード</b>（I列）</td><td>動画の中のQRに入れるリンク</td></tr>
+<tr><td>手順3で作ったプロパティの名前</td><td><b class="red">LINEプロパティ</b>（J列）</td><td>プロパティの確認用</td></tr>
+</table>
+<figure><div class="shot"><img src="img/16.jpg" alt=""><span class="box" style="left:52.50%;top:70.50%;width:13.75%;height:5.25%"><i>1</i></span><span class="box" style="left:66.33%;top:70.50%;width:7.92%;height:5.25%"><i>2</i></span><span class="box" style="left:74.33%;top:70.50%;width:12.08%;height:5.25%"><i>3</i></span></div><div class="zoomlabel">拡大</div><div class="zoom" style="aspect-ratio:580/320"><img src="img/16.jpg" alt="" style="width:206.90%;left:-106.90%;top:-70.31%"><span class="box" style="left:1.72%;top:85.00%;width:28.45%;height:11.56%"><i>1</i></span><span class="box" style="left:30.34%;top:85.00%;width:16.38%;height:11.56%"><i>2</i></span><span class="box" style="left:46.90%;top:85.00%;width:25.00%;height:11.56%"><i>3</i></span></div><figcaption>①概要欄用リンク　②動的QRコード用リンク　③プロパティ名</figcaption></figure>
+<p>ここまでで、作成は終わりです。</p></section><section class="stp" data-sys=""><h2 id="change">公開日が変わったとき</h2>
+<p class="lead">作り直さず、<b>日付の部分だけ直せば</b>OKです。<b>先にHubSpot、次にCRM</b>の順に直します。</p>
+<ol class="acts">
+<li><b>HubSpot</b>：該当のプロパティの<b>名前の中の日付</b>を、新しい公開日に変更する</li>
+</ol>
+<div class="note">HubSpotとCRMで、プロパティ（QR）の名前が<b>1文字も違わない</b>ようにしてください。</div>
+</section>
+</main></div></body></html>
