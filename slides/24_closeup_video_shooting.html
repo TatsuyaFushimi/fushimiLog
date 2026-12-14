@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>密着動画の撮り方：撮り逃したら終わりの撮影</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+
+  :root {
+    --bg: #FAFAF8;
+    --ink: #2B2B2B;
+    --ink-soft: #74746C;
+    --ink-faint: #A6A59B;
+    --indigo: #3B4A9E;
+    --indigo-soft: #E8EAF6;
+    --indigo-line: #C6CCEA;
+    --orange: #F97316;
+    --orange-soft: #FFEEE0;
+    --line: #E2E0D6;
+    --green: #1E8A4C;
+    --green-soft: #DCF5E6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+    background: #ECEAE0;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  /* 縦に繋げた1ページ。各セクションが元スライド1枚分 */
+  .page { max-width: 1100px; margin: 0 auto; padding: 28px 16px 56px; display: flex; flex-direction: column; gap: 28px; }
+
+  .sec {
+    --sp: clamp(150px, 36vw, 360px);
+    position: relative; overflow: hidden;
+    background: var(--bg);
+    border-radius: 4px;
+    box-shadow: 0 2px 24px rgba(0,0,0,0.10);
+  }
+  .bgimg { position: absolute; top: 0; left: 0; width: 100%; height: var(--sp); object-fit: cover; object-position: 50% 0%; z-index: 0; }
+  .bgov { position: absolute; top: 0; left: 0; width: 100%; height: var(--sp); z-index: 1; pointer-events: none; }
+
+  /* 上部は背景スクショ（顔）を見せ、本文は下地の上に置いて焼き込みテロップと重ねない */
+  .center, .pad {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column;
+    padding: calc(var(--sp) + 14px) clamp(16px, 5vw, 64px) clamp(24px, 4vw, 44px);
+    /* 背景スクショは上部の帯だけに敷く。下部の焼き込みテロップは本文エリアに入れない */
+  }
+  .center { align-items: center; text-align: center; }
+  .secno {
+    align-self: flex-end; margin-bottom: 4px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-faint);
+  }
+
+  .eyebrow {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.22em; color: var(--indigo);
+  }
+  h1, h2 { font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; color: var(--ink); }
+  .accent { color: var(--indigo); }
+
+  .pad > .eyebrow, .pad > h2 { align-self: flex-start; }
+  .pad > .eyebrow { margin-bottom: 4px; }
+  .pad > h2 { font-size: clamp(19px, 3.2vw, 26px); line-height: 1.55; margin-bottom: 14px; }
+
+  .lead { font-size: 15px; color: var(--ink-soft); line-height: 1.9; font-weight: 500; }
+
+  .panel { background: var(--bg); border-radius: 14px; padding: 4px 0; }
+  .it {
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 14px; text-align: left;
+  }
+  .it .tag {
+    display: inline-block; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px; font-weight: 900; color: var(--indigo);
+    background: var(--indigo-soft); padding: 1px 8px; border-radius: 4px; margin-bottom: 3px;
+  }
+  .it b {
+    display: block; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 15.5px; font-weight: 900; color: var(--ink); line-height: 1.5;
+  }
+  .it p { font-size: 13.5px; color: #3E3E38; font-weight: 500; line-height: 1.7; }
+  .it p em { font-style: normal; font-weight: 700; color: var(--indigo); }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  .row2, .row3, .row5 { display: flex; gap: 12px; }
+  .row2 > .it, .row3 > .it, .row5 > .it { flex: 1; }
+  .row5 { gap: 8px; }
+  .row5 .it { padding: 9px 11px; }
+  .row5 .it b { font-size: 14px; }
+  .row5 .it p { font-size: 12.5px; line-height: 1.6; }
+  .push > .row2 + .row2 { margin-top: 8px; }
+
+  .quote {
+    background: var(--indigo-soft); border-radius: 10px; padding: 8px 16px;
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 15px; font-weight: 900;
+    color: var(--ink); line-height: 1.7; text-align: center; margin-top: 10px;
+  }
+  .quote .hl { color: var(--indigo); }
+
+  .box {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-weight: 700; font-size: 14.5px; line-height: 1.55; color: var(--ink);
+    text-align: center;
+  }
+  .box.goal { background: var(--indigo-soft); border-color: var(--indigo-line); color: var(--indigo); }
+  .box.hot {
+    background: var(--orange-soft); border: 2px solid var(--orange); color: var(--orange);
+    box-shadow: 0 4px 22px rgba(249,115,22,0.18);
+  }
+  .arrow { color: var(--ink); font-size: 22px; font-weight: 700; line-height: 1; flex-shrink: 0; }
+  .flow { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .flow .box { flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center; }
+
+  /* ── 1 ── */
+  #s1 .s1-tag {
+    display: inline-block; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.24em; color: var(--indigo);
+    border: 1px solid var(--indigo-line); background: var(--indigo-soft);
+    padding: 6px 18px; border-radius: 30px; margin-bottom: 18px;
+  }
+  #s1 h1 { font-size: clamp(24px, 5vw, 42px); line-height: 1.6; }
+  #s1 h1 .hl { color: var(--indigo); }
+  #s1 .lead { margin-top: 14px; color: var(--ink); }
+  #s1 .lead.big { font-size: clamp(15px, 2.4vw, 18px); font-weight: 900; font-family: 'Zen Kaku Gothic New', sans-serif; line-height: 1.7; }
+  #s1 .lead.big .hl { color: var(--indigo); }
+
+  /* ── 2・3 ── */
+  #s2 .panel, #s3 .panel { width: 100%; max-width: 760px; }
+
+  /* ── 6 ── */
+  .spec { display: flex; flex-direction: column; gap: 6px; }
+  .spec .row { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .spec .k {
+    width: 150px; flex-shrink: 0; background: var(--indigo-soft); color: var(--indigo);
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 13.5px;
+    padding: 8px 12px; display: flex; align-items: center;
+  }
+  .spec .v { padding: 8px 14px; font-size: 13.5px; line-height: 1.65; color: var(--ink); font-weight: 500; }
+  .spec .v b { color: var(--indigo); font-weight: 700; }
+
+  /* ── 10 ── */
+  #s10 h2 { font-size: clamp(20px, 3.8vw, 30px); line-height: 1.7; }
+  #s10 h2 .hl { color: var(--indigo); }
+
+  @media (max-width: 720px) {
+    .page { padding: 12px 8px 40px; gap: 16px; }
+    .row2, .row3, .row5 { flex-direction: column; gap: 8px; }
+    .flow { flex-direction: column; gap: 6px; }
+    .flow .box { align-self: stretch; width: 100%; }
+    .flow .arrow { transform: rotate(90deg); }
+    .spec .row { flex-direction: column; }
+    .spec .k { width: 100%; padding: 5px 12px; }
+    .it b { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <!-- SLIDE 1: タイトル＋つかみ -->
+  <section class="sec" id="s1">
+    <img class="bgimg" src="images/24_closeup/s00040.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.25)"></div>
+    <div class="center">
+      <div class="secno">01 / 10</div>
+      <div class="s1-tag">KNOWLEDGE SHARE</div>
+      <h1>密着動画の撮り方：<br><span class="hl">撮り逃したら終わり</span>の撮影</h1>
+      <p class="lead big">密着は、作り込む「メイク」ではなく、<br>起きたことを逃さず押さえる<span class="hl">「テイク」</span>です。</p>
+      <p class="lead">だから機材もカメラ設定も、「失敗しない・逃さない」を最優先にします。</p>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: 機材 -->
+  <section class="sec" id="s2">
+    <img class="bgimg" src="images/24_closeup/s00160.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.15)"></div>
+    <div class="pad">
+      <div class="secno">02 / 10</div>
+      <div class="eyebrow">機材</div>
+      <h2>機材は、冗長に持つ</h2>
+      <div class="panel stack">
+        <div class="it"><b>カメラ：メイン一眼＋Osmo Pocket 4P＋iPhone</b><p>一眼だと仰々しく本音が出ない場面や、三脚を立てられない場所はOsmo Pocketで。予備にもなる</p></div>
+        <div class="it"><b>レンズ：24mm以下の広角が必須</b><p>ワンオペで狭い場所に入ると、「寄る」は足せても「引く」ができない</p></div>
+        <div class="it"><b>バッテリー：1日で5個＋モバイルバッテリー</b><p>5個は体感値。残量30%から急に落ちることがある</p></div>
+        <div class="it"><b>SD：2枚同時記録（ダブルレック）</b><p>何もミスしていなくても、データが消えることがある</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: 冒頭（ポイント1〜3） -->
+  <section class="sec" id="s3">
+    <img class="bgimg" src="images/24_closeup/s00790.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.15)"></div>
+    <div class="pad">
+      <div class="secno">03 / 10</div>
+      <div class="eyebrow">ポイント1〜3</div>
+      <h2>冒頭の10分に、撮影も編集も全力を注ぐ</h2>
+      <div class="panel stack">
+        <div class="it"><span class="tag">ポイント1</span><b>冒頭に命をかける</b><p>伸びない密着動画は、冒頭で手を抜いている</p></div>
+        <div class="it"><span class="tag">ポイント2</span><b>演者には誰も興味がないと思え</b><p>見る理由を、<em>笑い（エンタメ）</em>か<em>権威（牽引性）</em>で作る</p></div>
+        <div class="it"><span class="tag">ポイント3</span><b>周りの面白いものを探す</b><p>部屋・持ち物・生活の「引っかかるもの」を話題にする。例：玄関に傘が何本もある理由</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: 演出（ポイント4・11） -->
+  <section class="sec" id="s4">
+    <img class="bgimg" src="images/24_closeup/s01470.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.15)"></div>
+    <div class="pad">
+      <div class="secno">04 / 10</div>
+      <div class="eyebrow">ポイント4・11</div>
+      <h2>撮影者も、演出する</h2>
+      <div class="push">
+        <div class="row2">
+          <div class="it"><span class="tag">ポイント4</span><b>ディレクションする（誘導する）</b><p>密着対象は映像の素人。動画のゴールが見えているのは撮影者だけなので、次のシーンの目的を伝えて誘導する</p></div>
+          <div class="it"><span class="tag">ポイント11</span><b>本人の「語り」は中盤から</b><p>冒頭で見る理由を作り、「この人は誰だろう」と思わせてから思想や人柄を語らせる。順番を間違える人が多い</p></div>
+        </div>
+        <div class="quote">それをやらないカメラマンは、<span class="hl">三脚と一緒</span>。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: 編集を意識（ポイント5・6・7・9） -->
+  <section class="sec" id="s5">
+    <img class="bgimg" src="images/24_closeup/s01200.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.15)"></div>
+    <div class="pad">
+      <div class="secno">05 / 10</div>
+      <div class="eyebrow">ポイント5・6・7・9</div>
+      <h2>撮るときから、編集を意識する</h2>
+      <div class="push">
+        <div class="row2" style="margin-bottom:8px">
+          <div class="it"><span class="tag">ポイント5</span><b>RECを切る位置が編集点</b><p>回しすぎない。素材は全体で2〜3時間が目安</p></div>
+          <div class="it"><span class="tag">ポイント6</span><b>インサートを死ぬほど撮る</b><p>話しているだけの場面は15秒でスキップされがち。足元・手元・きれいなものを撮り、維持率を保つ</p></div>
+        </div>
+        <div class="row2">
+          <div class="it"><span class="tag">ポイント7</span><b>脇を締めて、体で動く</b><p>カメラだけを回さず、重心を意識して動くと臨場感が出る</p></div>
+          <div class="it"><span class="tag">ポイント9</span><b>シーンにイントロ・ボディ・アウトロ</b><p>「始まった」「終わった」を映像で感じさせる。入室してすぐ話す、終わってすぐ切るのは甘い</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: カメラ設定（ポイント12） -->
+  <section class="sec" id="s6">
+    <img class="bgimg" src="images/24_closeup/s01850.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.2)"></div>
+    <div class="pad">
+      <div class="secno">06 / 10</div>
+      <div class="eyebrow">ポイント12</div>
+      <h2>カメラ設定は、基本Mモード。チャンスはオートでもいい</h2>
+      <div class="panel">
+        <div class="spec">
+          <div class="row"><div class="k">フレームレート</div><div class="v">動く場面が多いので基本は<b>59.94p</b>。動かない場面は29.97pでも可</div></div>
+          <div class="row"><div class="k">シャッター</div><div class="v">フレームレートの約2倍。60pなら<b>関東1/100・関西1/120</b>（ちらつき対策）</div></div>
+          <div class="row"><div class="k">F値</div><div class="v"><b>F4.5〜F7</b>を行き来（F5前後が多い）。背景をぼかしたい時だけF2.8</div></div>
+          <div class="row"><div class="k">ISO</div><div class="v">「上げるのは怖いと思え」。室内は<b>ISO 2000〜2500・F5前後</b>、屋外は100〜200＋NDフィルター</div></div>
+          <div class="row"><div class="k">ホワイトバランス</div><div class="v">密着は場面が変わりすぎるので<b>オート</b></div></div>
+        </div>
+      </div>
+      <div class="quote push" style="text-align:left;font-size:13px;font-weight:700">操作に気を取られて、聞くべきことを忘れるほうが大きな失敗。数値は解説者の流派・体感値（ソニー機中心）なので、環境に合わせて調整する。</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: 止める・切る（ポイント13〜15） -->
+  <section class="sec" id="s7">
+    <img class="bgimg" src="images/24_closeup/s02130.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.15)"></div>
+    <div class="pad">
+      <div class="secno">07 / 10</div>
+      <div class="eyebrow">ポイント13〜15</div>
+      <h2>迷いを持ち越さない：止める・切る・変える</h2>
+      <div class="push">
+        <div class="row3">
+          <div class="it"><span class="tag">ポイント13</span><b>少しでも違和感があれば止める</b><p>その場で撮り直しを頼む。迷いを残すと負債になり、次のテイクにも響く</p></div>
+          <div class="it"><span class="tag">ポイント14</span><b>迷ったらRECを切る</b><p>カメラを下ろして雑談し、「もう一度いいですか」で再開。撮られる側のほうが怖がっている</p></div>
+          <div class="it"><span class="tag">ポイント15</span><b>話が変わるときは考える</b><p>同じ場面で続けるか、場所を変えるか。視聴者はすぐ離脱する</p></div>
+        </div>
+        <div class="quote">気づくことと、言えることは別。<span class="hl">言えないならカメラマンは難しい。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: 納品とファーストカット -->
+  <section class="sec" id="s8">
+    <img class="bgimg" src="images/24_closeup/s02900.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.15)"></div>
+    <div class="pad">
+      <div class="secno">08 / 10</div>
+      <div class="eyebrow">納品</div>
+      <h2>ファーストカットまで、撮影者がやる</h2>
+      <div class="push">
+        <div class="panel" style="margin-bottom:8px">
+          <div class="flow">
+            <div class="box">SDカードから<br>データ移行</div>
+            <span class="arrow">→</span>
+            <div class="box">撮影日＋案件名の<br>フォルダに格納</div>
+            <span class="arrow">→</span>
+            <div class="box hot">撮影者が<br>ファーストカット</div>
+            <span class="arrow">→</span>
+            <div class="box goal">編集者へ渡す</div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="it"><b>フォルダは、テンプレートで統一</b><p>動画素材・写真素材・文字起こし・サムネ素材・BGM・SE・納品など</p></div>
+          <div class="it"><b>構成は現場にいた人の頭の中にしかない</b><p>順番の入れ替えや、場面を丸ごと捨てる判断は編集者にはほぼできない</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: AI時代 -->
+  <section class="sec" id="s9">
+    <img class="bgimg" src="images/24_closeup/s03250.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.15)"></div>
+    <div class="pad">
+      <div class="secno">09 / 10</div>
+      <div class="eyebrow">AI時代</div>
+      <h2>AIで発信者が増えるほど、撮影者の需要が増える</h2>
+      <div class="push">
+        <div class="panel">
+          <div class="flow">
+            <div class="box">簡易的な編集は<br>簡略化される</div>
+            <span class="arrow">→</span>
+            <div class="box">発信者そのものが<br>増える</div>
+            <span class="arrow">→</span>
+            <div class="box">誰が撮影するのか</div>
+            <span class="arrow">→</span>
+            <div class="box hot">撮影者の需要が<br>増える</div>
+          </div>
+        </div>
+        <div class="quote" style="font-size:12.5px;font-weight:700">解説者の主張です。有料スクール（オフスク）の宣伝を含む動画で、収入などの数字は本人の申告のため、割り引いて見る必要があります。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: まとめ -->
+  <section class="sec" id="s10">
+    <img class="bgimg" src="images/24_closeup/s00725.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.15)"></div>
+    <div class="pad">
+      <div class="secno">10 / 10</div>
+      <h2>画質より、<span class="hl">大事な瞬間と本音</span>を押さえる</h2>
+      <div class="push">
+        <div class="row5">
+          <div class="it"><b>冒頭に命をかける</b><p>笑いか権威で、見る理由を作る</p></div>
+          <div class="it"><b>撮影者も演出する</b><p>目的を伝えて誘導する</p></div>
+          <div class="it"><b>編集しながら撮る</b><p>インサートを撮り、RECを切る位置を意識</p></div>
+          <div class="it"><b>機材は冗長に</b><p>バッテリー5個、SDは2枚同時記録</p></div>
+          <div class="it"><b>違和感があれば止める</b><p>迷ったらRECを切って雑談</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>
+
