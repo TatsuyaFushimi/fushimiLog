@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grok Bot（グロックボット）とは</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+
+  :root {
+    --bg: #FAFBFC;
+    --panel: #F3F4F6;
+    --ink: #1F2328;
+    --ink-soft: #59636E;
+    --ink-faint: #8C959F;
+    --line: #D0D7DE;
+    --blue: #0969DA;
+    --blue-soft: #E7F1FC;
+    --blue-line: #B6D4F5;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { width: 100%; height: 100%; }
+  body {
+    position: relative;
+    overflow: hidden;
+    font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+    background: #E9EBEE;
+    color: var(--ink);
+    user-select: none;
+    cursor: pointer;
+  }
+
+  /* 960x540固定のままtransformで拡縮（fitDeckで計算）。ナビ分の高さは残して重ならないようにする */
+  .deck {
+    width: 960px; height: 540px;
+    position: absolute; left: 0; top: 0;
+    transform-origin: 0 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    flex-direction: column;
+    background: var(--bg);
+  }
+  .slide.active { display: flex; }
+
+  .pageno {
+    position: absolute; top: 24px; right: 32px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    z-index: 3;
+    background: rgba(255,255,255,0.75); border-radius: 2px; padding: 2px 8px;
+  }
+  .pageno b { color: var(--ink); }
+
+  .nav {
+    position: fixed; bottom: 16px; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; z-index: 100;
+  }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #C9CED4;
+    transition: background 0.2s, transform 0.2s;
+    cursor: pointer;
+  }
+  .dot.active { background: var(--blue); transform: scale(1.5); }
+  .nav-arrow {
+    color: #A8AFB7; font-size: 14px;
+    cursor: pointer; padding: 4px 8px;
+    transition: color 0.2s;
+    background: none; border: none;
+    font-family: inherit;
+  }
+  .nav-arrow:hover { color: var(--blue); }
+
+  .eyebrow {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.22em;
+    color: var(--blue);
+  }
+  h1, h2, h3 {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .lead { font-size: 15px; color: var(--ink); line-height: 1.9; font-weight: 500; }
+
+  .center {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 0 70px;
+  }
+  .pad {
+    flex: 1;
+    padding: 48px 56px 36px;
+    display: flex; flex-direction: column;
+  }
+  .slide > .center, .slide > .pad { position: relative; z-index: 2; }
+
+  /* 段階表示（クリック／矢印キーで1個ずつ出す演出） */
+  [data-step] { opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+  [data-step].shown { opacity: 1; pointer-events: auto; }
+
+  /* ── 背景画像（.bgimg の上に薄い .bgov を重ねる） ── */
+  .bgimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; z-index: 0; pointer-events: none; }
+  .bgov { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(250,251,252,var(--ov, 0.25)); }
+
+  /* 本文背面の白い下地（絵を敷いても読めるように） */
+  .under { background: rgba(255,255,255,0.75); border-radius: 4px; padding: 10px 16px; }
+  .slide .pad > .eyebrow, .slide .pad > h2 { align-self: flex-start; background: rgba(255,255,255,0.75); border-radius: 4px; }
+  .slide .pad > .eyebrow { padding: 3px 12px; margin-bottom: 8px; }
+  .slide .pad > h2 { padding: 4px 14px; font-size: 24px; line-height: 1.5; margin-bottom: 14px; }
+  .accent { color: var(--blue); }
+
+  /* ── 根拠ラベル（公式／報道／推測／確認できず） ── */
+  .src {
+    display: inline-block; vertical-align: 1px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 12px; font-weight: 700; line-height: 1.45; letter-spacing: 0.04em;
+    padding: 0 5px; border-radius: 2px; border: 1px solid;
+    white-space: nowrap;
+  }
+  .src.official { color: #fff; background: var(--blue); border-color: var(--blue); }
+  .src.press { color: var(--ink); background: #fff; border-color: var(--ink-soft); }
+  .src.guess { color: var(--ink-soft); background: #fff; border-style: dashed; border-color: var(--ink-faint); }
+  .src.unknown { color: var(--ink-soft); background: var(--panel); border-color: var(--line); }
+
+  /* ── 部品 ── */
+  .box {
+    background: #fff; border: 1px solid var(--line); border-radius: 4px;
+    padding: 12px 16px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-weight: 700; font-size: 14.5px; line-height: 1.55; color: var(--ink);
+    text-align: center;
+  }
+  .box small { display: block; font-size: 12px; color: var(--ink-soft); font-weight: 500; margin-top: 2px; }
+  .box.goal { background: var(--blue-soft); border-color: var(--blue-line); color: var(--blue); }
+  .box.dim { background: var(--panel); color: var(--ink-soft); }
+  .arrow { color: var(--ink); font-size: 20px; font-weight: 700; line-height: 1; flex-shrink: 0; }
+  .flow { display: flex; align-items: center; gap: 10px; }
+  .flow .box { flex: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+
+  /* 項目名と内容の表 */
+  .spec { display: flex; flex-direction: column; gap: 6px; }
+  .spec .row { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .spec .k {
+    width: 150px; flex-shrink: 0; background: var(--panel); color: var(--ink);
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 13px;
+    padding: 7px 12px; display: flex; align-items: center;
+    border-right: 1px solid var(--line);
+  }
+  .spec .v { padding: 7px 14px; font-size: 13px; line-height: 1.6; color: var(--ink); font-weight: 500; }
+  .spec .v b { color: var(--blue); font-weight: 700; }
+
+  .note-list { display: flex; flex-direction: column; gap: 5px; list-style: none; }
+  .note-list li { font-size: 13px; color: var(--ink); line-height: 1.65; font-weight: 500; padding-left: 14px; position: relative; }
+  .note-list li::before { content: '・'; position: absolute; left: 0; color: var(--ink-soft); }
+  .note-list li b { font-weight: 700; }
+
+  .cols { display: flex; gap: 14px; }
+  .cols > * { flex: 1; }
+  .colhead {
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 12.5px; font-weight: 900; color: #fff;
+    padding: 5px 12px; border-radius: 2px; margin-bottom: 8px;
+  }
+  .colhead.l { background: var(--ink-soft); }
+  .colhead.r { background: var(--blue); }
+
+  /* 用語の補足（初めて出たスライドの横か欄外に1行で） */
+  /* 上下paddingは元のまま（下地を足しても高さを変えない） */
+  .terms {
+    border-left: 3px solid var(--ink-soft); padding: 2px 12px 2px 12px; display: flex; flex-direction: column; gap: 6px;
+    background: rgba(255,255,255,0.85); border-radius: 0 4px 4px 0;
+  }
+  .terms .t { font-size: 12px; line-height: 1.6; color: var(--ink-soft); font-weight: 500; }
+  .terms .t b {
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; color: var(--ink);
+    margin-right: 4px;
+  }
+  .terms .t-head { font-size: 12px; font-weight: 700; letter-spacing: 0.18em; color: var(--ink-soft); }
+  .small-note { font-size: 12px; color: var(--ink-soft); font-weight: 500; line-height: 1.6; }
+
+  /* ══════════ 表紙 ══════════ */
+  #s1 .s1-tag {
+    display: inline-block;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.24em;
+    color: var(--blue); border: 1px solid var(--blue-line); background: var(--blue-soft);
+    padding: 6px 18px; border-radius: 2px; margin-bottom: 26px;
+  }
+  #s1 h1 { font-size: 38px; line-height: 1.6; background: rgba(255,255,255,0.75); border-radius: 4px; padding: 6px 22px; }
+  #s1 h1 .hl { color: var(--blue); }
+  #s1 .lead { margin-top: 22px; background: rgba(255,255,255,0.75); border-radius: 4px; padding: 6px 20px; }
+  #s1 .legend { margin-top: 18px; font-size: 12px; color: var(--ink-soft); font-weight: 500; background: rgba(255,255,255,0.75); border-radius: 4px; padding: 4px 14px; }
+  #s1 .s1-key {
+    position: absolute; left: 32px; bottom: 22px; z-index: 2;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+    font-size: 12px; color: var(--ink-soft); font-weight: 500;
+    background: rgba(255,255,255,0.75); border-radius: 4px; padding: 4px 12px;
+  }
+  #s1 .s1-key .src { margin-right: 4px; }
+
+  /* ══════════ ひとこと ══════════ */
+  #s2 .one { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 26px; font-weight: 900; line-height: 1.6; }
+  #s2 .one .accent { border-bottom: 3px solid var(--blue-line); }
+
+  /* ══════════ 違い ══════════ */
+  #s3 .lane { margin-bottom: 12px; }
+  #s3 .lane-title {
+    display: inline-block; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 12px; font-weight: 900; color: #fff; padding: 4px 14px; border-radius: 2px 2px 0 0;
+  }
+  #s3 .lane.a .lane-title { background: var(--ink-soft); }
+  #s3 .lane.b .lane-title { background: var(--blue); }
+  #s3 .lane-body { background: var(--panel); border: 1px solid var(--line); border-radius: 0 4px 4px 4px; padding: 10px 12px; }
+  #s3 .lane.a .flow { width: 62%; }
+  #s3 .tatoe { display: flex; align-items: center; gap: 14px; }
+  #s3 .tatoe .tag { flex-shrink: 0; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 12px; font-weight: 900; color: var(--blue); border: 1px solid var(--blue-line); background: var(--blue-soft); padding: 3px 10px; border-radius: 2px; }
+  #s3 .tatoe p { font-size: 14px; line-height: 1.7; font-weight: 500; }
+
+  /* ══════════ 仕組み ══════════ */
+  #s4 .mech { display: grid; grid-template-columns: 1fr 96px 1fr 96px 1.45fr; align-items: stretch; row-gap: 10px; }
+  #s4 .mech .box { display: flex; flex-direction: column; justify-content: center; padding: 16px 10px; font-size: 15px; }
+  #s4 .larrow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  #s4 .larrow .lbl { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 12.5px; font-weight: 900; color: var(--blue); }
+  #s4 .larrow .arrow { font-size: 22px; }
+  #s4 .pc { padding: 10px 12px; text-align: left; }
+  #s4 .pc .pc-title { font-size: 14px; text-align: center; margin-bottom: 6px; }
+  #s4 .pc .tools { display: flex; gap: 6px; }
+  #s4 .pc .tools span {
+    flex: 1; text-align: center; font-size: 12px; font-weight: 700; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 2px; padding: 4px 0;
+  }
+  /* ③はBotの下から「あなた」の下へ戻るコの字の矢印。row-gap分を詰めて箱の下端に付ける */
+  #s4 .back {
+    grid-column: 1 / 4;
+    margin-top: -10px;
+    font-size: 13px; font-weight: 500; color: var(--ink);
+  }
+  /* 左右の縦線を「あなた」「Bot」の中心に合わせる（両列は同じ1fr、間は96px） */
+  #s4 .back-line {
+    position: relative; height: 24px;
+    margin: 0 calc((100% - 96px) / 4);
+    border: 2px solid var(--blue); border-top: none;
+    display: flex; justify-content: center;
+  }
+  #s4 .back-line::before {
+    content: ''; position: absolute; left: -7px; top: -2px;
+    border-left: 6px solid transparent; border-right: 6px solid transparent;
+    border-bottom: 9px solid var(--blue);
+  }
+  #s4 .back-line .lbl {
+    position: absolute; bottom: -10px; background: #fff; padding: 0 8px;
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 12.5px; font-weight: 900;
+    color: var(--blue); line-height: 18px; white-space: nowrap;
+  }
+  #s4 .back p { margin-top: 14px; line-height: 1.6; }
+  #s4 .bottom { display: flex; gap: 14px; margin-top: 12px; align-items: flex-start; }
+  #s4 .bottom .under { flex: 1.3; }
+  #s4 .bottom .terms { flex: 1; }
+
+  /* ══════════ 何ができるか ══════════ */
+  #s5 .cols > .left { flex: 1.75; }
+  #s5 .spec .k { width: 120px; }
+
+  /* ══════════ 向き・違い ══════════ */
+  #s6 .vs .row .k { width: 160px; }
+
+  /* 情報量の多い後半4枚は上下の余白を詰めて540pxに収める */
+  #s7 .pad, #s8 .pad, #s9 .pad, #s10 .pad { padding-top: 40px; padding-bottom: 20px; }
+  #s7 .pad > h2, #s8 .pad > h2, #s9 .pad > h2, #s10 .pad > h2 { margin-bottom: 10px; }
+
+  /* ══════════ よくある疑問 ══════════ */
+  #s7 .spec .k { width: 230px; font-size: 13px; }
+  #s7 .spec .v { font-size: 12.5px; line-height: 1.6; }
+
+  /* ══════════ 使い始め ══════════ */
+  .tbl { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); font-size: 12px; }
+  .tbl th {
+    background: var(--panel); text-align: left; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-weight: 900; font-size: 12px; color: var(--ink-soft); padding: 5px 10px; border-bottom: 1px solid var(--line);
+  }
+  .tbl td { padding: 5px 10px; border-bottom: 1px solid var(--line); line-height: 1.5; vertical-align: top; font-weight: 500; }
+  .tbl tr:last-child td { border-bottom: none; }
+  .tbl td:first-child { font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; white-space: nowrap; width: 110px; }
+  .tbl td:last-child { width: 92px; white-space: nowrap; }
+  #s8 .try { margin-top: 10px; }
+  #s8 .try .flow .box { font-size: 13px; padding: 8px 10px; text-align: left; }
+  #s8 .try .stepno { font-size: 12px; color: var(--blue); font-weight: 900; margin-right: 6px; }
+  #s8 .try-head { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 12.5px; font-weight: 900; margin-bottom: 6px; }
+
+  /* ══════════ グループチャット ══════════ */
+  #s9 .timeline { display: flex; gap: 0; position: relative; }
+  #s9 .ev { flex: 1; position: relative; padding: 0 8px; }
+  #s9 .ev .when {
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 13px; font-weight: 900; color: var(--ink);
+    padding-bottom: 5px; margin-bottom: 10px; position: relative;
+  }
+  /* 横線は .ev の左右padding(8px)まで伸ばし、隣の項目と途切れず1本に見せる */
+  #s9 .ev .when::before {
+    content: ''; position: absolute; left: -8px; right: -8px; bottom: -2px; height: 2px; background: var(--line);
+  }
+  #s9 .ev:first-child .when::before { left: 0; }
+  #s9 .ev:last-child .when::before { right: 0; }
+  #s9 .ev .when::after {
+    content: ''; position: absolute; left: 0; bottom: -6px; width: 10px; height: 10px; background: var(--ink-soft);
+  }
+  #s9 .ev.now .when::before { background: var(--blue-line); }
+  #s9 .ev.now .when::after { background: var(--blue); }
+  #s9 .ev .box { text-align: left; font-size: 13px; padding: 10px 12px; min-height: 124px; }
+  #s9 .ev .box .from { display: block; font-size: 12px; color: var(--ink-soft); font-weight: 500; margin-top: 6px; line-height: 1.55; }
+  #s9 .verdict { margin-top: 12px; }
+
+  /* ══════════ まだ分かっていないこと＋名前 ══════════ */
+  #s10 .cols > .left { flex: 1; }
+  #s10 .cols > .right { flex: 1.25; }
+  #s10 .note-list li { font-size: 12.5px; line-height: 1.55; }
+  #s10 .rel { display: flex; flex-direction: column; gap: 9px; }
+  #s10 .rel-row { display: grid; grid-template-columns: 130px 1fr 130px; align-items: center; gap: 0; }
+  #s10 .rel-row .box { font-size: 12px; padding: 6px 6px; }
+  #s10 .link { position: relative; min-height: 32px; display: flex; align-items: center; justify-content: center; }
+  #s10 .link::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid var(--ink); }
+  #s10 .link.dashed::before { border-top-style: dashed; border-top-color: var(--ink-soft); }
+  #s10 .link.guess::before { border-top-style: dotted; border-top-color: var(--ink-faint); }
+  #s10 .link .lt {
+    position: relative; background: #fff; padding: 0 6px; font-size: 12px; font-weight: 700; color: var(--ink);
+    line-height: 1.5; text-align: center;
+  }
+  #s10 .link .when-note { display: block; font-size: 12px; font-weight: 500; color: var(--ink-soft); }
+  #s10 .link .q { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 14px; font-weight: 900; color: var(--ink-soft); }
+  #s10 .legend { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--ink-soft); font-weight: 500; margin-bottom: 8px; }
+  #s10 .legend i { display: inline-block; width: 22px; vertical-align: middle; margin-right: 4px; border-top: 2px solid var(--ink); }
+  #s10 .legend i.d { border-top-style: dashed; border-top-color: var(--ink-soft); }
+  #s10 .legend i.g { border-top-style: dotted; border-top-color: var(--ink-faint); }
+</style>
+</head>
+<body>
+<!-- ページ番号は DOM の並び順から自動で振られる（スライドを足してもずれない） -->
+<!-- 背景画像は images/26_grok_bot/sN_*.png を各スライドの <img class="bgimg"> で敷いている。
+     濃さは .bgov の --ov（0.15〜0.40）で調整し、文字の読みやすさは白い下地（0.75）で補う -->
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1: 表紙 -->
+  <div class="slide active" id="s1">
+    <img class="bgimg" src="images/26_grok_bot/s1_title.png" alt="">
+    <div class="bgov" style="--ov:0.25"></div>
+    <div class="center">
+      <div class="s1-tag">KNOWLEDGE SHARE</div>
+      <h1>Grok Botは、<br><span class="hl">仕事を任せられるAIの同僚</span></h1>
+      <p class="lead">Grok Bot（グロックボット）とは何か。初めての人向けに、<br>確認できたことと、まだ分からないことを分けて紹介します。</p>
+      <p class="legend">2026年12月15日時点の調べ</p>
+    </div>
+    <div class="s1-key">
+      <span>根拠の表示</span>
+      <span><span class="src official">公式</span>公式の説明</span>
+      <span><span class="src press">報道</span>ニュースやフォーラム</span>
+      <span><span class="src guess">推測</span>作者の推測</span>
+      <span><span class="src unknown">確認できず</span>調べたが分からなかった</span>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: ひとことで言うと -->
+  <div class="slide" id="s2">
+    <img class="bgimg" src="images/26_grok_bot/s2_hitokoto.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.35"></div>
+    <div class="pad">
+      <div class="eyebrow">ひとことで言うと</div>
+      <h2>ネット上の「自分専用パソコン」で作業してくれる助手</h2>
+      <div class="under" style="padding:18px 22px">
+        <p class="one">頼んだ仕事は、<span class="accent">あなたが画面を閉じていても</span><br>進めてくれます。</p>
+      </div>
+      <div class="under" style="margin-top:12px">
+        <p class="small-note" style="font-size:13px;color:var(--ink)">※Cursorのサイトに出てくる「Grok Bot」の説明も、同じものです（くわしくは最後のスライドで）。</p>
+      </div>
+      <div class="terms" style="margin-top:auto">
+        <div class="t-head">用語</div>
+        <div class="t"><b>Bot</b>役割と記憶を持つ仕事仲間。「チャットの相手」というより「同僚」です。</div>
+        <div class="t"><b>Cursor</b>AIを使ってプログラムを書くためのソフトの名前（一般的な説明）。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: 普通のチャットAIとの違い -->
+  <div class="slide" id="s3">
+    <img class="bgimg" src="images/26_grok_bot/s3_chigai.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.25"></div>
+    <div class="pad">
+      <div class="eyebrow">普通のチャットAIとの違い</div>
+      <h2>答えるだけでなく、実際に「作業する」</h2>
+      <div class="under">
+        <div class="lane a" data-step="1">
+          <div class="lane-title">チャットAI</div>
+          <div class="lane-body"><div class="flow">
+            <div class="box">質問</div>
+            <span class="arrow">→</span>
+            <div class="box dim">答え</div>
+          </div></div>
+        </div>
+        <div class="lane b" data-step="2">
+          <div class="lane-title">Grok Bot</div>
+          <div class="lane-body"><div class="flow">
+            <div class="box">依頼</div>
+            <span class="arrow">→</span>
+            <div class="box">作業<small>専用のパソコンで</small></div>
+            <span class="arrow">→</span>
+            <div class="box goal">成果物<small>資料づくり・予約・予定の管理など <span class="src official">公式</span></small></div>
+          </div></div>
+        </div>
+      </div>
+      <div class="under tatoe" data-step="3" style="margin-top:4px">
+        <span class="tag">たとえ</span>
+        <p>「<b class="accent">自分の机を持った、在宅勤務の新入社員</b>」。机（専用のパソコン）にメモを残して、覚えていきます。<br><span class="small-note">このたとえは、この資料で考えたものです。</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: 仕組み3ステップ -->
+  <div class="slide" id="s4">
+    <img class="bgimg" src="images/26_grok_bot/s4_shikumi.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.25"></div>
+    <div class="pad">
+      <div class="eyebrow">仕組み（3ステップ）</div>
+      <h2>頼む → 専用パソコンで作業 → 大事なことは確認してから（設定で）</h2>
+      <div class="under" style="padding:16px 18px">
+        <div class="mech">
+          <div class="box">あなた</div>
+          <div class="larrow" data-step="1"><span class="lbl">① 頼む</span><span class="arrow">→</span></div>
+          <div class="box goal" data-step="1">Bot</div>
+          <div class="larrow" data-step="2"><span class="lbl">② 作業</span><span class="arrow">→</span></div>
+          <div class="box pc" data-step="2">
+            <div class="pc-title">専用のパソコン<small>クラウド上</small></div>
+            <div class="tools"><span>ブラウザ</span><span>ファイル</span><span>ターミナル</span></div>
+          </div>
+          <div class="back" data-step="3">
+            <div class="back-line"><span class="lbl">③ 確認して</span></div>
+            <p>メール送信・支払い・削除など大事なことは、あなたに確認してから進める設定にできる（承認制）</p>
+          </div>
+        </div>
+      </div>
+      <div class="bottom">
+        <div class="under">
+          <ul class="note-list">
+            <li>② では、ネットを調べる、ファイルを作る、といったことをします。</li>
+            <li>作業は自分のパソコンではなく、専用のパソコンで進みます。</li>
+          </ul>
+        </div>
+        <div class="terms">
+          <div class="t-head">用語</div>
+          <div class="t"><b>クラウド</b>自分のパソコンではなく、インターネットの向こうにある場所。</div>
+          <div class="t"><b>ターミナル</b>パソコンに、文字で命令を出す画面。</div>
+          <div class="t"><b>承認制</b>送信・支払い・削除の前に、人の確認を挟む設定。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: 何ができるか -->
+  <div class="slide" id="s5">
+    <img class="bgimg" src="images/26_grok_bot/s5_dekiru.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="eyebrow">何ができるか</div>
+      <h2>公式の説明では、こんなことができる <span class="src official" style="font-size:12px">公式</span></h2>
+      <div class="cols">
+        <div class="under left">
+          <div class="spec">
+            <div class="row"><div class="k">代行</div><div class="v">資料づくり、予約、カレンダーの管理など</div></div>
+            <div class="row"><div class="k">分担</div><div class="v">複数のBotで仕事を分担し、<b>最後に人が確認する</b></div></div>
+            <div class="row"><div class="k">自動で</div><div class="v">手順を「スキル」として保存し、決まった時間に自動で実行する</div></div>
+            <div class="row"><div class="k">頼み方</div><div class="v">電話やボイスメモで頼める。Google MeetやZoomの会議にも参加できる</div></div>
+            <div class="row"><div class="k">使う場所</div><div class="v">Slack、Teams、X、パソコン、スマホ</div></div>
+            <div class="row"><div class="k">連携</div><div class="v">Google Drive、Gmail、Notionなど。公式では「コネクタ」と呼ばれている</div></div>
+          </div>
+        </div>
+        <div class="terms" style="align-self:flex-start">
+          <div class="t-head">用語</div>
+          <div class="t"><b>スキル</b>仕事の手順書。一度保存すると、あとで再利用できる。</div>
+          <div class="t"><b>MCP</b>Botを外部のサービスにつなぐための共通の規格（一般的な説明）。公式FAQでは「コネクタ」と書かれている。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: こんな人向き＋手元のAIとの違い -->
+  <div class="slide" id="s6">
+    <img class="bgimg" src="images/26_grok_bot/s6_muki.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.25"></div>
+    <div class="pad">
+      <div class="eyebrow">使う意味</div>
+      <h2>パソコンを閉じていても回したい仕事なら、意味がありそう</h2>
+      <div class="cols">
+        <div class="under">
+          <div class="colhead r">こんな人に向いていそう <span class="src guess" style="margin-left:6px">推測</span></div>
+          <ul class="note-list">
+            <li>毎週決まった資料を作っている人</li>
+            <li>予定の調整や予約に時間を取られている人</li>
+            <li>会議の参加や記録を、別の人に任せたい人</li>
+          </ul>
+          <p class="small-note" style="margin-top:8px">公式の例からの推測です。</p>
+        </div>
+        <div class="under" style="flex:1.2">
+          <div class="colhead l">手元のAIとの違い <span class="src guess" style="margin-left:6px">推測</span></div>
+          <div class="spec vs">
+            <div class="row"><div class="k">手元のAI<br>（Claude Codeなど）</div><div class="v">自分のパソコンのファイルを使い、<b>呼んだときに動く</b></div></div>
+            <div class="row"><div class="k">Grok Bot</div><div class="v">クラウド上で、<b>あなたがいなくても動き続ける</b></div></div>
+          </div>
+          <p class="small-note" style="margin-top:8px">こう考えられます、という整理です。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: よくある疑問 -->
+  <div class="slide" id="s7">
+    <img class="bgimg" src="images/26_grok_bot/s7_gimon.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.25"></div>
+    <div class="pad">
+      <div class="eyebrow">よくある疑問</div>
+      <h2>はじめに気になること</h2>
+      <div class="under">
+        <div class="spec">
+          <div class="row"><div class="k">自分のパソコンを勝手に操作されない？</div><div class="v"><span class="src official">公式</span> 作業はクラウド上の専用パソコンで行う。<br><span class="src unknown">確認できず</span> パソコン用アプリを入れた場合に、あなたのパソコンを操作するか</div></div>
+          <div class="row"><div class="k">勝手に送信・買い物をしない？</div><div class="v"><span class="src official">公式</span> 送信・支払い・削除は、承認制にできる。<br><span class="src unknown">確認できず</span> 最初から承認制になっているか</div></div>
+          <div class="row"><div class="k">パスワードは見られる？</div><div class="v"><span class="src official">公式</span> BotはVault（ログイン情報をしまう金庫）の中身を見ずにサインインする</div></div>
+          <div class="row"><div class="k">お金は？</div><div class="v">くわしくは8枚目の表</div></div>
+          <div class="row"><div class="k">日本語で使える？</div><div class="v"><span class="src unknown">確認できず</span> 画面の日本語対応　<span class="src official">公式</span> 更新履歴に、日本語の予約ページの認識などの記載あり</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: 使い始め -->
+  <div class="slide" id="s8">
+    <img class="bgimg" src="images/26_grok_bot/s8_hajime.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.25"></div>
+    <div class="pad">
+      <div class="eyebrow">使い始めるには</div>
+      <h2>確認できたことと、試すなら3ステップ</h2>
+      <div class="under" style="padding:8px 12px">
+        <table class="tbl">
+          <thead><tr><th>項目</th><th>内容</th><th>根拠</th></tr></thead>
+          <tbody>
+            <tr><td>入口</td><td>Grokの製品ページからサインイン</td><td><span class="src official">公式</span></td></tr>
+            <tr><td>料金の対象</td><td>Xの有料プラン（Premium・Super・Ultra）。無料プランとPlusは対象外<br>従来のGrok Build（Pro・Pro+・Ultra・Teams）にも含まれる</td><td><span class="src official">公式</span></td></tr>
+            <tr><td>モデル・上限</td><td>使うAIモデルは選べない。使える量には週ごとの上限がある</td><td><span class="src official">公式</span></td></tr>
+            <tr><td>対応環境</td><td>Mac、Windows、Linux、iPhone（iOS 18以降）、Android（9以降）</td><td><span class="src official">公式</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="under try">
+        <div class="try-head">試すなら（3ステップの案）</div>
+        <div class="flow">
+          <div class="box" data-step="1"><span><span class="stepno">1</span>自分のXのプランが、対象に入っているか確認する</span></div>
+          <span class="arrow" data-step="2">→</span>
+          <div class="box" data-step="2"><span><span class="stepno">2</span>7日間の無料トライアル（一部のアカウントのみ）があれば、Botを1体作ってみる</span></div>
+          <span class="arrow" data-step="3">→</span>
+          <div class="box goal" data-step="3"><span><span class="stepno">3</span>送信・支払い・削除を「承認制」にしてから、定期的な作業を1つ任せる</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: グループチャットはどうなった？ -->
+  <div class="slide" id="s9">
+    <img class="bgimg" src="images/26_grok_bot/s9_group.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="eyebrow">グループチャットは、どうなった？</div>
+      <h2>「廃止予定」とも「続いている」とも言い切れない</h2>
+      <div class="terms" style="margin-bottom:10px">
+        <div class="t"><b>グループチャット</b>複数のBotを1つの会話に呼んで話させる機能。</div>
+      </div>
+      <div class="under">
+        <div class="timeline">
+          <div class="ev" data-step="1">
+            <div class="when">以前</div>
+            <div class="box">「2〜6体のBotを選んで、グループで会話できる」<span class="from">検索で見つかったCursorのヘルプの記載</span></div>
+          </div>
+          <div class="ev" data-step="2">
+            <div class="when">2026年11月30日</div>
+            <div class="box">「廃止予定。既存のチャットは読み取り専用になる。続けたいときは1対1のチャットに移す」<span class="from">Cursorフォーラムの返信。公式の担当者とみられる <span class="src unknown">確認できず</span><br><span class="src press">報道</span> 同じ内容の報道あり</span></div>
+          </div>
+          <div class="ev now" data-step="3">
+            <div class="when">12月14日まで</div>
+            <div class="box">公式の更新履歴に、グループチャットへの言及がある<span class="from"><span class="src official">公式</span> 12/8「グループチャットを除く」、12/14「長いグループチャットのスレッド」「チームBotのチャット」</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="under verdict" data-step="4">
+        <p class="lead" style="font-size:14px;line-height:1.7">そのため、<b class="accent">現在の状況ははっきり分かりません。</b><br><span class="small-note" style="font-size:12.5px">関連：Team Bot（チームで1つのBotを共有する仕組み）が出てきているようです。グループチャットとの関係は、<span class="src unknown">確認できず</span></span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10: まだ分かっていないこと＋名前が紛らわしい理由 -->
+  <div class="slide" id="s10">
+    <img class="bgimg" src="images/26_grok_bot/s10_mada.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.25"></div>
+    <div class="pad">
+      <div class="eyebrow">まだ分かっていないこと</div>
+      <h2>分からないことは、分からないまま置いておく</h2>
+      <div class="cols">
+        <div class="under left">
+          <div class="colhead l">まだ分かっていないこと</div>
+          <ul class="note-list">
+            <li>運営会社の正式な名前（FAQに「SpaceXSI」の表記があるが、運営会社かは判断できず）</li>
+            <li>料金の具体的な金額</li>
+            <li>画面の日本語対応</li>
+            <li>グループチャットの現在の状況と、公式のお知らせ</li>
+            <li>承認制が、最初から有効かどうか</li>
+            <li>パソコン用アプリが、あなたのパソコンを操作することがあるか</li>
+            <li>失敗したときの責任の扱い</li>
+          </ul>
+        </div>
+        <div class="under right">
+          <div class="colhead r">参考：名前が紛らわしい理由</div>
+          <div class="legend"><span><i></i><span class="src official">公式</span></span><span><i class="d"></i><span class="src press">報道</span></span><span><i class="g"></i><span class="src guess">推測</span></span><span><span class="src unknown">確認できず</span></span></div>
+          <div class="rel">
+            <div class="rel-row">
+              <div class="box">Cursorのヘルプ</div>
+              <div class="link"><span class="lt">自動で転送 → <span class="src official">公式</span></span></div>
+              <div class="box">Grokの<br>公式ドキュメント</div>
+            </div>
+            <div class="rel-row">
+              <div class="box">xAI<small>Grok Botの提供元と報じられている</small></div>
+              <div class="link dashed"><span class="lt">名前が変わる → <span class="src press">報道</span></span></div>
+              <div class="box">SpaceXAI<small>xAIの改称後の名前</small></div>
+            </div>
+            <div class="rel-row">
+              <div class="box">SpaceX</div>
+              <div class="link dashed"><span class="lt">買収 → <span class="src press">報道</span><span class="when-note">完了日は <span class="src unknown">確認できず</span></span></span></div>
+              <div class="box">Cursor</div>
+            </div>
+            <div class="rel-row">
+              <div class="box dim">Grok Bot</div>
+              <div class="link guess"><span class="lt"><span class="q">?</span> <span class="src guess">推測</span></span></div>
+              <div class="box dim">Cursor</div>
+            </div>
+          </div>
+          <p class="small-note" style="margin-top:6px">そのため、同じ会社の製品になったと考えられます <span class="src guess">推測</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<div class="nav" id="nav"></div>
+
+<script>
+  const total = document.querySelectorAll('.slide').length;
+  let current = 0;
+  let stepIndex = 0;
+
+  const nav = document.getElementById('nav');
+
+  document.querySelectorAll('.slide').forEach((s, i) => {
+    const p = document.createElement('div');
+    p.className = 'pageno';
+    p.innerHTML = '<b>' + String(i + 1).padStart(2, '0') + '</b> / ' + String(total).padStart(2, '0');
+    s.appendChild(p);
+  });
+
+  function stepsOf(slideEl) {
+    return Array.from(slideEl.querySelectorAll('[data-step]'));
+  }
+  function maxStepOf(slideEl) {
+    const steps = stepsOf(slideEl);
+    return steps.length ? Math.max(...steps.map(el => Number(el.dataset.step))) : 0;
+  }
+  function applyStepState(slideEl) {
+    stepsOf(slideEl).forEach(el => {
+      el.classList.toggle('shown', Number(el.dataset.step) <= stepIndex);
+    });
+  }
+
+  const prev = document.createElement('button');
+  prev.className = 'nav-arrow'; prev.textContent = '←';
+  prev.onclick = (e) => { e.stopPropagation(); goPrev(); };
+  nav.appendChild(prev);
+
+  const dots = [];
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = (e) => { e.stopPropagation(); setSlide(i, true); };
+    dots.push(d);
+    nav.appendChild(d);
+  }
+
+  const next = document.createElement('button');
+  next.className = 'nav-arrow'; next.textContent = '→';
+  next.onclick = (e) => { e.stopPropagation(); goNext(); };
+  nav.appendChild(next);
+
+  // ドットからの直接ジャンプ時は revealAllSteps=true で全step表示済みにする
+  function setSlide(n, revealAllSteps) {
+    if (n < 0 || n >= total) return;
+    const slides = document.querySelectorAll('.slide');
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = n;
+    const slideEl = slides[current];
+    slideEl.classList.add('active');
+    dots[current].classList.add('active');
+    stepIndex = revealAllSteps ? maxStepOf(slideEl) : 0;
+    applyStepState(slideEl);
+  }
+
+  function goNext() {
+    const slideEl = document.querySelectorAll('.slide')[current];
+    const max = maxStepOf(slideEl);
+    if (stepIndex < max) {
+      stepIndex++;
+      applyStepState(slideEl);
+      return;
+    }
+    setSlide(current + 1, false);
+  }
+
+  function goPrev() {
+    const slideEl = document.querySelectorAll('.slide')[current];
+    if (stepIndex > 0) {
+      stepIndex--;
+      applyStepState(slideEl);
+      return;
+    }
+    setSlide(current - 1, true);
+  }
+
+  applyStepState(document.querySelectorAll('.slide')[current]);
+
+  document.getElementById('deck').addEventListener('click', () => goNext());
+
+  const NAV_RESERVE = 44;
+  function fitDeck() {
+    const w = window.innerWidth;
+    const h = window.innerHeight - NAV_RESERVE;
+    const scale = Math.max(0.1, Math.min(w / 960, h / 540));
+    const x = (w - 960 * scale) / 2;
+    const y = (h - 540 * scale) / 2;
+    document.getElementById('deck').style.transform =
+      'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
+  }
+  fitDeck();
+  window.addEventListener('resize', fitDeck);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') goNext();
+    if (e.key === 'ArrowLeft') goPrev();
+  });
+</script>
+</body>
+</html>
