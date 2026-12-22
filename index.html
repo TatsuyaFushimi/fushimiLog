@@ -249,11 +249,10 @@
     flex: 1;
   }
   .card-footer {
-    display: flex; align-items: center; justify-content: space-between;
+    display: flex; align-items: center; justify-content: flex-end;
     padding-top: 10px; border-top: 1px solid #F0F0F0;
     margin-top: 4px;
   }
-  .card-date { font-size: 12px; color: #bbb; }
   .card-arrow {
     font-size: 16px; color: #FF9A5C; font-weight: 700;
     transition: transform 0.15s;
@@ -321,11 +320,19 @@
       </span>
     </button>
 
+    <button class="tab-btn" onclick="switchTab('video')" id="tab-video">
+      <span class="tb-icon">🎬</span>
+      <span class="tb-body">
+        <span class="tb-label">動画要約</span>
+        <span class="tb-count">5本</span>
+      </span>
+    </button>
+
     <button class="tab-btn" onclick="switchTab('work')" id="tab-work">
       <span class="tb-icon">💼</span>
       <span class="tb-body">
         <span class="tb-label">発表資料</span>
-        <span class="tb-count">17本</span>
+        <span class="tb-count">12本</span>
       </span>
     </button>
 
@@ -361,7 +368,6 @@
             <div class="card-title">AIに「素材」を作らせよう<br>（資料版）</div>
             <div class="card-desc">素材化・資産化の発想で広がるAI活用。Blender×ClaudeCodeで3Dモデルを作る3ステップ。スライド#03の補足資料。</div>
             <div class="card-footer">
-              <span class="card-date">2026.04.08</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -380,7 +386,6 @@
             <div class="card-title">AEをとっつきやすく！<br>（資料版）</div>
             <div class="card-desc">ExtendScript × ClaudeCodeでAfter Effectsの壁を越える。Adobeアプリ全体への応用まで網羅。スライド#04の補足資料。</div>
             <div class="card-footer">
-              <span class="card-date">2026.04.23</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -399,7 +404,6 @@
             <div class="card-title">ClaudeCodeでタスク管理<br>（資料版）</div>
             <div class="card-desc">制作管理シート×カレンダー連携の設定フロー・できるようになったこと5つ・今後の展望まで詳解。スライド#05の補足資料。</div>
             <div class="card-footer">
-              <span class="card-date">2026.05.14</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -418,7 +422,6 @@
             <div class="card-title">視聴維持の為の添削<br>（資料版）</div>
             <div class="card-desc">ワークフロー・Adobe Stock連携の詳細・実際の解析結果サマリーまで網羅した文書版。スライド#12の補足資料。</div>
             <div class="card-footer">
-              <span class="card-date">2026.06.05</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -437,7 +440,6 @@
             <div class="card-title">サブエージェントで<br>AI精度を劇的に上げる</div>
             <div class="card-desc">役割分担した専門AIチームの作り方。チャット4ステップだけでドットさん・コーディー・レビュアンが揃う。PJ開始直後にやるべき設定ガイド。</div>
             <div class="card-footer">
-              <span class="card-date">2026.07.17</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -456,7 +458,6 @@
             <div class="card-title">Cursor×Claude Code×Codex<br>環境構築ガイド</div>
             <div class="card-desc">Cursorの上でClaude Codeを相棒に、重い作業はCodexに任せる開発環境をゼロから作る手順書。各手順の「成功するとこう見える」「うまくいかないとき」つき。ルール・エージェントの配布キットつき。</div>
             <div class="card-footer">
-              <span class="card-date">2026.10.26</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -487,7 +488,6 @@
             <div class="card-title">起業家のための<br>AIマインドシフト10日間</div>
             <div class="card-desc">実行者から「設計者」へ。AI活用における10のパラダイムシフト。承認の罠・暗黙知の言語化・空白の小切手など。</div>
             <div class="card-footer">
-              <span class="card-date">2026.05.28</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -506,7 +506,6 @@
             <div class="card-title">AI WEB WRITING</div>
             <div class="card-desc">AIをディレクターとして使いこなす。9つのプロンプト設計・PASTORフォーミュラ・ツール3選の使い分け。</div>
             <div class="card-footer">
-              <span class="card-date">2026.05.28</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -525,7 +524,6 @@
             <div class="card-title">AI活用の3層構造<br>プロンプト・コンテキスト・ハーネス</div>
             <div class="card-desc">初心者でもわかる！AIの使い方を進化させる3つの概念。プロンプト×コンテキスト×ハーネスが揃ってAIはチームメイトになる。</div>
             <div class="card-footer">
-              <span class="card-date">2026.05.28</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -544,7 +542,6 @@
             <div class="card-title">ClaudeCode<br>設定ファイル完全ガイド</div>
             <div class="card-desc">CLAUDE.md・Rules・Skills・Agents・Settings・Hooksの6種類を解説。確認なし・全自動エージェントの構築方法。</div>
             <div class="card-footer">
-              <span class="card-date">2026.06.02</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -563,7 +560,6 @@
             <div class="card-title">ClaudeCode<br>必須セキュリティ対策</div>
             <div class="card-desc">AIは万能ではない。非エンジニアでも実践できる7つの対策。settings.json・.claudeignore・Human-in-the-Loop設計。</div>
             <div class="card-footer">
-              <span class="card-date">2026.06.02</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -582,7 +578,113 @@
             <div class="card-title">ClaudeCode 設定ファイル<br>実装手順書 — Cursor / VS Code版</div>
             <div class="card-desc">チャットだけでフォルダ生成 ＋ skill自動蓄積の仕組みを作る。#10「完全ガイド」の実践編。Cursor・Claude Code for VS Code向け。</div>
             <div class="card-footer">
-              <span class="card-date">2026.07.06</span>
+              <span class="card-arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- 動画要約 -->
+    <div class="tab-panel" id="panel-video">
+      <div class="panel-header">
+        <div class="ph-label">動画要約</div>
+        <h2>動画・調査の要約スライド</h2>
+        <p>YouTube動画や調査内容を要約したスライド一覧。</p>
+      </div>
+      <div class="grid">
+
+        <!-- 24 密着動画の撮り方 -->
+        <a class="card" href="slides/24_closeup_video_shooting.html">
+          <div class="card-thumb">
+            <iframe src="slides/24_closeup_video_shooting.html" scrolling="no" tabindex="-1"></iframe>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="badge badge-orange">#24</span>
+              <span class="badge badge-gray">スライド</span>
+              <span class="badge badge-gray">10枚</span>
+            </div>
+            <div class="card-title">密着動画の撮り方<br>撮り逃したら終わりの撮影</div>
+            <div class="card-desc">オフスクchの密着撮影解説を、機材・冒頭・編集を意識した撮り方・カメラ設定・納品まで整理した調査資料。</div>
+            <div class="card-footer">
+              <span class="card-arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- 26 Grok Botとは -->
+        <a class="card" href="slides/26_grok_bot.html">
+          <div class="card-thumb">
+            <iframe src="slides/26_grok_bot.html" scrolling="no" tabindex="-1"></iframe>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="badge badge-orange">#26</span>
+              <span class="badge badge-gray">スライド</span>
+              <span class="badge badge-gray">10枚</span>
+            </div>
+            <div class="card-title">Grok Bot（グロックボット）とは<br>仕事を任せられるAIの同僚</div>
+            <div class="card-desc">クラウド上の専用パソコンで作業してくれるAI助手を、初めての人向けに解説。公式・報道・推測を分けて、できること・始め方・まだ分からないことを整理。</div>
+            <div class="card-footer">
+              <span class="card-arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- 27 指摘の受け方 -->
+        <a class="card" href="slides/27_feedback_receiving.html">
+          <div class="card-thumb">
+            <iframe src="slides/27_feedback_receiving.html" scrolling="no" tabindex="-1"></iframe>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="badge badge-orange">#27</span>
+              <span class="badge badge-gray">スライド</span>
+              <span class="badge badge-gray">10枚</span>
+            </div>
+            <div class="card-title">指摘の受け方<br>指摘は「ズレの情報」</div>
+            <div class="card-desc">年収チャンネルの解説を、ズレの4階層・その場でやる3ステップ・指摘を溜めて活用する流れで整理した要約資料。</div>
+            <div class="card-footer">
+              <span class="card-arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- 28 心理的安全性＝優しいではない -->
+        <a class="card" href="slides/28_psych_safety.html">
+          <div class="card-thumb">
+            <iframe src="slides/28_psych_safety.html" scrolling="no" tabindex="-1"></iframe>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="badge badge-orange">#28</span>
+              <span class="badge badge-gray">スライド</span>
+              <span class="badge badge-gray">8枚</span>
+            </div>
+            <div class="card-title">「心理的安全性＝優しい」ではない</div>
+            <div class="card-desc">成果と心理的安全性を両立するマネジメント。</div>
+            <div class="card-footer">
+              <span class="card-arrow">→</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- 29 言葉遣いで分かる「伸びる人」 -->
+        <a class="card" href="slides/29_words_growth.html">
+          <div class="card-thumb">
+            <iframe src="slides/29_words_growth.html" scrolling="no" tabindex="-1"></iframe>
+          </div>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="badge badge-orange">#29</span>
+              <span class="badge badge-gray">スライド</span>
+              <span class="badge badge-gray">8枚</span>
+            </div>
+            <div class="card-title">言葉遣いで分かる『伸びる人』</div>
+            <div class="card-desc">でもだって→なるほど、いない人を褒める、忙しい→充実の3つの言葉の基準。</div>
+            <div class="card-footer">
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -614,7 +716,6 @@
             <div class="card-title">マニュアルを<br>"読む用"から"使う用"へ</div>
             <div class="card-desc">人間の特性「再生より再認」からマニュアル設計を考える。チェックリストと共通語の活用。</div>
             <div class="card-footer">
-              <span class="card-date">2026.03.12</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -634,7 +735,6 @@
             <div class="card-title">外注編集者さんにも<br>"神対応"したい！</div>
             <div class="card-desc">オンボーディング導入のすすめ。定着率改善のためのテスト期間設計と評価の工夫。</div>
             <div class="card-footer">
-              <span class="card-date">2026.03.26</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -654,7 +754,6 @@
             <div class="card-title">AIに「完成形」ではなく<br>「素材」を作らせよう</div>
             <div class="card-desc">素材化・資産化の発想でAI活用の幅を広げる。Claude Code×Blenderで3Dモデルを作る方法。</div>
             <div class="card-footer">
-              <span class="card-date">2026.04.08</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -674,7 +773,6 @@
             <div class="card-title">AEをとっつきやすく！</div>
             <div class="card-desc">プロンプト実行でAfter Effectsを動かす。ClaudeCodeで自己紹介カードアニメーションを作成した話。</div>
             <div class="card-footer">
-              <span class="card-date">2026.04.23</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -694,7 +792,6 @@
             <div class="card-title">ClaudeCodeで<br>タスク管理</div>
             <div class="card-desc">面倒臭いは一旦ClaudeCodeに！制作管理シート×カレンダー×自動ピックアップで日々のタスクを快適に。</div>
             <div class="card-footer">
-              <span class="card-date">2026.05.14</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -714,7 +811,6 @@
             <div class="card-title">視聴維持の為の添削</div>
             <div class="card-desc">ClaudeとAdobeの連携で動画の空白区間を検出。テロップ文・注釈テキスト・Adobe Stock画像まで全部AIに用意させる。</div>
             <div class="card-footer">
-              <span class="card-date">2026.06.02</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -734,7 +830,6 @@
             <div class="card-title">AIを使用しない業務も<br>ツール化して効率を上げたい！</div>
             <div class="card-desc">QRコード管理・文字起こし・YoutubeDLなど自作ツールの紹介と、みんなの「面倒くさい」を募集する提案。</div>
             <div class="card-footer">
-              <span class="card-date">2026.06.15</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -754,7 +849,6 @@
             <div class="card-title">元SEが無意識に<br>やっている「問題の解き方」</div>
             <div class="card-desc">目的→原因→仕組み化→自動化の7ステップ。SE的な問題解決の型を身近な例で解説。壁打ちAI「新田さん」の配布つき。</div>
             <div class="card-footer">
-              <span class="card-date">2026.08.26</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -774,7 +868,6 @@
             <div class="card-title">伏見のCodexの<br>使用方法</div>
             <div class="card-desc">ClaudeCodeを手放せない伏見が、秘書丸（Claude）経由でCodexを使わせる運用にたどり着くまで。Claude/Codexの仕事分担表・得意分野比較・デックスのagentファイル配布つき。</div>
             <div class="card-footer">
-              <span class="card-date">2026.09.29</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -794,107 +887,6 @@
             <div class="card-title">AIに「やって」と頼む前に<br>何が何をしているか知っていますか？</div>
             <div class="card-desc">AIに頼むとき、裏で何を使ってどうやっているかを知って頼む・共有する、という話。たとえ話と社内の実例つき。</div>
             <div class="card-footer">
-              <span class="card-date">2026.11.25</span>
-              <span class="card-arrow">→</span>
-            </div>
-          </div>
-        </a>
-
-        <!-- 24 密着動画の撮り方 -->
-        <a class="card" href="slides/24_closeup_video_shooting.html">
-          <div class="card-thumb">
-            <iframe src="slides/24_closeup_video_shooting.html" scrolling="no" tabindex="-1"></iframe>
-          </div>
-          <div class="card-body">
-            <div class="card-meta">
-              <span class="badge badge-orange">#24</span>
-              <span class="badge badge-gray">スライド</span>
-              <span class="badge badge-gray">10枚</span>
-            </div>
-            <div class="card-title">密着動画の撮り方<br>撮り逃したら終わりの撮影</div>
-            <div class="card-desc">オフスクchの密着撮影解説を、機材・冒頭・編集を意識した撮り方・カメラ設定・納品まで整理した調査資料。</div>
-            <div class="card-footer">
-              <span class="card-date">2026.12.14</span>
-              <span class="card-arrow">→</span>
-            </div>
-          </div>
-        </a>
-
-        <!-- 26 Grok Botとは -->
-        <a class="card" href="slides/26_grok_bot.html">
-          <div class="card-thumb">
-            <iframe src="slides/26_grok_bot.html" scrolling="no" tabindex="-1"></iframe>
-          </div>
-          <div class="card-body">
-            <div class="card-meta">
-              <span class="badge badge-orange">#26</span>
-              <span class="badge badge-gray">スライド</span>
-              <span class="badge badge-gray">10枚</span>
-            </div>
-            <div class="card-title">Grok Bot（グロックボット）とは<br>仕事を任せられるAIの同僚</div>
-            <div class="card-desc">クラウド上の専用パソコンで作業してくれるAI助手を、初めての人向けに解説。公式・報道・推測を分けて、できること・始め方・まだ分からないことを整理。</div>
-            <div class="card-footer">
-              <span class="card-date">2026.12.15</span>
-              <span class="card-arrow">→</span>
-            </div>
-          </div>
-        </a>
-
-        <!-- 27 指摘の受け方 -->
-        <a class="card" href="slides/27_feedback_receiving.html">
-          <div class="card-thumb">
-            <iframe src="slides/27_feedback_receiving.html" scrolling="no" tabindex="-1"></iframe>
-          </div>
-          <div class="card-body">
-            <div class="card-meta">
-              <span class="badge badge-orange">#27</span>
-              <span class="badge badge-gray">スライド</span>
-              <span class="badge badge-gray">10枚</span>
-            </div>
-            <div class="card-title">指摘の受け方<br>指摘は「ズレの情報」</div>
-            <div class="card-desc">年収チャンネルの解説を、ズレの4階層・その場でやる3ステップ・指摘を溜めて活用する流れで整理した要約資料。</div>
-            <div class="card-footer">
-              <span class="card-date">2026.12.22</span>
-              <span class="card-arrow">→</span>
-            </div>
-          </div>
-        </a>
-
-        <!-- 28 心理的安全性＝優しいではない -->
-        <a class="card" href="slides/28_psych_safety.html">
-          <div class="card-thumb">
-            <iframe src="slides/28_psych_safety.html" scrolling="no" tabindex="-1"></iframe>
-          </div>
-          <div class="card-body">
-            <div class="card-meta">
-              <span class="badge badge-orange">#28</span>
-              <span class="badge badge-gray">スライド</span>
-              <span class="badge badge-gray">8枚</span>
-            </div>
-            <div class="card-title">「心理的安全性＝優しい」ではない</div>
-            <div class="card-desc">成果と心理的安全性を両立するマネジメント。</div>
-            <div class="card-footer">
-              <span class="card-date">2026.12.22</span>
-              <span class="card-arrow">→</span>
-            </div>
-          </div>
-        </a>
-
-        <!-- 29 言葉遣いで分かる「伸びる人」 -->
-        <a class="card" href="slides/29_words_growth.html">
-          <div class="card-thumb">
-            <iframe src="slides/29_words_growth.html" scrolling="no" tabindex="-1"></iframe>
-          </div>
-          <div class="card-body">
-            <div class="card-meta">
-              <span class="badge badge-orange">#29</span>
-              <span class="badge badge-gray">スライド</span>
-              <span class="badge badge-gray">8枚</span>
-            </div>
-            <div class="card-title">言葉遣いで分かる『伸びる人』</div>
-            <div class="card-desc">でもだって→なるほど、いない人を褒める、忙しい→充実の3つの言葉の基準。</div>
-            <div class="card-footer">
-              <span class="card-date">2026.12.22</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -913,7 +905,6 @@
             <div class="card-title">ざいしんテロップ完コピ 手順サイト<br>（WEEK1・WEEK2）</div>
             <div class="card-desc">動画を止めずに進められる、スクショ付きの操作手順（Mac向け）。</div>
             <div class="card-footer">
-              <span class="card-date">2026.12.03</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -931,7 +922,6 @@
             <div class="card-title">LINE QR作成手順（CRM × HubSpot）</div>
             <div class="card-desc">CRMとHubSpotを行き来して作る手順を、赤枠・拡大つきのスクショで解説。</div>
             <div class="card-footer">
-              <span class="card-date">2026.12.09</span>
               <span class="card-arrow">→</span>
             </div>
           </div>
@@ -948,7 +938,7 @@
         <p>伏見勉強録に掲載されているすべての資料。</p>
       </div>
 
-      <div class="section-sep">発表資料 <span class="ss-badge">17本</span></div>
+      <div class="section-sep">発表資料 <span class="ss-badge">12本</span></div>
       <div class="grid">
         <a class="card" href="slides/01_manual.html">
           <div class="card-thumb"><iframe src="slides/01_manual.html" scrolling="no" tabindex="-1"></iframe></div>
@@ -956,7 +946,7 @@
             <div class="card-meta"><span class="badge badge-orange">#01</span><span class="badge badge-gray">スライド</span></div>
             <div class="card-title">マニュアルを"読む用"から"使う用"へ</div>
             <div class="card-desc">人間の特性からマニュアル設計を考える。</div>
-            <div class="card-footer"><span class="card-date">2026.03.12</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/02_onboarding.html">
@@ -965,7 +955,7 @@
             <div class="card-meta"><span class="badge badge-orange">#02</span><span class="badge badge-gray">スライド</span></div>
             <div class="card-title">外注編集者さんにも"神対応"したい！</div>
             <div class="card-desc">オンボーディング導入のすすめ。</div>
-            <div class="card-footer"><span class="card-date">2026.03.26</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/03_ai_asset.html">
@@ -974,7 +964,7 @@
             <div class="card-meta"><span class="badge badge-orange">#03</span><span class="badge badge-gray">スライド</span></div>
             <div class="card-title">AIに「完成形」ではなく「素材」を作らせよう</div>
             <div class="card-desc">素材化・資産化の発想でAI活用の幅を広げる。</div>
-            <div class="card-footer"><span class="card-date">2026.04.08</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/04_ae_prompt.html">
@@ -983,7 +973,7 @@
             <div class="card-meta"><span class="badge badge-orange">#04</span><span class="badge badge-gray">スライド</span></div>
             <div class="card-title">AEをとっつきやすく！</div>
             <div class="card-desc">ExtendScript×ClaudeCodeでAfter Effectsの壁を越える。</div>
-            <div class="card-footer"><span class="card-date">2026.04.23</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/05_task_management.html">
@@ -992,7 +982,7 @@
             <div class="card-meta"><span class="badge badge-orange">#05</span><span class="badge badge-gray">スライド</span></div>
             <div class="card-title">ClaudeCodeでタスク管理</div>
             <div class="card-desc">面倒臭いは一旦ClaudeCodeに！</div>
-            <div class="card-footer"><span class="card-date">2026.05.14</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/12_retention_editing.html">
@@ -1001,7 +991,7 @@
             <div class="card-meta"><span class="badge badge-orange">#12</span><span class="badge badge-gray">スライド</span></div>
             <div class="card-title">視聴維持の為の添削</div>
             <div class="card-desc">ClaudeとAdobeの連携で動画の空白区間を検出。</div>
-            <div class="card-footer"><span class="card-date">2026.06.02</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/17_tools_site.html">
@@ -1010,7 +1000,7 @@
             <div class="card-meta"><span class="badge badge-orange">#17</span><span class="badge badge-gray">スライド</span></div>
             <div class="card-title">AIを使用しない業務もツール化して効率を上げたい！</div>
             <div class="card-desc">自作ツール紹介と「面倒くさい」募集提案。</div>
-            <div class="card-footer"><span class="card-date">2026.06.15</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/20_se_problem_solving.html">
@@ -1019,7 +1009,7 @@
             <div class="card-meta"><span class="badge badge-orange">#20</span><span class="badge badge-gray">スライド</span></div>
             <div class="card-title">元SEが無意識にやっている「問題の解き方」</div>
             <div class="card-desc">目的→原因→仕組み化→自動化の7ステップ。</div>
-            <div class="card-footer"><span class="card-date">2026.08.26</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/21_codex_usage.html">
@@ -1028,7 +1018,7 @@
             <div class="card-meta"><span class="badge badge-orange">#21</span><span class="badge badge-gray">スライド</span></div>
             <div class="card-title">伏見のCodexの使用方法</div>
             <div class="card-desc">秘書丸（Claude）経由でCodexを使わせる運用の話。</div>
-            <div class="card-footer"><span class="card-date">2026.09.29</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/23_ai_design_before_asking.html">
@@ -1037,52 +1027,7 @@
             <div class="card-meta"><span class="badge badge-orange">#23</span><span class="badge badge-gray">スライド</span></div>
             <div class="card-title">AIに「やって」と頼む前に</div>
             <div class="card-desc">裏で何を使っているかを知って頼む・共有する話。</div>
-            <div class="card-footer"><span class="card-date">2026.11.25</span><span class="card-arrow">→</span></div>
-          </div>
-        </a>
-        <a class="card" href="slides/24_closeup_video_shooting.html">
-          <div class="card-thumb"><iframe src="slides/24_closeup_video_shooting.html" scrolling="no" tabindex="-1"></iframe></div>
-          <div class="card-body">
-            <div class="card-meta"><span class="badge badge-orange">#24</span><span class="badge badge-gray">スライド</span></div>
-            <div class="card-title">密着動画の撮り方</div>
-            <div class="card-desc">撮り逃したら終わりの撮影を、機材から納品まで整理。</div>
-            <div class="card-footer"><span class="card-date">2026.12.14</span><span class="card-arrow">→</span></div>
-          </div>
-        </a>
-        <a class="card" href="slides/26_grok_bot.html">
-          <div class="card-thumb"><iframe src="slides/26_grok_bot.html" scrolling="no" tabindex="-1"></iframe></div>
-          <div class="card-body">
-            <div class="card-meta"><span class="badge badge-orange">#26</span><span class="badge badge-gray">スライド</span></div>
-            <div class="card-title">Grok Bot（グロックボット）とは</div>
-            <div class="card-desc">仕事を任せられるAIの同僚を、初めての人向けに解説。</div>
-            <div class="card-footer"><span class="card-date">2026.12.15</span><span class="card-arrow">→</span></div>
-          </div>
-        </a>
-        <a class="card" href="slides/27_feedback_receiving.html">
-          <div class="card-thumb"><iframe src="slides/27_feedback_receiving.html" scrolling="no" tabindex="-1"></iframe></div>
-          <div class="card-body">
-            <div class="card-meta"><span class="badge badge-orange">#27</span><span class="badge badge-gray">スライド</span></div>
-            <div class="card-title">指摘の受け方</div>
-            <div class="card-desc">指摘を「ズレの情報」として受け、溜めて活用する手順。</div>
-            <div class="card-footer"><span class="card-date">2026.12.22</span><span class="card-arrow">→</span></div>
-          </div>
-        </a>
-        <a class="card" href="slides/28_psych_safety.html">
-          <div class="card-thumb"><iframe src="slides/28_psych_safety.html" scrolling="no" tabindex="-1"></iframe></div>
-          <div class="card-body">
-            <div class="card-meta"><span class="badge badge-orange">#28</span><span class="badge badge-gray">スライド</span></div>
-            <div class="card-title">「心理的安全性＝優しい」ではない</div>
-            <div class="card-desc">成果と心理的安全性を両立するマネジメント。</div>
-            <div class="card-footer"><span class="card-date">2026.12.22</span><span class="card-arrow">→</span></div>
-          </div>
-        </a>
-        <a class="card" href="slides/29_words_growth.html">
-          <div class="card-thumb"><iframe src="slides/29_words_growth.html" scrolling="no" tabindex="-1"></iframe></div>
-          <div class="card-body">
-            <div class="card-meta"><span class="badge badge-orange">#29</span><span class="badge badge-gray">スライド</span></div>
-            <div class="card-title">言葉遣いで分かる『伸びる人』</div>
-            <div class="card-desc">でもだって→なるほど、いない人を褒める、忙しい→充実の3つの言葉の基準。</div>
-            <div class="card-footer"><span class="card-date">2026.12.22</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="zaishin-telop-guide/index.html">
@@ -1091,7 +1036,7 @@
             <div class="card-meta"><span class="badge badge-gray">手順サイト</span></div>
             <div class="card-title">ざいしんテロップ完コピ 手順サイト</div>
             <div class="card-desc">スクショ付きの操作手順（Mac向け）。</div>
-            <div class="card-footer"><span class="card-date">2026.12.03</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="line-qr-guide/index.html">
@@ -1100,7 +1045,56 @@
             <div class="card-meta"><span class="badge badge-gray">手順サイト</span></div>
             <div class="card-title">LINE QR作成手順（CRM × HubSpot）</div>
             <div class="card-desc">赤枠・拡大つきのスクショ付き手順。</div>
-            <div class="card-footer"><span class="card-date">2026.12.09</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
+          </div>
+        </a>
+      </div>
+
+      <div class="section-sep">動画要約 <span class="ss-badge">5本</span></div>
+      <div class="grid">
+        <a class="card" href="slides/24_closeup_video_shooting.html">
+          <div class="card-thumb"><iframe src="slides/24_closeup_video_shooting.html" scrolling="no" tabindex="-1"></iframe></div>
+          <div class="card-body">
+            <div class="card-meta"><span class="badge badge-orange">#24</span><span class="badge badge-gray">スライド</span></div>
+            <div class="card-title">密着動画の撮り方</div>
+            <div class="card-desc">撮り逃したら終わりの撮影を、機材から納品まで整理。</div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
+          </div>
+        </a>
+        <a class="card" href="slides/26_grok_bot.html">
+          <div class="card-thumb"><iframe src="slides/26_grok_bot.html" scrolling="no" tabindex="-1"></iframe></div>
+          <div class="card-body">
+            <div class="card-meta"><span class="badge badge-orange">#26</span><span class="badge badge-gray">スライド</span></div>
+            <div class="card-title">Grok Bot（グロックボット）とは</div>
+            <div class="card-desc">仕事を任せられるAIの同僚を、初めての人向けに解説。</div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
+          </div>
+        </a>
+        <a class="card" href="slides/27_feedback_receiving.html">
+          <div class="card-thumb"><iframe src="slides/27_feedback_receiving.html" scrolling="no" tabindex="-1"></iframe></div>
+          <div class="card-body">
+            <div class="card-meta"><span class="badge badge-orange">#27</span><span class="badge badge-gray">スライド</span></div>
+            <div class="card-title">指摘の受け方</div>
+            <div class="card-desc">指摘を「ズレの情報」として受け、溜めて活用する手順。</div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
+          </div>
+        </a>
+        <a class="card" href="slides/28_psych_safety.html">
+          <div class="card-thumb"><iframe src="slides/28_psych_safety.html" scrolling="no" tabindex="-1"></iframe></div>
+          <div class="card-body">
+            <div class="card-meta"><span class="badge badge-orange">#28</span><span class="badge badge-gray">スライド</span></div>
+            <div class="card-title">「心理的安全性＝優しい」ではない</div>
+            <div class="card-desc">成果と心理的安全性を両立するマネジメント。</div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
+          </div>
+        </a>
+        <a class="card" href="slides/29_words_growth.html">
+          <div class="card-thumb"><iframe src="slides/29_words_growth.html" scrolling="no" tabindex="-1"></iframe></div>
+          <div class="card-body">
+            <div class="card-meta"><span class="badge badge-orange">#29</span><span class="badge badge-gray">スライド</span></div>
+            <div class="card-title">言葉遣いで分かる『伸びる人』</div>
+            <div class="card-desc">でもだって→なるほど、いない人を褒める、忙しい→充実の3つの言葉の基準。</div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
       </div>
@@ -1113,7 +1107,7 @@
             <div class="card-meta"><span class="badge badge-orange">#14</span><span class="badge badge-blue">A4文書</span></div>
             <div class="card-title">AIに「素材」を作らせよう（資料版）</div>
             <div class="card-desc">スライド#03の補足A4文書。3ステップ詳解。</div>
-            <div class="card-footer"><span class="card-date">2026.04.08</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/15_ae_prompt_doc.html">
@@ -1122,7 +1116,7 @@
             <div class="card-meta"><span class="badge badge-orange">#15</span><span class="badge badge-blue">A4文書</span></div>
             <div class="card-title">AEをとっつきやすく！（資料版）</div>
             <div class="card-desc">スライド#04の補足A4文書。</div>
-            <div class="card-footer"><span class="card-date">2026.04.23</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/16_task_management_doc.html">
@@ -1131,7 +1125,7 @@
             <div class="card-meta"><span class="badge badge-orange">#16</span><span class="badge badge-blue">A4文書</span></div>
             <div class="card-title">ClaudeCodeでタスク管理（資料版）</div>
             <div class="card-desc">スライド#05の補足A4文書。</div>
-            <div class="card-footer"><span class="card-date">2026.05.14</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/13_retention_doc.html">
@@ -1140,7 +1134,7 @@
             <div class="card-meta"><span class="badge badge-orange">#13</span><span class="badge badge-blue">A4文書</span></div>
             <div class="card-title">視聴維持の為の添削（資料版）</div>
             <div class="card-desc">スライド#12の補足A4文書。</div>
-            <div class="card-footer"><span class="card-date">2026.06.05</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/19_subagent_guide.html">
@@ -1149,7 +1143,7 @@
             <div class="card-meta"><span class="badge badge-orange">#19</span><span class="badge badge-blue">A4文書</span></div>
             <div class="card-title">サブエージェントでAI精度を劇的に上げる</div>
             <div class="card-desc">専門AIチームをチャット4ステップで構築。PJ開始直後にやるべき設定ガイド。</div>
-            <div class="card-footer"><span class="card-date">2026.07.17</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/22_dev_environment.html">
@@ -1158,7 +1152,7 @@
             <div class="card-meta"><span class="badge badge-orange">#22</span><span class="badge badge-blue">A4文書</span></div>
             <div class="card-title">Cursor×Claude Code×Codex 環境構築ガイド</div>
             <div class="card-desc">Claude CodeとCodexの開発環境をゼロから作る手順書。配布キットつき。</div>
-            <div class="card-footer"><span class="card-date">2026.10.26</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
       </div>
@@ -1171,7 +1165,7 @@
             <div class="card-meta"><span class="badge badge-orange">#06</span><span class="badge badge-blue">A4文書</span></div>
             <div class="card-title">起業家のためのAIマインドシフト10日間</div>
             <div class="card-desc">実行者から「設計者」へ。10のパラダイムシフト。</div>
-            <div class="card-footer"><span class="card-date">2026.05.28</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/07_ai_web_writing.html">
@@ -1180,7 +1174,7 @@
             <div class="card-meta"><span class="badge badge-orange">#07</span><span class="badge badge-blue">A4文書</span></div>
             <div class="card-title">AI WEB WRITING</div>
             <div class="card-desc">AIをディレクターとして使いこなす。9つのプロンプト設計。</div>
-            <div class="card-footer"><span class="card-date">2026.05.28</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/09_ai_three_layers.html">
@@ -1189,7 +1183,7 @@
             <div class="card-meta"><span class="badge badge-orange">#09</span><span class="badge badge-blue">A4文書</span></div>
             <div class="card-title">AI活用の3層構造</div>
             <div class="card-desc">プロンプト・コンテキスト・ハーネスの3概念。</div>
-            <div class="card-footer"><span class="card-date">2026.05.28</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/10_claudecode_settings.html">
@@ -1198,7 +1192,7 @@
             <div class="card-meta"><span class="badge badge-orange">#10</span><span class="badge badge-blue">A4文書</span></div>
             <div class="card-title">ClaudeCode設定ファイル完全ガイド</div>
             <div class="card-desc">6種類の設定ファイルを解説。</div>
-            <div class="card-footer"><span class="card-date">2026.06.02</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/11_claudecode_security.html">
@@ -1207,7 +1201,7 @@
             <div class="card-meta"><span class="badge badge-orange">#11</span><span class="badge badge-blue">A4文書</span></div>
             <div class="card-title">ClaudeCode必須セキュリティ対策</div>
             <div class="card-desc">非エンジニアでも実践できる7つの対策。</div>
-            <div class="card-footer"><span class="card-date">2026.06.02</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
         <a class="card" href="slides/18_claudecode_impl_guide.html">
@@ -1216,7 +1210,7 @@
             <div class="card-meta"><span class="badge badge-orange">#18</span><span class="badge badge-blue">A4文書</span></div>
             <div class="card-title">ClaudeCode設定ファイル実装手順書 — Cursor版</div>
             <div class="card-desc">チャットだけで環境構築 ＋ skill自動蓄積の仕組み。</div>
-            <div class="card-footer"><span class="card-date">2026.07.06</span><span class="card-arrow">→</span></div>
+            <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
       </div>
@@ -1245,7 +1239,7 @@
   // ページ読み込み時にハッシュ復元
   (function() {
     const hash = location.hash.replace('#', '');
-    if (['ai', 'summary', 'work', 'all'].includes(hash)) {
+    if (['ai', 'summary', 'video', 'work', 'all'].includes(hash)) {
       switchTab(hash);
     }
   })();
