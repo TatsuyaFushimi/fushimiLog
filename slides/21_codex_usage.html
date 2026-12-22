@@ -35,6 +35,20 @@
     cursor: pointer;
   }
 
+  /* 勉強録トップへの戻るリンク。960x540固定のスライドに重ねないよう、縦に余裕がある画面だけbodyを36px下げて上の余白に置く。
+     620px未満（index.htmlのサムネiframe=540pxを含む）では出さず、下げた分で下部ナビとスライドが重なるのも避ける */
+  .back-link {
+    display: none;
+    position: fixed; top: 8px; left: 8px; z-index: 10;
+    font-size: 12px; font-weight: 700; line-height: 1.5; color: #3A3A36; text-decoration: none;
+    background: #fff; border: 1px solid #C9C7BC; border-radius: 3px; padding: 2px 8px;
+  }
+  .back-link:hover { text-decoration: underline; }
+  @media (min-height: 620px) {
+    body { margin-top: 36px; }
+    .back-link { display: block; }
+  }
+
   .deck { width: 100%; height: 100%; position: relative; }
 
   .slide {
@@ -122,16 +136,6 @@
 
   /* ══════════ SLIDE 1: タイトル ══════════ */
   #s1 .center { padding: 0 80px; }
-  #s1 .s1-tag {
-    display: inline-block;
-    font-family: 'Zen Kaku Gothic New', sans-serif;
-    font-size: 11px; font-weight: 700; letter-spacing: 0.24em;
-    color: var(--indigo);
-    border: 1px solid var(--indigo-line);
-    background: var(--indigo-soft);
-    padding: 6px 18px; border-radius: 30px;
-    margin-bottom: 28px;
-  }
   #s1 h1 {
     font-size: 42px; line-height: 1.55;
   }
@@ -455,12 +459,12 @@
 </style>
 </head>
 <body>
+<a class="back-link" href="../index.html">← 勉強録</a>
 <div class="deck" id="deck">
 
   <!-- SLIDE 1: タイトル -->
   <div class="slide active" id="s1">
     <div class="center">
-      <div class="s1-tag">KNOWLEDGE SHARE</div>
       <h1>伏見の<br><span class="hl">Codexの使用方法</span></h1>
       <div class="s1-rule"></div>
     </div>

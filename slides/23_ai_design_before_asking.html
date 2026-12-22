@@ -36,6 +36,19 @@
     cursor: pointer;
   }
 
+  /* 勉強録トップへの戻るリンク。表示中はfitDeckが上端36pxを空けてスライドと重ねない。
+     580px未満（index.htmlのサムネiframe=540pxを含む）では出さず、従来の配置のままにする */
+  .back-link {
+    display: none;
+    position: fixed; top: 8px; left: 8px; z-index: 10;
+    font-size: 12px; font-weight: 700; line-height: 1.5; color: #3A3A36; text-decoration: none;
+    background: #fff; border: 1px solid #C9C7BC; border-radius: 3px; padding: 2px 8px;
+  }
+  .back-link:hover { text-decoration: underline; }
+  @media (min-height: 580px) {
+    .back-link { display: block; }
+  }
+
   /* 960x540固定のままtransformで拡縮（fitDeckで計算）。ナビ分の高さは残して重ならないようにする */
   .deck {
     width: 960px; height: 540px;
@@ -208,16 +221,6 @@
   .slide .pad > h2 { padding: 4px 14px; }
 
   /* ══════════ SLIDE 1 ══════════ */
-  #s1 .s1-tag {
-    display: inline-block;
-    font-family: 'Zen Kaku Gothic New', sans-serif;
-    font-size: 11px; font-weight: 700; letter-spacing: 0.24em;
-    color: var(--indigo);
-    border: 1px solid var(--indigo-line);
-    background: var(--indigo-soft);
-    padding: 6px 18px; border-radius: 30px;
-    margin-bottom: 28px;
-  }
   #s1 h1 { font-size: 38px; line-height: 1.6; }
   #s1 h1 .hl { color: var(--indigo); }
   #s1 .s1-rule { width: 40px; height: 3px; background: var(--indigo); margin: 28px auto 0; border-radius: 2px; }
@@ -342,6 +345,7 @@
 </style>
 </head>
 <body>
+<a class="back-link" href="../index.html">← 勉強録</a>
 <div class="deck" id="deck">
 
   <!-- SLIDE 1: タイトル -->
@@ -349,7 +353,6 @@
     <img class="s1-bgimg" src="images/23_ai_design_before_asking/s1_title.png" alt="">
     <div class="s1-bgimg-overlay"></div>
     <div class="center">
-      <div class="s1-tag">KNOWLEDGE SHARE</div>
       <h1>AIに「やって」と頼む前に：<br><span class="hl">何が何をしているか知っていますか？</span></h1>
       <div class="s1-rule"></div>
       <p class="lead">AIを使う人が増え、共有や教える場面が増えました。<br>そのときの質を上げる話です。</p>
@@ -658,12 +661,14 @@
   document.getElementById('deck').addEventListener('click', () => goNext());
 
   const NAV_RESERVE = 44;
+  const backLink = document.querySelector('.back-link');
   function fitDeck() {
+    const topReserve = getComputedStyle(backLink).display === 'none' ? 0 : 36;
     const w = window.innerWidth;
-    const h = window.innerHeight - NAV_RESERVE;
+    const h = window.innerHeight - NAV_RESERVE - topReserve;
     const scale = Math.max(0.1, Math.min(w / 960, h / 540));
     const x = (w - 960 * scale) / 2;
-    const y = (h - 540 * scale) / 2;
+    const y = topReserve + (h - 540 * scale) / 2;
     document.getElementById('deck').style.transform =
       'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
   }

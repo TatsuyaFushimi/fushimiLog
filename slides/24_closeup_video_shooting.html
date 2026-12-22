@@ -31,6 +31,15 @@
     line-height: 1.6;
   }
 
+  /* 勉強録トップへの戻るリンク。左上に固定し、上端に余白を取ってページ先頭では本文と重ねない */
+  body { padding-top: 36px; }
+  .back-link {
+    position: fixed; top: 8px; left: 8px; z-index: 10;
+    font-size: 12px; font-weight: 700; line-height: 1.5; color: #3A3A36; text-decoration: none;
+    background: #fff; border: 1px solid #C9C7BC; border-radius: 3px; padding: 2px 8px;
+  }
+  .back-link:hover { text-decoration: underline; }
+
   /* 縦に繋げた1ページ。各セクションが元スライド1枚分 */
   .page { max-width: 1100px; margin: 0 auto; padding: 28px 16px 56px; display: flex; flex-direction: column; gap: 28px; }
 
@@ -120,12 +129,6 @@
   .flow .box { flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center; }
 
   /* ── 1 ── */
-  #s1 .s1-tag {
-    display: inline-block; font-family: 'Zen Kaku Gothic New', sans-serif;
-    font-size: 11px; font-weight: 700; letter-spacing: 0.24em; color: var(--indigo);
-    border: 1px solid var(--indigo-line); background: var(--indigo-soft);
-    padding: 6px 18px; border-radius: 30px; margin-bottom: 18px;
-  }
   #s1 h1 { font-size: clamp(24px, 5vw, 42px); line-height: 1.6; }
   #s1 h1 .hl { color: var(--indigo); }
   #s1 .lead { margin-top: 14px; color: var(--ink); }
@@ -163,6 +166,7 @@
 </style>
 </head>
 <body>
+<a class="back-link" href="../index.html">← 勉強録</a>
 <main class="page">
 
   <!-- SLIDE 1: タイトル＋つかみ -->
@@ -171,7 +175,6 @@
     <div class="bgov" style="background:rgba(250,250,248,0.25)"></div>
     <div class="center">
       <div class="secno">01 / 10</div>
-      <div class="s1-tag">KNOWLEDGE SHARE</div>
       <h1>密着動画の撮り方：<br><span class="hl">撮り逃したら終わり</span>の撮影</h1>
       <p class="lead big">密着は、作り込む「メイク」ではなく、<br>起きたことを逃さず押さえる<span class="hl">「テイク」</span>です。</p>
       <p class="lead">だから機材もカメラ設定も、「失敗しない・逃さない」を最優先にします。</p>
