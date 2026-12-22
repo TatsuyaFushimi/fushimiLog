@@ -29,6 +29,15 @@
     line-height: 1.6;
   }
 
+  /* 勉強録トップへの戻るリンク。左上に固定し、上端に余白を取ってページ先頭では本文・プレーヤーと重ねない */
+  body { padding-top: 36px; }
+  .back-link {
+    position: fixed; top: 8px; left: 8px; z-index: 10;
+    font-size: 12px; font-weight: 700; line-height: 1.5; color: #3A3A36; text-decoration: none;
+    background: #fff; border: 1px solid #C9C7BC; border-radius: 3px; padding: 2px 8px;
+  }
+  .back-link:hover { text-decoration: underline; }
+
   .page { max-width: 1100px; margin: 0 auto; padding: 28px 16px 56px; display: flex; flex-direction: column; gap: 28px; }
 
   /* ── 動画プレーヤー：広い画面は右列で sticky、狭い画面は上部に通常配置 ── */
@@ -65,7 +74,7 @@
     .layout { grid-template-columns: minmax(0, 1fr) 340px; }
   }
 
-  /* 見出し横のタイムスタンプ（別タブで該当時刻を開く） */
+  /* 見出し横のタイムスタンプ（埋め込みプレーヤーを該当時刻へ。JS無効時は別タブ） */
   .ts {
     margin-left: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: 0;
     color: var(--indigo-dark); text-decoration: none; white-space: nowrap;
@@ -197,12 +206,6 @@
   .shot figcaption b { color: var(--ink); font-weight: 700; }
 
   /* ── 1 ── */
-  #s1 .s1-tag {
-    display: inline-block; font-family: 'Zen Kaku Gothic New', sans-serif;
-    font-size: 11px; font-weight: 700; letter-spacing: 0.24em; color: var(--indigo);
-    border: 1px solid var(--indigo-line); background: var(--indigo-soft);
-    padding: 6px 18px; border-radius: 2px; margin-bottom: 18px;
-  }
   #s1 h1 { font-size: clamp(24px, 5vw, 42px); line-height: 1.6; background: rgba(255,255,255,0.9); border-radius: 4px; padding: 6px 22px; }
   #s1 h1 .hl { color: var(--indigo); }
   #s1 .lead { margin-top: 14px; color: var(--ink); background: rgba(255,255,255,0.9); border-radius: 4px; padding: 6px 20px; }
@@ -224,6 +227,7 @@
 </style>
 </head>
 <body>
+<a class="back-link" href="../index.html">← 勉強録</a>
 <div class="layout">
 
 <aside class="player-col">
@@ -234,7 +238,7 @@
     </div>
     <div class="player-body">
       <div class="player-frame">
-        <iframe src="https://www.youtube-nocookie.com/embed/O4YBAkvzqSQ" title="元動画：言葉遣いでわかる「あ、この人は伸びるな」の瞬間" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        <iframe src="https://www.youtube-nocookie.com/embed/O4YBAkvzqSQ?enablejsapi=1" title="元動画：言葉遣いでわかる「あ、この人は伸びるな」の瞬間" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </div>
       <a class="player-alt" href="https://youtu.be/O4YBAkvzqSQ" target="_blank" rel="noopener">再生されない場合は元動画を開く</a>
     </div>
@@ -252,12 +256,11 @@
     <div class="bgov" style="--ov:0.25"></div>
     <div class="center">
       <div class="secno">01 / 08</div>
-      <div class="s1-tag">KNOWLEDGE SHARE</div>
       <h1>言葉遣いで分かる<br>『<span class="hl">伸びる人</span>』</h1>
       <p class="lead big">「この人は伸びる」は、<br><span class="hl">最初の3分</span>で分かる。</p>
       <p class="lead">敬語やビジネス用語ではなく、その人の姿勢や思考が根底から出る<br>「根っこの言葉選びの基準」。</p>
       <div class="quote">成果が出る人と出にくい人の違いは、<br><span class="hl">言葉遣いで一撃で分かる</span>。</div>
-      <p class="src">元動画：言葉遣いでわかる「あ、この人は伸びるな」の瞬間｜億万長者のひとりごと｜14:52<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=0" target="_blank" rel="noopener">▶ 0:00</a></p>
+      <p class="src">元動画：言葉遣いでわかる「あ、この人は伸びるな」の瞬間｜億万長者のひとりごと｜14:52<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=0" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 0:00</a></p>
       <figure class="shot">
         <img src="images/29_shots/t15.jpg" alt="動画の画面：話者が冒頭で言葉遣いの話を始める場面" loading="lazy" decoding="async">
         <figcaption><b>動画の画面</b>（0:15頃）：冒頭、言葉遣いの話を始めるところ</figcaption>
@@ -271,7 +274,7 @@
     <div class="bgov" style="--ov:0.35"></div>
     <div class="pad">
       <div class="secno">02 / 08</div>
-      <div class="eyebrow">言葉の基準<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=114" target="_blank" rel="noopener">▶ 1:54</a></div>
+      <div class="eyebrow">言葉の基準<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=114" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 1:54</a></div>
       <h2>人は、自分が口に出した<span class="hl">言葉の基準</span>でしか生きられない</h2>
       <div class="panel" style="margin-bottom:10px">
         <div class="flow">
@@ -294,7 +297,7 @@
     <div class="bgov" style="--ov:0.3"></div>
     <div class="pad">
       <div class="secno">03 / 08</div>
-      <div class="eyebrow">北原さんの体験談<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=156" target="_blank" rel="noopener">▶ 2:36</a></div>
+      <div class="eyebrow">北原さんの体験談<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=156" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 2:36</a></div>
       <h2>言葉の基準を変えたら、<span class="hl">見られ方がガラリと変わった</span></h2>
       <div class="row2" style="margin-bottom:10px">
         <div class="it"><span class="tag">10代・20代のころ</span><b>「でも」「だって」「忙しいし」「ちょっとむずいな」</b><p>うまくいかなかった時期。何か言われても、こうした言葉を<em>無意識に</em>使っていた</p></div>
@@ -315,7 +318,7 @@
     <div class="bgov" style="--ov:0.35"></div>
     <div class="pad">
       <div class="secno">04 / 08</div>
-      <div class="eyebrow">基準①<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=267" target="_blank" rel="noopener">▶ 4:27</a></div>
+      <div class="eyebrow">基準①<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=267" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 4:27</a></div>
       <h2>「でも、だって」を<span class="hl">「なるほど、確かに、やってみます」</span>に変える</h2>
       <div class="row2" style="margin-bottom:10px">
         <div class="it"><span class="tag">言わない</span><b>でも、だって、そうは言っても</b><p>アドバイスや指摘に反射的に言い訳から入るのは、<em>無意識に自分を守ろうとしている</em>から</p></div>
@@ -344,7 +347,7 @@
     <div class="bgov" style="--ov:0.3"></div>
     <div class="pad">
       <div class="secno">05 / 08</div>
-      <div class="eyebrow">基準②<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=386" target="_blank" rel="noopener">▶ 6:26</a></div>
+      <div class="eyebrow">基準②<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=386" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 6:26</a></div>
       <h2><span class="hl">いない人の良いところ</span>を口に出す</h2>
       <p class="note">0円でできる。人は、その場にいない人の話をするときに<em>本性が出る</em>。</p>
       <div class="row2" style="margin-bottom:10px">
@@ -368,7 +371,7 @@
     <div class="bgov" style="--ov:0.35"></div>
     <div class="pad">
       <div class="secno">06 / 08</div>
-      <div class="eyebrow">基準③<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=477" target="_blank" rel="noopener">▶ 7:57</a></div>
+      <div class="eyebrow">基準③<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=477" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 7:57</a></div>
       <h2>「忙しい」と言わず、<span class="hl">「充実している」</span>に切り替える</h2>
       <div class="row2" style="margin-bottom:10px">
         <div class="it"><span class="tag">「最近どう？」に</span><b>「毎日忙しくて大変です」</b><p>「忙」は心をなくすと書く。言えば言うほど、余裕がない・追われているという<em>暗示を自分にかける</em>。周りからも「この人に仕事を振ったら迷惑かな」と遠ざけられる</p></div>
@@ -385,7 +388,7 @@
     <div class="bgov" style="--ov:0.3"></div>
     <div class="pad">
       <div class="secno">07 / 08</div>
-      <div class="eyebrow">注意：ポジティブ事故<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=613" target="_blank" rel="noopener">▶ 10:13</a></div>
+      <div class="eyebrow">注意：ポジティブ事故<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=613" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 10:13</a></div>
       <h2>言葉だけ前向きにして、<span class="hl">八方美人</span>になるな</h2>
       <p class="note">真面目で優しい人ほど、やりがち。</p>
       <div class="spec">
@@ -404,7 +407,7 @@
     <div class="bgov" style="--ov:0.35"></div>
     <div class="pad">
       <div class="secno">08 / 08</div>
-      <div class="eyebrow">まとめ<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=769" target="_blank" rel="noopener">▶ 12:49</a></div>
+      <div class="eyebrow">まとめ<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=769" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 12:49</a></div>
       <h2>3つの言葉の基準と<span class="hl">線引き</span>を、セットで</h2>
       <div class="spec" style="margin-bottom:10px">
         <div class="row"><div class="k">① でも・だって</div><div class="v">→ <b>なるほど、確かに、分かりました、やってみます</b></div></div>
@@ -428,10 +431,34 @@
 <script>
   const player = document.querySelector('.player');
   const playerToggle = document.querySelector('.player-toggle');
-  playerToggle.addEventListener('click', () => {
-    const collapsed = player.classList.toggle('is-collapsed');
+  const playerFrame = player.querySelector('iframe');
+  const setCollapsed = (collapsed) => {
+    player.classList.toggle('is-collapsed', collapsed);
     playerToggle.setAttribute('aria-expanded', String(!collapsed));
     playerToggle.textContent = collapsed ? '▶ 開く' : '▼ 折りたたむ';
+  };
+  playerToggle.addEventListener('click', () => {
+    setCollapsed(!player.classList.contains('is-collapsed'));
+  });
+
+  const sendPlayerCommand = (func, args) => {
+    playerFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args }), '*');
+  };
+  document.querySelectorAll('a.ts').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      // Cmd/Ctrl/Shift+クリックは従来どおり別タブで開かせる
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      const seconds = Number(new URL(link.href).searchParams.get('t'));
+      if (!playerFrame || !playerFrame.contentWindow || !Number.isFinite(seconds)) return;
+      e.preventDefault();
+      setCollapsed(false);
+      // sticky でない幅（プレーヤーが本文の上に積まれている）ときだけ見える位置へ戻す
+      if (getComputedStyle(player).position !== 'sticky') {
+        player.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      sendPlayerCommand('seekTo', [seconds, true]);
+      sendPlayerCommand('playVideo', []);
+    });
   });
 </script>
 </body>

@@ -29,6 +29,15 @@
     line-height: 1.6;
   }
 
+  /* 勉強録トップへの戻るリンク。左上に固定し、上端に余白を取ってページ先頭では本文・プレーヤーと重ねない */
+  body { padding-top: 36px; }
+  .back-link {
+    position: fixed; top: 8px; left: 8px; z-index: 10;
+    font-size: 12px; font-weight: 700; line-height: 1.5; color: #3A3A36; text-decoration: none;
+    background: #fff; border: 1px solid #C9C7BC; border-radius: 3px; padding: 2px 8px;
+  }
+  .back-link:hover { text-decoration: underline; }
+
   .page { max-width: 1100px; margin: 0 auto; padding: 28px 16px 56px; display: flex; flex-direction: column; gap: 28px; }
 
   /* ── 動画プレーヤー：広い画面は右列で sticky、狭い画面は上部に通常配置 ── */
@@ -65,7 +74,7 @@
     .layout { grid-template-columns: minmax(0, 1fr) 340px; }
   }
 
-  /* 見出し横のタイムスタンプ（別タブで該当時刻を開く） */
+  /* 見出し横のタイムスタンプ（埋め込みプレーヤーを該当時刻へ。JS無効時は別タブ） */
   .ts {
     margin-left: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: 0;
     color: var(--indigo-dark); text-decoration: none; white-space: nowrap;
@@ -197,12 +206,6 @@
   .shot figcaption b { color: var(--ink); font-weight: 700; }
 
   /* ── 1 ── */
-  #s1 .s1-tag {
-    display: inline-block; font-family: 'Zen Kaku Gothic New', sans-serif;
-    font-size: 11px; font-weight: 700; letter-spacing: 0.24em; color: var(--indigo);
-    border: 1px solid var(--indigo-line); background: var(--indigo-soft);
-    padding: 6px 18px; border-radius: 2px; margin-bottom: 18px;
-  }
   #s1 h1 { font-size: clamp(24px, 5vw, 42px); line-height: 1.6; background: rgba(255,255,255,0.9); border-radius: 4px; padding: 6px 22px; }
   #s1 h1 .hl { color: var(--indigo); }
   #s1 .lead { margin-top: 14px; color: var(--ink); background: rgba(255,255,255,0.9); border-radius: 4px; padding: 6px 20px; }
@@ -224,6 +227,7 @@
 </style>
 </head>
 <body>
+<a class="back-link" href="../index.html">← 勉強録</a>
 <div class="layout">
 
 <aside class="player-col">
@@ -234,7 +238,7 @@
     </div>
     <div class="player-body">
       <div class="player-frame">
-        <iframe src="https://www.youtube-nocookie.com/embed/rgCiuErwTJU" title="元動画：「心理的安全性＝優しい」ではありません" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        <iframe src="https://www.youtube-nocookie.com/embed/rgCiuErwTJU?enablejsapi=1" title="元動画：「心理的安全性＝優しい」ではありません" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </div>
       <a class="player-alt" href="https://youtu.be/rgCiuErwTJU" target="_blank" rel="noopener">再生されない場合は元動画を開く</a>
     </div>
@@ -252,11 +256,10 @@
     <div class="bgov" style="--ov:0.25"></div>
     <div class="center">
       <div class="secno">01 / 08</div>
-      <div class="s1-tag">KNOWLEDGE SHARE</div>
       <h1>心理的安全性＝<span class="hl">優しい</span>、<br>ではない</h1>
       <p class="lead big">高めようとして成果や期日にこだわらず、<br>甘やかし・放任になると、<span class="hl">安全性は高くても成果は出ない</span>。</p>
       <p class="lead">成果と心理的安全性は、両立できる（リードマネジメント）。</p>
-      <p class="src">元動画：「心理的安全性＝優しい」ではありません｜橋本拓也のマネジメント実学｜16:09<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=0" target="_blank" rel="noopener">▶ 0:00</a></p>
+      <p class="src">元動画：「心理的安全性＝優しい」ではありません｜橋本拓也のマネジメント実学｜16:09<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=0" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 0:00</a></p>
       <figure class="shot">
         <img src="images/28_shots/t20.jpg" alt="動画の画面：対談の冒頭。左上に「成果と心理的安全性は両立できるか？」の章タイトル" loading="lazy" decoding="async">
         <figcaption><b>動画の画面</b>（0:20頃）：成果と心理的安全性は両立できるか？</figcaption>
@@ -270,7 +273,7 @@
     <div class="bgov" style="--ov:0.35"></div>
     <div class="pad">
       <div class="secno">02 / 08</div>
-      <div class="eyebrow">心理的安全性とは<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=24" target="_blank" rel="noopener">▶ 0:24</a></div>
+      <div class="eyebrow">心理的安全性とは<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=24" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 0:24</a></div>
       <h2>ミスをしても、<span class="hl">恐れずに本音で話せる</span>安全性</h2>
       <div class="spec">
         <div class="row"><div class="k">意味</div><div class="v">ミスをしたときに、それを話すことに恐れが生じず、<b>本音・本心で話せる</b>安全性が、組織の中や上司との間にあるかどうか</div></div>
@@ -286,7 +289,7 @@
     <div class="bgov" style="--ov:0.3"></div>
     <div class="pad">
       <div class="secno">03 / 08</div>
-      <div class="eyebrow">ぬるま湯とは違う<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=87" target="_blank" rel="noopener">▶ 1:27</a></div>
+      <div class="eyebrow">ぬるま湯とは違う<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=87" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 1:27</a></div>
       <h2>高い目標での<span class="hl">健全なフラストレーション</span>は、人を成長させる</h2>
       <div class="row2">
         <div class="it"><span class="tag">安全性が高い</span><b>葛藤や不安を言えている</b><p>「今葛藤しています」「乗り越えられるか不安です」「ここを助けてほしいです」と<em>言えていればOK</em></p></div>
@@ -306,7 +309,7 @@
     <div class="bgov" style="--ov:0.35"></div>
     <div class="pad">
       <div class="secno">04 / 08</div>
-      <div class="eyebrow">マネージャーの関わり方<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=196" target="_blank" rel="noopener">▶ 3:16</a></div>
+      <div class="eyebrow">マネージャーの関わり方<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=196" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 3:16</a></div>
       <h2>メンバーを<span class="hl">ジャッジしない</span></h2>
       <div class="panel" style="margin-bottom:10px">
         <div class="flow">
@@ -331,7 +334,7 @@
     <div class="bgov" style="--ov:0.3"></div>
     <div class="pad">
       <div class="secno">05 / 08</div>
-      <div class="eyebrow">評価との両立<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=275" target="_blank" rel="noopener">▶ 4:35</a></div>
+      <div class="eyebrow">評価との両立<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=275" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 4:35</a></div>
       <h2>上司は「評価してやる」ではなく、<span class="hl">目となり口となって支援する</span></h2>
       <div class="spec" style="margin-bottom:10px">
         <div class="row"><div class="k">核となる職務（例）</div><div class="v">営業：アポイントメントの活動量を担保し、契約の件数・金額を達成する。<br>バックオフィス：期日通り、ミスなく精算する</div></div>
@@ -348,7 +351,7 @@
     <div class="bgov" style="--ov:0.35"></div>
     <div class="pad">
       <div class="secno">06 / 08</div>
-      <div class="eyebrow">上司は何が違うか<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=368" target="_blank" rel="noopener">▶ 6:08</a></div>
+      <div class="eyebrow">上司は何が違うか<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=368" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 6:08</a></div>
       <h2>結果だけで比べず、<span class="hl">プロセスと姿勢</span>を評価する</h2>
       <div class="row2" style="margin-bottom:10px">
         <div class="it"><span class="tag">かつて</span><b>安全性が低い拠点・上司もいた</b><p>結果だけを見て、メンバー同士を比較する。口に出さなくても「優秀／優秀でない」が端々から伝わる</p></div>
@@ -374,7 +377,7 @@
     <div class="bgov" style="--ov:0.3"></div>
     <div class="pad">
       <div class="secno">07 / 08</div>
-      <div class="eyebrow">パターン別の原因と対策<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=625" target="_blank" rel="noopener">▶ 10:25</a></div>
+      <div class="eyebrow">パターン別の原因と対策<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=625" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 10:25</a></div>
       <h2>組織で起きていることは、<span class="hl">マネージャーの心の投影</span></h2>
       <div class="row2" style="margin-bottom:10px">
         <div class="it"><span class="tag">パターンA</span><b>安全性は高いが、成果が出ない</b><p>原因：マネージャーが遠慮している。成果を出すことへの意味づけが弱く、嫌われたくない・距離が遠ざかるのが嫌、と気にしている</p><p>対策：<em>まず自分が成果に徹底的にこだわってみる</em>（プレイングマネージャーなら、自分1人からでいい）。成果にこだわる意義を、実体験で語れるようになる</p></div>
@@ -399,7 +402,7 @@
     <div class="bgov" style="--ov:0.35"></div>
     <div class="pad">
       <div class="secno">08 / 08</div>
-      <div class="eyebrow">今日からのアクション<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=880" target="_blank" rel="noopener">▶ 14:40</a></div>
+      <div class="eyebrow">今日からのアクション<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=880" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 14:40</a></div>
       <h2>マネージャー自身が、<span class="hl">最もモデルとなるプレイヤー</span>になる</h2>
       <div class="panel" style="margin-bottom:10px">
         <div class="flow">
@@ -427,10 +430,34 @@
 <script>
   const player = document.querySelector('.player');
   const playerToggle = document.querySelector('.player-toggle');
-  playerToggle.addEventListener('click', () => {
-    const collapsed = player.classList.toggle('is-collapsed');
+  const playerFrame = player.querySelector('iframe');
+  const setCollapsed = (collapsed) => {
+    player.classList.toggle('is-collapsed', collapsed);
     playerToggle.setAttribute('aria-expanded', String(!collapsed));
     playerToggle.textContent = collapsed ? '▶ 開く' : '▼ 折りたたむ';
+  };
+  playerToggle.addEventListener('click', () => {
+    setCollapsed(!player.classList.contains('is-collapsed'));
+  });
+
+  const sendPlayerCommand = (func, args) => {
+    playerFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args }), '*');
+  };
+  document.querySelectorAll('a.ts').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      // Cmd/Ctrl/Shift+クリックは従来どおり別タブで開かせる
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      const seconds = Number(new URL(link.href).searchParams.get('t'));
+      if (!playerFrame || !playerFrame.contentWindow || !Number.isFinite(seconds)) return;
+      e.preventDefault();
+      setCollapsed(false);
+      // sticky でない幅（プレーヤーが本文の上に積まれている）ときだけ見える位置へ戻す
+      if (getComputedStyle(player).position !== 'sticky') {
+        player.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      sendPlayerCommand('seekTo', [seconds, true]);
+      sendPlayerCommand('playVideo', []);
+    });
   });
 </script>
 </body>
