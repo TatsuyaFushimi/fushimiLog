@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>指摘の受け方｜指摘は「ズレの情報」</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<style>
+  :root {
+    --bg: #FAFAF8;
+    --ink: #2B2B2B;
+    --ink-soft: #74746C;
+    --ink-faint: #A6A59B;
+    --indigo: #3B4A9E;
+    --indigo-dark: #2E3A80;
+    --indigo-soft: #E8EAF6;
+    --indigo-line: #C6CCEA;
+    --line: #E2E0D6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+    background: #ECEAE0;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  .page { max-width: 1100px; margin: 0 auto; padding: 28px 16px 56px; display: flex; flex-direction: column; gap: 28px; }
+
+  /* ── 動画プレーヤー：広い画面は右列で sticky、狭い画面は上部に通常配置 ── */
+  .player-col { max-width: 1100px; margin: 0 auto; padding: 16px 16px 0; }
+  .player { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 10px; }
+  .player-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .player-title { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+  .player-toggle {
+    font: inherit; font-size: 11.5px; font-weight: 700; color: var(--ink-soft);
+    background: #F4F3EE; border: 1px solid var(--line); border-radius: 2px; padding: 2px 8px; cursor: pointer;
+  }
+  .player-toggle:hover { color: var(--ink); }
+  .player-frame { aspect-ratio: 16 / 9; background: #1E1E1E; border-radius: 2px; overflow: hidden; }
+  .player-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .player-alt { display: inline-block; margin-top: 6px; font-size: 11.5px; color: var(--indigo); }
+  .player.is-collapsed .player-body { display: none; }
+  .player.is-collapsed .player-head { margin-bottom: 0; }
+
+  /* 中間幅でプレーヤーが全幅に広がって本文を押し下げないよう幅を抑える */
+  @media (min-width: 721px) and (max-width: 1199px) {
+    .player-col { max-width: 480px; }
+  }
+
+  @media (min-width: 1200px) {
+    .layout {
+      max-width: 1480px; margin: 0 auto; padding: 28px 16px 56px;
+      display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start;
+    }
+    .layout > .page { grid-column: 1; grid-row: 1; max-width: none; margin: 0; padding: 0; }
+    .layout > .player-col { grid-column: 2; grid-row: 1; align-self: stretch; max-width: none; margin: 0; padding: 0; }
+    .player { position: sticky; top: 16px; }
+  }
+  @media (min-width: 1360px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 340px; }
+  }
+
+  /* 見出し横のタイムスタンプ（別タブで該当時刻を開く） */
+  .ts {
+    margin-left: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: 0;
+    color: var(--indigo-dark); text-decoration: none; white-space: nowrap;
+    background: #fff; border: 1px solid var(--indigo-line); border-radius: 2px; padding: 0 6px;
+  }
+  .ts:hover { text-decoration: underline; }
+
+  .sec {
+    position: relative; overflow: hidden;
+    background: var(--bg);
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    box-shadow: none;
+  }
+
+  /* ── 背景イラスト（.bgimg の上に薄い .bgov を重ねる。#26 と同じ作り） ── */
+  .bgimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; z-index: 0; pointer-events: none; }
+  .bgov { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(250,250,248,var(--ov, 0.25)); }
+
+  .center, .pad {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column;
+    padding: clamp(18px, 3vw, 28px) clamp(16px, 3vw, 32px) clamp(24px, 4vw, 44px);
+  }
+  .center { align-items: center; text-align: center; }
+  .secno {
+    align-self: flex-end; margin-bottom: 4px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #4A4A44;
+    background: rgba(255,255,255,0.9); border-radius: 2px; padding: 1px 6px;
+  }
+
+  .eyebrow {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.22em; color: var(--indigo-dark);
+  }
+  h1, h2 { font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; color: var(--ink); }
+
+  .pad > .eyebrow, .pad > h2 { align-self: flex-start; background: rgba(255,255,255,0.9); border-radius: 4px; }
+  .pad > .eyebrow { margin-bottom: 4px; padding: 2px 8px; }
+  .pad > h2 { font-size: clamp(19px, 3.2vw, 26px); line-height: 1.55; margin-bottom: 14px; padding: 2px 10px; }
+  .pad > h2 .hl { color: var(--indigo); }
+  h2, .quote, .box, .note { text-wrap: balance; word-break: auto-phrase; line-break: strict; }
+
+  .lead { font-size: 15px; color: var(--ink-soft); line-height: 1.9; font-weight: 500; }
+  .note {
+    font-size: 13.5px; color: #3E3E38; font-weight: 500; line-height: 1.8; margin-bottom: 10px;
+    background: rgba(255,255,255,0.9); border-radius: 4px; padding: 6px 12px;
+  }
+  .note em { font-style: normal; font-weight: 700; color: var(--indigo); }
+
+  .panel { background: rgba(255,255,255,0.9); border-radius: 4px; padding: 8px; }
+  .it {
+    background: #fff; border: 1px solid var(--line); border-radius: 4px;
+    padding: 10px 14px; text-align: left;
+  }
+  .it .tag {
+    display: inline-block; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px; font-weight: 900; color: var(--indigo);
+    background: var(--indigo-soft); padding: 1px 8px; border-radius: 4px; margin-bottom: 3px;
+  }
+  .it b {
+    display: block; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 15.5px; font-weight: 900; color: var(--ink); line-height: 1.5;
+  }
+  .it p { font-size: 13.5px; color: #3E3E38; font-weight: 500; line-height: 1.7; }
+  .it p em { font-style: normal; font-weight: 700; color: var(--indigo); }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  .row2 { display: flex; gap: 12px; }
+  .row2 > .it { flex: 1; }
+
+  .quote {
+    background: var(--indigo-soft); border-radius: 4px; padding: 8px 16px;
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 15px; font-weight: 900;
+    color: var(--ink); line-height: 1.7; text-align: center; margin-top: 10px;
+  }
+  .quote .hl { color: var(--indigo); }
+  .quote.small { font-size: 13px; font-weight: 700; text-align: left; }
+
+  .box {
+    background: #fff; border: 1px solid var(--line); border-radius: 4px;
+    padding: 12px 14px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-weight: 700; font-size: 14.5px; line-height: 1.55; color: var(--ink);
+    text-align: center;
+  }
+  .box.goal { background: var(--indigo-soft); border-color: var(--indigo-line); color: var(--indigo); }
+  .box.hot {
+    background: var(--indigo); border: 1px solid var(--indigo); color: #fff;
+  }
+  .arrow { color: var(--ink); font-size: 22px; font-weight: 700; line-height: 1; flex-shrink: 0; }
+  .flow { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .flow .box { flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center; }
+
+  .spec { display: flex; flex-direction: column; gap: 6px; }
+  .spec .row { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .spec .k {
+    width: 170px; flex-shrink: 0; background: var(--indigo-soft); color: var(--indigo);
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 13.5px;
+    padding: 8px 12px; display: flex; align-items: center;
+  }
+  .spec .v { padding: 8px 14px; font-size: 13.5px; line-height: 1.65; color: var(--ink); font-weight: 500; }
+  .spec .v b { color: var(--indigo); font-weight: 700; }
+  .spec .row.mute .v { color: var(--ink-soft); }
+
+  /* 4階層：上が上流。右端の帯で「遡る」向きを示す */
+  .layers { display: flex; gap: 10px; }
+  .layers .spec { flex: 1; }
+  .layers .k .lv { font-size: 11px; color: var(--ink-faint); margin-right: 8px; font-weight: 700; }
+  .updir {
+    width: 40px; flex-shrink: 0; border-left: 2px solid var(--indigo-line);
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 11px; font-weight: 700; color: var(--indigo);
+    padding: 4px 0; background: rgba(255,255,255,0.9);
+  }
+  .updir .up { font-size: 18px; line-height: 1; }
+
+  /* ── 動画の画面（スクショ）。上部約14%に別講座の宣伝ロゴ/QRが写るので切り落とす ── */
+  .shot {
+    margin-top: 12px; max-width: 640px;
+    background: rgba(255,255,255,0.9); border: 1px solid var(--line); border-radius: 4px; padding: 8px;
+  }
+  .shot img {
+    display: block; width: 100%; aspect-ratio: 1280 / 620;
+    object-fit: cover; object-position: 50% 100%;
+    border: 1px solid #CFCDC4; border-radius: 2px;
+  }
+  .shot figcaption { margin-top: 6px; font-size: 12px; color: #55554E; font-weight: 500; line-height: 1.6; }
+  .shot figcaption b { color: var(--ink); font-weight: 700; }
+  .shots2 { display: flex; gap: 12px; margin-top: 12px; }
+  .shots2 .shot { flex: 1; margin-top: 0; max-width: none; }
+
+  /* ── 1 ── */
+  #s1 .s1-tag {
+    display: inline-block; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.24em; color: var(--indigo);
+    border: 1px solid var(--indigo-line); background: var(--indigo-soft);
+    padding: 6px 18px; border-radius: 2px; margin-bottom: 18px;
+  }
+  #s1 h1 { font-size: clamp(24px, 5vw, 42px); line-height: 1.6; background: rgba(255,255,255,0.9); border-radius: 4px; padding: 6px 22px; }
+  #s1 h1 .hl { color: var(--indigo); }
+  #s1 .lead { margin-top: 14px; color: var(--ink); background: rgba(255,255,255,0.9); border-radius: 4px; padding: 6px 20px; }
+  #s1 .lead.big { font-size: clamp(15px, 2.4vw, 18px); font-weight: 900; font-family: 'Zen Kaku Gothic New', sans-serif; line-height: 1.7; }
+  #s1 .lead.big .hl { color: var(--indigo); }
+  #s1 .src { margin-top: 22px; font-size: 11.5px; color: var(--ink-soft); font-weight: 500; background: rgba(255,255,255,0.9); border-radius: 4px; padding: 2px 10px; }
+
+  @media (max-width: 720px) {
+    .page { padding: 12px 8px 40px; gap: 16px; }
+    .player-col { padding: 12px 8px 0; }
+    .shots2 { flex-direction: column; }
+    .row2 { flex-direction: column; gap: 8px; }
+    .flow { flex-direction: column; gap: 6px; }
+    .flow .box { align-self: stretch; width: 100%; }
+    .flow .arrow { transform: rotate(90deg); }
+    .spec .row { flex-direction: column; }
+    .spec .k { width: 100%; padding: 5px 12px; }
+    .it b { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="player-col">
+  <div class="player">
+    <div class="player-head">
+      <span class="player-title">元動画（聴きながら読めます）</span>
+      <button type="button" class="player-toggle" aria-expanded="true">▼ 折りたたむ</button>
+    </div>
+    <div class="player-body">
+      <div class="player-frame">
+        <iframe src="https://www.youtube-nocookie.com/embed/HSzHFgQEpPQ" title="元動画：ダメ出しされてから改善までの正しい手順" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <a class="player-alt" href="https://youtu.be/HSzHFgQEpPQ" target="_blank" rel="noopener">再生されない場合は元動画を開く</a>
+    </div>
+  </div>
+</aside>
+
+<main class="page">
+
+<!-- 背景イラストは images/27_feedback_receiving/NN.png を各セクションの <img class="bgimg"> で敷いている。
+     濃さは .bgov の --ov（0.15〜0.40）で調整し、文字の読みやすさは白い下地（0.9）で補う -->
+
+  <!-- 1: タイトル＋結論 -->
+  <section class="sec" id="s1">
+    <img class="bgimg" src="images/27_feedback_receiving/01.png" alt="">
+    <div class="bgov" style="--ov:0.25"></div>
+    <div class="center">
+      <div class="secno">01 / 10</div>
+      <div class="s1-tag">KNOWLEDGE SHARE</div>
+      <h1>指摘の受け方：<br>指摘は<span class="hl">「ズレの情報」</span></h1>
+      <p class="lead big">指摘を受けたら、その場で<span class="hl">完成形イメージを握る</span>。<br>類似の内容も合わせて歓迎できるようになったらOK。</p>
+      <p class="src">元動画：【植本スクール】ダメ出しされてから改善までの正しい手順｜年収チャンネル｜31:06</p>
+    </div>
+  </section>
+
+  <!-- 2: 前提と全体 -->
+  <section class="sec" id="s2">
+    <img class="bgimg" src="images/27_feedback_receiving/02.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.35"></div>
+    <div class="pad">
+      <div class="secno">02 / 10</div>
+      <div class="eyebrow">前提</div>
+      <h2>指摘の受け取りが上手い人は、<span class="hl">仕事の成長が早い</span></h2>
+      <p class="note">指摘は、ありがたいフィードバック。受け方には上手い・下手があり、技術がある。話は次の3点です。</p>
+      <div class="panel">
+        <div class="flow">
+          <div class="box">① 指摘は<br>ズレの情報</div>
+          <span class="arrow">→</span>
+          <div class="box">② その場で<br>やること</div>
+          <span class="arrow">→</span>
+          <div class="box goal">③ 溜めて<br>活用する</div>
+        </div>
+      </div>
+      <figure class="shot">
+        <img src="images/27_shots/t1000.jpg" alt="動画の画面：指摘はズレの情報・その場でやること・貯めて活用の3列のまとめスライド" loading="lazy" decoding="async">
+        <figcaption><b>動画の画面</b>（16:40頃）：3点のまとめ</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 3: 人格評価ではない -->
+  <section class="sec" id="s3">
+    <img class="bgimg" src="images/27_feedback_receiving/03.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="secno">03 / 10</div>
+      <div class="eyebrow">① 指摘はズレの情報<a class="ts" href="https://youtu.be/HSzHFgQEpPQ?t=300" target="_blank" rel="noopener">▶ 5:00</a></div>
+      <h2>指摘は、人格の評価ではない</h2>
+      <div class="spec">
+        <div class="row"><div class="k">評価されているもの</div><div class="v"><b>行動・思考・アウトプット</b>。自分という人間ではない</div></div>
+        <div class="row"><div class="k">指摘の正体</div><div class="v">相手の<b>期待値</b>と、自分の<b>成果物</b>のズレ</div></div>
+        <div class="row mute"><div class="k">人格否定と思い込むと</div><div class="v">改善に取り組みづらくなり、指摘をもらうことも怖くなって、逃げてしまう</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4: ズレの4階層 -->
+  <section class="sec" id="s4">
+    <img class="bgimg" src="images/27_feedback_receiving/04.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.35"></div>
+    <div class="pad">
+      <div class="secno">04 / 10</div>
+      <div class="eyebrow">① 指摘はズレの情報<a class="ts" href="https://youtu.be/HSzHFgQEpPQ?t=470" target="_blank" rel="noopener">▶ 7:50</a></div>
+      <h2>ズレには、4つの階層がある</h2>
+      <div class="layers">
+        <div class="spec">
+          <div class="row"><div class="k"><span class="lv">4</span>目的・相手のズレ</div><div class="v">誰向けの資料か。何のためにやっているのか</div></div>
+          <div class="row"><div class="k"><span class="lv">3</span>論点・構成のズレ</div><div class="v">これが入っていない。なぜこの順番か。論点が違う</div></div>
+          <div class="row"><div class="k"><span class="lv">2</span>中身のズレ</div><div class="v">数字が違う。ファクトを確認したか</div></div>
+          <div class="row"><div class="k"><span class="lv">1</span>表現のズレ</div><div class="v">誤字がある。文章が変。デザインがおかしい</div></div>
+        </div>
+        <div class="updir"><span>上流</span><span class="up">↑</span><span>下流</span></div>
+      </div>
+      <div class="quote small">指摘する側は、気になったことを階層ごちゃ混ぜで、矢継ぎ早に言ってくる。</div>
+      <div class="shots2">
+        <figure class="shot">
+          <img src="images/27_shots/t500.jpg" alt="動画の画面：ズレの4階層の表を講師が指している" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（8:20頃）：ズレの4階層。動画では上から1〜4の番号</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/27_shots/t780.jpg" alt="動画の画面：ズレの4階層の表と「サムネで笑顔の写真使うなよ」の字幕" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（13:00頃）：「笑顔NG」の例</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5: 上の階層に遡る -->
+  <section class="sec" id="s5">
+    <img class="bgimg" src="images/27_feedback_receiving/05.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="secno">05 / 10</div>
+      <div class="eyebrow">① 指摘はズレの情報<a class="ts" href="https://youtu.be/HSzHFgQEpPQ?t=700" target="_blank" rel="noopener">▶ 11:40</a></div>
+      <h2>指摘はそのまま受け取らず、<span class="hl">上の階層に遡って</span>自問する</h2>
+      <div class="row2">
+        <div class="it"><span class="tag">例</span><b>「12ポイント以下を使うな」</b><p>社内向けならOKの場合もある。社外のお客様向けは、読みやすさのため。言葉通り全部直すと<em>「社内資料なのに」</em>と怒られる</p></div>
+        <div class="it"><span class="tag">例</span><b>「笑顔の写真を使うな」</b><p>「笑顔NG」のルールにするのは下手な受け方。<em>サムネの目的</em>に照らして、何がズレていたのかを汲み取る</p></div>
+      </div>
+      <div class="quote">上のズレが直れば、<span class="hl">下のズレも直る可能性が高い</span>。</div>
+    </div>
+  </section>
+
+  <!-- 6: その場でやること 4ステップ -->
+  <section class="sec" id="s6">
+    <img class="bgimg" src="images/27_feedback_receiving/06.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.35"></div>
+    <div class="pad">
+      <div class="secno">06 / 10</div>
+      <div class="eyebrow">② その場でやること<a class="ts" href="https://youtu.be/HSzHFgQEpPQ?t=890" target="_blank" rel="noopener">▶ 14:50</a></div>
+      <h2>聞く・書き出す・解釈を話す・<span class="hl">完成形イメージを合わせる</span></h2>
+      <div class="panel" style="margin-bottom:10px">
+        <div class="flow">
+          <div class="box">1. 細かく<br>言ってもらう</div>
+          <span class="arrow">→</span>
+          <div class="box">2. 聞いたまま<br>書き出す</div>
+          <span class="arrow">→</span>
+          <div class="box">3. 自分の解釈を<br>話す</div>
+          <span class="arrow">→</span>
+          <div class="box hot">4. 方向性・完成形<br>イメージを合わせる</div>
+        </div>
+      </div>
+      <div class="spec">
+        <div class="row"><div class="k">1. 細かく言ってもらう</div><div class="v">「微妙」と言われたら「どういうことですか」と聞いて言語化してもらい、<b>最後まで聞く</b></div></div>
+        <div class="row"><div class="k">2. 聞いたまま書き出す</div><div class="v">自分の解釈・要約を手前に入れない。頭の中だけで要約すると分かった気になる。例：「暗い」→黄色にしようと要約して出すと、<b>「赤って言ったのに」</b>となる</div></div>
+        <div class="row"><div class="k">3. 自分の解釈を話す</div><div class="v">例：「赤っぽいデザイン、表情は笑顔、フォントは太めのゴシックで明るい方向。方向性って合ってますっけ？」</div></div>
+        <div class="row"><div class="k">4. 方向性・完成形イメージを合わせる</div><div class="v">解釈を話した上で、笑顔の作り方・フォント・フォントサイズ・色を「こうしましょう」というイメージまで示し、<b>「これでズレてませんよね？」</b>まで確認する</div></div>
+      </div>
+      <div class="quote small">このワンサイクルをその場でやる。「言ったじゃん」が減り、期待値とのズレを修正する習慣がつく。</div>
+      <figure class="shot">
+        <img src="images/27_shots/t1170.jpg" alt="動画の画面：「その場でやること」の4項目（最後まで聞く・聞いたまま書き出す・自分の解釈を話す・方向性・完成形イメージを合わせる）が赤枠で囲まれている" loading="lazy" decoding="async">
+        <figcaption><b>動画の画面</b>（19:30頃）：「その場でやること」の4項目</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 7: 一問一答の総当たり -->
+  <section class="sec" id="s7">
+    <img class="bgimg" src="images/27_feedback_receiving/07.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="secno">07 / 10</div>
+      <div class="eyebrow">② その場でやること<a class="ts" href="https://youtu.be/HSzHFgQEpPQ?t=1160" target="_blank" rel="noopener">▶ 19:20</a></div>
+      <h2>一問一答の総当たりは、遅い</h2>
+      <div class="spec" style="margin-bottom:10px">
+        <div class="row"><div class="k">1回目</div><div class="v">フォントを変える → <b>「なんか微妙」</b></div></div>
+        <div class="row"><div class="k">2回目</div><div class="v">フォントを戻し、笑顔にする → <b>「なんか微妙」</b></div></div>
+        <div class="row"><div class="k">3回目</div><div class="v">真顔に戻し、赤を使う → <b>「なんか微妙」</b></div></div>
+      </div>
+      <p class="note">フォント・色・笑顔の<em>3要素が揃わないと「微妙」と思われる</em>という前提を知らないから、当たるまで出し直すことになる。</p>
+      <div class="quote">一言で動ける部下（1言ったら10わかる）になるには、<br>ズレを言語化して溜め、<span class="hl">相手の期待値・判断基準</span>を理解する。</div>
+    </div>
+  </section>
+
+  <!-- 8: 溜めて活用 -->
+  <section class="sec" id="s8">
+    <img class="bgimg" src="images/27_feedback_receiving/08.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.35"></div>
+    <div class="pad">
+      <div class="secno">08 / 10</div>
+      <div class="eyebrow">③ 溜めて活用する<a class="ts" href="https://youtu.be/HSzHFgQEpPQ?t=1300" target="_blank" rel="noopener">▶ 21:40</a></div>
+      <h2>指摘をリストに溜めると、<span class="hl">相手の型</span>が見える</h2>
+      <div class="panel" style="margin-bottom:10px">
+        <div class="flow">
+          <div class="box">言われた言葉のまま<br>指摘リストに書き出す</div>
+          <span class="arrow">→</span>
+          <div class="box">型が見える</div>
+          <span class="arrow">→</span>
+          <div class="box">提出前の<br>チェックリストにする</div>
+          <span class="arrow">→</span>
+          <div class="box goal">より上の<br>指摘が来る</div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="it"><b>書き出す場所は、ノートでも何でもいい</b><p>分からなければ、その場で聞く</p></div>
+        <div class="it"><b>相手の言うことは、大体共通している</b><p>抽象化すると同じ。価値観が変わらない限り変わらない</p></div>
+      </div>
+      <div class="quote">同じ指摘を繰り返されるのが、<span class="hl">互いにとって一番もったいない</span>。<br>クリアしたら、また書き出して繰り返す。</div>
+      <figure class="shot">
+        <img src="images/27_shots/t1380.jpg" alt="動画の画面：3点のまとめスライドの「貯めて活用」の列（型は限られている・リストに貯める・同じ指摘はダメ・類似の内容へ反映）" loading="lazy" decoding="async">
+        <figcaption><b>動画の画面</b>（23:00頃）：「貯めて活用」の列</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 9: 類似を内容へ反映 -->
+  <section class="sec" id="s9">
+    <img class="bgimg" src="images/27_feedback_receiving/09.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="secno">09 / 10</div>
+      <div class="eyebrow">③ 溜めて活用する<a class="ts" href="https://youtu.be/HSzHFgQEpPQ?t=1480" target="_blank" rel="noopener">▶ 24:40</a></div>
+      <h2>型から、相手の価値観を他の仕事にも転用する</h2>
+      <div class="panel" style="margin-bottom:10px">
+        <div class="flow">
+          <div class="box">サムネへの<br>指摘の型</div>
+          <span class="arrow">→</span>
+          <div class="box">相手の価値観<br>（上流概念）が見える</div>
+          <span class="arrow">→</span>
+          <div class="box hot">企画にも<br>転用できる</div>
+        </div>
+      </div>
+      <div class="spec">
+        <div class="row"><div class="k">例</div><div class="v">サムネで相手が「面白い」と言う条件が分かれば、それを<b>企画</b>にも使える</div></div>
+        <div class="row"><div class="k">できるようになること</div><div class="v">全行動で先回りして指摘を受けない。または、<b>より上のレベルの指摘</b>を受けられる</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10: 最低ラインと達人・背景 -->
+  <section class="sec" id="s10">
+    <img class="bgimg" src="images/27_feedback_receiving/10.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="secno">10 / 10</div>
+      <div class="eyebrow">まとめ<a class="ts" href="https://youtu.be/HSzHFgQEpPQ?t=1560" target="_blank" rel="noopener">▶ 26:00</a></div>
+      <h2>最低限は「書き出す・型を見つける・チェックリスト化」</h2>
+      <div class="spec" style="margin-bottom:10px">
+        <div class="row"><div class="k">最低限</div><div class="v">言われた言葉のまま書き出す → 型を見つける → 提出前のチェックリストにする</div></div>
+        <div class="row"><div class="k">指摘の受け方マスター</div><div class="v">さらに「<b>他にも使えそう</b>」と思えるところまで行く</div></div>
+      </div>
+      <p class="note">実際にやっている人は少ない。成長が速い人は、やっている人が多い。</p>
+      <div class="quote small">背景：指摘のサイクルが速い環境（例：コンサルファームのジュニア）では、この受け方が身についていたり、教わったりしている。一般の会社員は知らないことが多い。</div>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<script>
+  const player = document.querySelector('.player');
+  const playerToggle = document.querySelector('.player-toggle');
+  playerToggle.addEventListener('click', () => {
+    const collapsed = player.classList.toggle('is-collapsed');
+    playerToggle.setAttribute('aria-expanded', String(!collapsed));
+    playerToggle.textContent = collapsed ? '▶ 開く' : '▼ 折りたたむ';
+  });
+</script>
+</body>
+</html>

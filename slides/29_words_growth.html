@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>言葉遣いで分かる「伸びる人」｜3つの言葉の基準</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<style>
+  :root {
+    --bg: #FAFAF8;
+    --ink: #2B2B2B;
+    --ink-soft: #74746C;
+    --ink-faint: #A6A59B;
+    --indigo: #3B4A9E;
+    --indigo-dark: #2E3A80;
+    --indigo-soft: #E8EAF6;
+    --indigo-line: #C6CCEA;
+    --line: #E2E0D6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+    background: #ECEAE0;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  .page { max-width: 1100px; margin: 0 auto; padding: 28px 16px 56px; display: flex; flex-direction: column; gap: 28px; }
+
+  /* ── 動画プレーヤー：広い画面は右列で sticky、狭い画面は上部に通常配置 ── */
+  .player-col { max-width: 1100px; margin: 0 auto; padding: 16px 16px 0; }
+  .player { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 10px; }
+  .player-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .player-title { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+  .player-toggle {
+    font: inherit; font-size: 11.5px; font-weight: 700; color: var(--ink-soft);
+    background: #F4F3EE; border: 1px solid var(--line); border-radius: 2px; padding: 2px 8px; cursor: pointer;
+  }
+  .player-toggle:hover { color: var(--ink); }
+  .player-frame { aspect-ratio: 16 / 9; background: #1E1E1E; border-radius: 2px; overflow: hidden; }
+  .player-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .player-alt { display: inline-block; margin-top: 6px; font-size: 11.5px; color: var(--indigo); }
+  .player.is-collapsed .player-body { display: none; }
+  .player.is-collapsed .player-head { margin-bottom: 0; }
+
+  /* 中間幅でプレーヤーが全幅に広がって本文を押し下げないよう幅を抑える */
+  @media (min-width: 721px) and (max-width: 1199px) {
+    .player-col { max-width: 480px; }
+  }
+
+  @media (min-width: 1200px) {
+    .layout {
+      max-width: 1480px; margin: 0 auto; padding: 28px 16px 56px;
+      display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start;
+    }
+    .layout > .page { grid-column: 1; grid-row: 1; max-width: none; margin: 0; padding: 0; }
+    .layout > .player-col { grid-column: 2; grid-row: 1; align-self: stretch; max-width: none; margin: 0; padding: 0; }
+    .player { position: sticky; top: 16px; }
+  }
+  @media (min-width: 1360px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 340px; }
+  }
+
+  /* 見出し横のタイムスタンプ（別タブで該当時刻を開く） */
+  .ts {
+    margin-left: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: 0;
+    color: var(--indigo-dark); text-decoration: none; white-space: nowrap;
+    background: #fff; border: 1px solid var(--indigo-line); border-radius: 2px; padding: 0 6px;
+  }
+  .ts:hover { text-decoration: underline; }
+
+  .sec {
+    position: relative; overflow: hidden;
+    background: var(--bg);
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    box-shadow: none;
+  }
+
+  /* ── 背景イラスト（.bgimg の上に薄い .bgov を重ねる。#26 と同じ作り） ── */
+  .bgimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; z-index: 0; pointer-events: none; }
+  .bgov { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(250,250,248,var(--ov, 0.25)); }
+
+  .center, .pad {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column;
+    padding: clamp(18px, 3vw, 28px) clamp(16px, 3vw, 32px) clamp(24px, 4vw, 44px);
+  }
+  .center { align-items: center; text-align: center; }
+  .secno {
+    align-self: flex-end; margin-bottom: 4px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #4A4A44;
+    background: rgba(255,255,255,0.9); border-radius: 2px; padding: 1px 6px;
+  }
+
+  .eyebrow {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.22em; color: var(--indigo-dark);
+  }
+  h1, h2 { font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; color: var(--ink); }
+
+  .pad > .eyebrow, .pad > h2 { align-self: flex-start; background: rgba(255,255,255,0.9); border-radius: 4px; }
+  .pad > .eyebrow { margin-bottom: 4px; padding: 2px 8px; }
+  .pad > h2 { font-size: clamp(19px, 3.2vw, 26px); line-height: 1.55; margin-bottom: 14px; padding: 2px 10px; }
+  .pad > h2 .hl { color: var(--indigo); }
+  h2, .quote, .box, .note { text-wrap: balance; word-break: auto-phrase; line-break: strict; }
+
+  .lead { font-size: 15px; color: var(--ink-soft); line-height: 1.9; font-weight: 500; }
+  .note {
+    font-size: 13.5px; color: #3E3E38; font-weight: 500; line-height: 1.8; margin-bottom: 10px;
+    background: rgba(255,255,255,0.9); border-radius: 4px; padding: 6px 12px;
+  }
+  .note em { font-style: normal; font-weight: 700; color: var(--indigo); }
+
+  .panel { background: rgba(255,255,255,0.9); border-radius: 4px; padding: 8px; }
+  .it {
+    background: #fff; border: 1px solid var(--line); border-radius: 4px;
+    padding: 10px 14px; text-align: left;
+  }
+  .it .tag {
+    display: inline-block; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px; font-weight: 900; color: var(--indigo);
+    background: var(--indigo-soft); padding: 1px 8px; border-radius: 4px; margin-bottom: 3px;
+  }
+  .it b {
+    display: block; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 15.5px; font-weight: 900; color: var(--ink); line-height: 1.5;
+  }
+  .it p { font-size: 13.5px; color: #3E3E38; font-weight: 500; line-height: 1.7; }
+  .it p em { font-style: normal; font-weight: 700; color: var(--indigo); }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  .row2 { display: flex; gap: 12px; }
+  .row2 > .it { flex: 1; }
+
+  .quote {
+    background: var(--indigo-soft); border-radius: 4px; padding: 8px 16px;
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 15px; font-weight: 900;
+    color: var(--ink); line-height: 1.7; text-align: center; margin-top: 10px;
+  }
+  .quote .hl { color: var(--indigo); }
+  .quote.small { font-size: 13px; font-weight: 700; text-align: left; }
+
+  .box {
+    background: #fff; border: 1px solid var(--line); border-radius: 4px;
+    padding: 12px 14px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-weight: 700; font-size: 14.5px; line-height: 1.55; color: var(--ink);
+    text-align: center;
+  }
+  .box.goal { background: var(--indigo-soft); border-color: var(--indigo-line); color: var(--indigo); }
+  .box.hot {
+    background: var(--indigo); border: 1px solid var(--indigo); color: #fff;
+  }
+  .arrow { color: var(--ink); font-size: 22px; font-weight: 700; line-height: 1; flex-shrink: 0; }
+  .flow { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .flow .box { flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center; }
+
+  .spec { display: flex; flex-direction: column; gap: 6px; }
+  .spec .row { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .spec .k {
+    width: 170px; flex-shrink: 0; background: var(--indigo-soft); color: var(--indigo);
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 13.5px;
+    padding: 8px 12px; display: flex; align-items: center;
+  }
+  .spec .v { padding: 8px 14px; font-size: 13.5px; line-height: 1.65; color: var(--ink); font-weight: 500; }
+  .spec .v b { color: var(--indigo); font-weight: 700; }
+  .spec .row.mute .v { color: var(--ink-soft); }
+
+  /* 4階層：上が上流。右端の帯で「遡る」向きを示す */
+  .layers { display: flex; gap: 10px; }
+  .layers .spec { flex: 1; }
+  .layers .k .lv { font-size: 11px; color: var(--ink-faint); margin-right: 8px; font-weight: 700; }
+  .updir {
+    width: 40px; flex-shrink: 0; border-left: 2px solid var(--indigo-line);
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 11px; font-weight: 700; color: var(--indigo);
+    padding: 4px 0; background: rgba(255,255,255,0.9);
+  }
+  .updir .up { font-size: 18px; line-height: 1; }
+
+  /* ── 動画の画面（スクショ）。16:9 の全体をそのまま見せる ── */
+  .shot {
+    margin-top: 12px; max-width: 640px;
+    background: rgba(255,255,255,0.9); border: 1px solid var(--line); border-radius: 4px; padding: 8px;
+  }
+  .shot img {
+    display: block; width: 100%; aspect-ratio: 16 / 9;
+    object-fit: cover; object-position: 50% 50%;
+    border: 1px solid #CFCDC4; border-radius: 2px;
+  }
+  .shot figcaption { margin-top: 6px; font-size: 12px; color: #55554E; font-weight: 500; line-height: 1.6; }
+  .shot figcaption b { color: var(--ink); font-weight: 700; }
+
+  /* ── 1 ── */
+  #s1 .s1-tag {
+    display: inline-block; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.24em; color: var(--indigo);
+    border: 1px solid var(--indigo-line); background: var(--indigo-soft);
+    padding: 6px 18px; border-radius: 2px; margin-bottom: 18px;
+  }
+  #s1 h1 { font-size: clamp(24px, 5vw, 42px); line-height: 1.6; background: rgba(255,255,255,0.9); border-radius: 4px; padding: 6px 22px; }
+  #s1 h1 .hl { color: var(--indigo); }
+  #s1 .lead { margin-top: 14px; color: var(--ink); background: rgba(255,255,255,0.9); border-radius: 4px; padding: 6px 20px; }
+  #s1 .lead.big { font-size: clamp(15px, 2.4vw, 18px); font-weight: 900; font-family: 'Zen Kaku Gothic New', sans-serif; line-height: 1.7; }
+  #s1 .lead.big .hl { color: var(--indigo); }
+  #s1 .src { margin-top: 22px; font-size: 11.5px; color: var(--ink-soft); font-weight: 500; background: rgba(255,255,255,0.9); border-radius: 4px; padding: 2px 10px; }
+
+  @media (max-width: 720px) {
+    .page { padding: 12px 8px 40px; gap: 16px; }
+    .player-col { padding: 12px 8px 0; }
+    .row2 { flex-direction: column; gap: 8px; }
+    .flow { flex-direction: column; gap: 6px; }
+    .flow .box { align-self: stretch; width: 100%; }
+    .flow .arrow { transform: rotate(90deg); }
+    .spec .row { flex-direction: column; }
+    .spec .k { width: 100%; padding: 5px 12px; }
+    .it b { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="player-col">
+  <div class="player">
+    <div class="player-head">
+      <span class="player-title">元動画（聴きながら読めます）</span>
+      <button type="button" class="player-toggle" aria-expanded="true">▼ 折りたたむ</button>
+    </div>
+    <div class="player-body">
+      <div class="player-frame">
+        <iframe src="https://www.youtube-nocookie.com/embed/O4YBAkvzqSQ" title="元動画：言葉遣いでわかる「あ、この人は伸びるな」の瞬間" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <a class="player-alt" href="https://youtu.be/O4YBAkvzqSQ" target="_blank" rel="noopener">再生されない場合は元動画を開く</a>
+    </div>
+  </div>
+</aside>
+
+<main class="page">
+
+<!-- 背景イラストは images/29_words_growth/NN.png を各セクションの <img class="bgimg"> で敷いている。
+     濃さは .bgov の --ov（0.15〜0.40）で調整し、文字の読みやすさは白い下地（0.9）で補う -->
+
+  <!-- 1: タイトル＋結論 -->
+  <section class="sec" id="s1">
+    <img class="bgimg" src="images/29_words_growth/01.png" alt="">
+    <div class="bgov" style="--ov:0.25"></div>
+    <div class="center">
+      <div class="secno">01 / 08</div>
+      <div class="s1-tag">KNOWLEDGE SHARE</div>
+      <h1>言葉遣いで分かる<br>『<span class="hl">伸びる人</span>』</h1>
+      <p class="lead big">「この人は伸びる」は、<br><span class="hl">最初の3分</span>で分かる。</p>
+      <p class="lead">敬語やビジネス用語ではなく、その人の姿勢や思考が根底から出る<br>「根っこの言葉選びの基準」。</p>
+      <div class="quote">成果が出る人と出にくい人の違いは、<br><span class="hl">言葉遣いで一撃で分かる</span>。</div>
+      <p class="src">元動画：言葉遣いでわかる「あ、この人は伸びるな」の瞬間｜億万長者のひとりごと｜14:52<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=0" target="_blank" rel="noopener">▶ 0:00</a></p>
+      <figure class="shot">
+        <img src="images/29_shots/t15.jpg" alt="動画の画面：話者が冒頭で言葉遣いの話を始める場面" loading="lazy" decoding="async">
+        <figcaption><b>動画の画面</b>（0:15頃）：冒頭、言葉遣いの話を始めるところ</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2: 言葉の基準 -->
+  <section class="sec" id="s2">
+    <img class="bgimg" src="images/29_words_growth/02.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.35"></div>
+    <div class="pad">
+      <div class="secno">02 / 08</div>
+      <div class="eyebrow">言葉の基準<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=114" target="_blank" rel="noopener">▶ 1:54</a></div>
+      <h2>人は、自分が口に出した<span class="hl">言葉の基準</span>でしか生きられない</h2>
+      <div class="panel" style="margin-bottom:10px">
+        <div class="flow">
+          <div class="box">言葉が<br>変わる</div>
+          <span class="arrow">→</span>
+          <div class="box">思考が<br>変わる</div>
+          <span class="arrow">→</span>
+          <div class="box">行動が<br>変わる</div>
+          <span class="arrow">→</span>
+          <div class="box goal">周りから応援され、<br>可愛がられる</div>
+        </div>
+      </div>
+      <p class="note">普段どんな言葉を使っているかを見るだけで、その人は<em>隠しようがなく伝わってくる</em>。</p>
+    </div>
+  </section>
+
+  <!-- 3: 体験談 -->
+  <section class="sec" id="s3">
+    <img class="bgimg" src="images/29_words_growth/03.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="secno">03 / 08</div>
+      <div class="eyebrow">北原さんの体験談<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=156" target="_blank" rel="noopener">▶ 2:36</a></div>
+      <h2>言葉の基準を変えたら、<span class="hl">見られ方がガラリと変わった</span></h2>
+      <div class="row2" style="margin-bottom:10px">
+        <div class="it"><span class="tag">10代・20代のころ</span><b>「でも」「だって」「忙しいし」「ちょっとむずいな」</b><p>うまくいかなかった時期。何か言われても、こうした言葉を<em>無意識に</em>使っていた</p></div>
+        <div class="it"><span class="tag">気づいたあと</span><b>「おっしゃる通りだな」と素直になれた</b><p>当時の社長に「お前は何しに来たの」と言われて気づいた。素直になれたから、<em>そこから変われた</em></p></div>
+      </div>
+      <div class="spec">
+        <div class="row mute"><div class="k">出発点</div><div class="v">初任給8万円</div></div>
+        <div class="row"><div class="k">周りの声</div><div class="v">先輩やお客様から「<b>北原くんに任せたい</b>」「北原くんなら応援したい」と言われるように</div></div>
+        <div class="row"><div class="k">結果</div><div class="v">1年目でスタイリスト、<b>3年目で店長</b></div></div>
+      </div>
+      <div class="quote">言葉の基準を変えて、<span class="hl">行動の基準を変えている</span>だけ。</div>
+    </div>
+  </section>
+
+  <!-- 4: 基準① でも・だって -->
+  <section class="sec" id="s4">
+    <img class="bgimg" src="images/29_words_growth/04.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.35"></div>
+    <div class="pad">
+      <div class="secno">04 / 08</div>
+      <div class="eyebrow">基準①<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=267" target="_blank" rel="noopener">▶ 4:27</a></div>
+      <h2>「でも、だって」を<span class="hl">「なるほど、確かに、やってみます」</span>に変える</h2>
+      <div class="row2" style="margin-bottom:10px">
+        <div class="it"><span class="tag">言わない</span><b>でも、だって、そうは言っても</b><p>アドバイスや指摘に反射的に言い訳から入るのは、<em>無意識に自分を守ろうとしている</em>から</p></div>
+        <div class="it"><span class="tag">言う</span><b>なるほど、確かに、分かりました、やってみます。いついつまでに</b><p>伸びる人は、言われたことに<em>否定から入らない</em></p></div>
+      </div>
+      <div class="panel" style="margin-bottom:10px">
+        <div class="flow">
+          <div class="box">言い訳から<br>入る</div>
+          <span class="arrow">→</span>
+          <div class="box">相手は「まだ受け止める<br>段階じゃないな」と感じる</div>
+          <span class="arrow">→</span>
+          <div class="box">周りが勝手にアドバイスをやめ、<br>遠くから見守る（1年ぐらい）</div>
+        </div>
+      </div>
+      <div class="quote">相手の言葉を<span class="hl">丸ごとまず受け止める</span>。<br>それだけで「素直だな、もうちょっと言ってやるか」となる。</div>
+      <figure class="shot">
+        <img src="images/29_shots/t270.jpg" alt="動画の画面：話者が「でも・だって」を言い換える基準を話す場面" loading="lazy" decoding="async">
+        <figcaption><b>動画の画面</b>（4:30頃）：「でも・だって」を「なるほど、確かに」に変える</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5: 基準② いない人の良いところ -->
+  <section class="sec" id="s5">
+    <img class="bgimg" src="images/29_words_growth/05.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="secno">05 / 08</div>
+      <div class="eyebrow">基準②<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=386" target="_blank" rel="noopener">▶ 6:26</a></div>
+      <h2><span class="hl">いない人の良いところ</span>を口に出す</h2>
+      <p class="note">0円でできる。人は、その場にいない人の話をするときに<em>本性が出る</em>。</p>
+      <div class="row2" style="margin-bottom:10px">
+        <div class="it"><span class="tag">愚痴・陰口</span><b>聞き手が無意識に警戒する</b><p>「自分もいないところで、こういうことを言われているだろうな」と思われる</p></div>
+        <div class="it"><span class="tag">伸びる人</span><b>いない人をよく褒める</b><p>例：「この前〇〇さんがこんな工夫をしてくれて、すごく助かった。めちゃくちゃ感謝してるんだよね」</p></div>
+      </div>
+      <div class="spec">
+        <div class="row"><div class="k">ポイント</div><div class="v">おだてやおべっかではなく、<b>感謝をちゃんと伝える</b>こと</div></div>
+        <div class="row"><div class="k">返ってくるもの</div><div class="v">巡り巡って本人の耳にも入る。目の前の人から「誠実で信頼できる」と<b>圧倒的な信用</b>を得て、良いご縁やチャンスが集まる</div></div>
+      </div>
+      <figure class="shot">
+        <img src="images/29_shots/t400.jpg" alt="動画の画面：話者がその場にいない人の話について語る場面" loading="lazy" decoding="async">
+        <figcaption><b>動画の画面</b>（6:40頃）：人はその場にいない人の話をする時に本性が出る</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 6: 基準③ 忙しい→充実 -->
+  <section class="sec" id="s6">
+    <img class="bgimg" src="images/29_words_growth/06.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.35"></div>
+    <div class="pad">
+      <div class="secno">06 / 08</div>
+      <div class="eyebrow">基準③<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=477" target="_blank" rel="noopener">▶ 7:57</a></div>
+      <h2>「忙しい」と言わず、<span class="hl">「充実している」</span>に切り替える</h2>
+      <div class="row2" style="margin-bottom:10px">
+        <div class="it"><span class="tag">「最近どう？」に</span><b>「毎日忙しくて大変です」</b><p>「忙」は心をなくすと書く。言えば言うほど、余裕がない・追われているという<em>暗示を自分にかける</em>。周りからも「この人に仕事を振ったら迷惑かな」と遠ざけられる</p></div>
+        <div class="it"><span class="tag">「最近どう？」に</span><b>「おかげさまで充実させていただいてます」</b><p>自分のエネルギーが上がり、「勢いがあるな」と<em>人が自然と集まる</em></p></div>
+      </div>
+      <p class="note">自分の発する言葉は、<em>自分も受け止めている</em>。</p>
+      <div class="quote">やっていることは同じでも、<br><span class="hl">言葉の選び方1つで人の流れが変わる</span>。</div>
+    </div>
+  </section>
+
+  <!-- 7: 注意 ポジティブ事故 -->
+  <section class="sec" id="s7">
+    <img class="bgimg" src="images/29_words_growth/07.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="secno">07 / 08</div>
+      <div class="eyebrow">注意：ポジティブ事故<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=613" target="_blank" rel="noopener">▶ 10:13</a></div>
+      <h2>言葉だけ前向きにして、<span class="hl">八方美人</span>になるな</h2>
+      <p class="note">真面目で優しい人ほど、やりがち。</p>
+      <div class="spec">
+        <div class="row mute"><div class="k">起きること</div><div class="v">何でも「はい、やります、大丈夫です」と引き受けすぎると、キャパを超えてパンクしたり、都合よく使われたりする</div></div>
+        <div class="row"><div class="k">別物</div><div class="v">言葉を前向きにすることと、何でも無理に引き受けることは<b>全く別</b></div></div>
+        <div class="row"><div class="k">線引き</div><div class="v">「ここまではできるが、ここからは今は難しい」という線引きを<b>必ず持つ</b></div></div>
+        <div class="row"><div class="k">断る・調整するとき</div><div class="v">感情的にならず、「ありがとうございます。今の状況なら、ここまでは確実にやり切れます」と<b>誠実に伝える</b></div></div>
+      </div>
+      <div class="quote">前向きさと線引きを<span class="hl">両方使いこなす</span>と、<br>人間関係で事故を起こさない。</div>
+    </div>
+  </section>
+
+  <!-- 8: まとめ -->
+  <section class="sec" id="s8">
+    <img class="bgimg" src="images/29_words_growth/08.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.35"></div>
+    <div class="pad">
+      <div class="secno">08 / 08</div>
+      <div class="eyebrow">まとめ<a class="ts" href="https://youtu.be/O4YBAkvzqSQ?t=769" target="_blank" rel="noopener">▶ 12:49</a></div>
+      <h2>3つの言葉の基準と<span class="hl">線引き</span>を、セットで</h2>
+      <div class="spec" style="margin-bottom:10px">
+        <div class="row"><div class="k">① でも・だって</div><div class="v">→ <b>なるほど、確かに、分かりました、やってみます</b></div></div>
+        <div class="row"><div class="k">② いない人</div><div class="v">→ <b>良いところ・感謝</b>を口に出す</div></div>
+        <div class="row"><div class="k">③ 忙しい</div><div class="v">→ <b>充実している</b></div></div>
+        <div class="row"><div class="k">線引き</div><div class="v">無理に引き受けすぎず、「ここまでは確実にやれます」を持つ</div></div>
+      </div>
+      <p class="note">特別な才能も資格も、お金もいらない。見終わった瞬間から、<em>誰でも意識1つで</em>変えられる。</p>
+      <div class="quote">億万長者になるような人は、特別な魔法ではなく、<br>当たり前の言葉の基準・あり方の基準を<span class="hl">誰よりも高いレベルで淡々と続けている</span>だけ。</div>
+      <div class="quote small">基準が変われば周りが変わり、積み上がる結果が変わる。</div>
+      <figure class="shot">
+        <img src="images/29_shots/t780.jpg" alt="動画の画面：話者が最後にまとめを話す場面" loading="lazy" decoding="async">
+        <figcaption><b>動画の画面</b>（13:00頃）：まとめ</figcaption>
+      </figure>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<script>
+  const player = document.querySelector('.player');
+  const playerToggle = document.querySelector('.player-toggle');
+  playerToggle.addEventListener('click', () => {
+    const collapsed = player.classList.toggle('is-collapsed');
+    playerToggle.setAttribute('aria-expanded', String(!collapsed));
+    playerToggle.textContent = collapsed ? '▶ 開く' : '▼ 折りたたむ';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>「心理的安全性＝優しい」ではない｜成果と両立するマネジメント</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<style>
+  :root {
+    --bg: #FAFAF8;
+    --ink: #2B2B2B;
+    --ink-soft: #74746C;
+    --ink-faint: #A6A59B;
+    --indigo: #3B4A9E;
+    --indigo-dark: #2E3A80;
+    --indigo-soft: #E8EAF6;
+    --indigo-line: #C6CCEA;
+    --line: #E2E0D6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+    background: #ECEAE0;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  .page { max-width: 1100px; margin: 0 auto; padding: 28px 16px 56px; display: flex; flex-direction: column; gap: 28px; }
+
+  /* ── 動画プレーヤー：広い画面は右列で sticky、狭い画面は上部に通常配置 ── */
+  .player-col { max-width: 1100px; margin: 0 auto; padding: 16px 16px 0; }
+  .player { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 10px; }
+  .player-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .player-title { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+  .player-toggle {
+    font: inherit; font-size: 11.5px; font-weight: 700; color: var(--ink-soft);
+    background: #F4F3EE; border: 1px solid var(--line); border-radius: 2px; padding: 2px 8px; cursor: pointer;
+  }
+  .player-toggle:hover { color: var(--ink); }
+  .player-frame { aspect-ratio: 16 / 9; background: #1E1E1E; border-radius: 2px; overflow: hidden; }
+  .player-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .player-alt { display: inline-block; margin-top: 6px; font-size: 11.5px; color: var(--indigo); }
+  .player.is-collapsed .player-body { display: none; }
+  .player.is-collapsed .player-head { margin-bottom: 0; }
+
+  /* 中間幅でプレーヤーが全幅に広がって本文を押し下げないよう幅を抑える */
+  @media (min-width: 721px) and (max-width: 1199px) {
+    .player-col { max-width: 480px; }
+  }
+
+  @media (min-width: 1200px) {
+    .layout {
+      max-width: 1480px; margin: 0 auto; padding: 28px 16px 56px;
+      display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start;
+    }
+    .layout > .page { grid-column: 1; grid-row: 1; max-width: none; margin: 0; padding: 0; }
+    .layout > .player-col { grid-column: 2; grid-row: 1; align-self: stretch; max-width: none; margin: 0; padding: 0; }
+    .player { position: sticky; top: 16px; }
+  }
+  @media (min-width: 1360px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 340px; }
+  }
+
+  /* 見出し横のタイムスタンプ（別タブで該当時刻を開く） */
+  .ts {
+    margin-left: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: 0;
+    color: var(--indigo-dark); text-decoration: none; white-space: nowrap;
+    background: #fff; border: 1px solid var(--indigo-line); border-radius: 2px; padding: 0 6px;
+  }
+  .ts:hover { text-decoration: underline; }
+
+  .sec {
+    position: relative; overflow: hidden;
+    background: var(--bg);
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    box-shadow: none;
+  }
+
+  /* ── 背景イラスト（.bgimg の上に薄い .bgov を重ねる。#26 と同じ作り） ── */
+  .bgimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; z-index: 0; pointer-events: none; }
+  .bgov { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(250,250,248,var(--ov, 0.25)); }
+
+  .center, .pad {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column;
+    padding: clamp(18px, 3vw, 28px) clamp(16px, 3vw, 32px) clamp(24px, 4vw, 44px);
+  }
+  .center { align-items: center; text-align: center; }
+  .secno {
+    align-self: flex-end; margin-bottom: 4px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #4A4A44;
+    background: rgba(255,255,255,0.9); border-radius: 2px; padding: 1px 6px;
+  }
+
+  .eyebrow {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.22em; color: var(--indigo-dark);
+  }
+  h1, h2 { font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; color: var(--ink); }
+
+  .pad > .eyebrow, .pad > h2 { align-self: flex-start; background: rgba(255,255,255,0.9); border-radius: 4px; }
+  .pad > .eyebrow { margin-bottom: 4px; padding: 2px 8px; }
+  .pad > h2 { font-size: clamp(19px, 3.2vw, 26px); line-height: 1.55; margin-bottom: 14px; padding: 2px 10px; }
+  .pad > h2 .hl { color: var(--indigo); }
+  h2, .quote, .box, .note { text-wrap: balance; word-break: auto-phrase; line-break: strict; }
+
+  .lead { font-size: 15px; color: var(--ink-soft); line-height: 1.9; font-weight: 500; }
+  .note {
+    font-size: 13.5px; color: #3E3E38; font-weight: 500; line-height: 1.8; margin-bottom: 10px;
+    background: rgba(255,255,255,0.9); border-radius: 4px; padding: 6px 12px;
+  }
+  .note em { font-style: normal; font-weight: 700; color: var(--indigo); }
+
+  .panel { background: rgba(255,255,255,0.9); border-radius: 4px; padding: 8px; }
+  .it {
+    background: #fff; border: 1px solid var(--line); border-radius: 4px;
+    padding: 10px 14px; text-align: left;
+  }
+  .it .tag {
+    display: inline-block; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px; font-weight: 900; color: var(--indigo);
+    background: var(--indigo-soft); padding: 1px 8px; border-radius: 4px; margin-bottom: 3px;
+  }
+  .it b {
+    display: block; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 15.5px; font-weight: 900; color: var(--ink); line-height: 1.5;
+  }
+  .it p { font-size: 13.5px; color: #3E3E38; font-weight: 500; line-height: 1.7; }
+  .it p em { font-style: normal; font-weight: 700; color: var(--indigo); }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  .row2 { display: flex; gap: 12px; }
+  .row2 > .it { flex: 1; }
+
+  .quote {
+    background: var(--indigo-soft); border-radius: 4px; padding: 8px 16px;
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 15px; font-weight: 900;
+    color: var(--ink); line-height: 1.7; text-align: center; margin-top: 10px;
+  }
+  .quote .hl { color: var(--indigo); }
+  .quote.small { font-size: 13px; font-weight: 700; text-align: left; }
+
+  .box {
+    background: #fff; border: 1px solid var(--line); border-radius: 4px;
+    padding: 12px 14px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-weight: 700; font-size: 14.5px; line-height: 1.55; color: var(--ink);
+    text-align: center;
+  }
+  .box.goal { background: var(--indigo-soft); border-color: var(--indigo-line); color: var(--indigo); }
+  .box.hot {
+    background: var(--indigo); border: 1px solid var(--indigo); color: #fff;
+  }
+  .arrow { color: var(--ink); font-size: 22px; font-weight: 700; line-height: 1; flex-shrink: 0; }
+  .flow { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .flow .box { flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center; }
+
+  .spec { display: flex; flex-direction: column; gap: 6px; }
+  .spec .row { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .spec .k {
+    width: 170px; flex-shrink: 0; background: var(--indigo-soft); color: var(--indigo);
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 13.5px;
+    padding: 8px 12px; display: flex; align-items: center;
+  }
+  .spec .v { padding: 8px 14px; font-size: 13.5px; line-height: 1.65; color: var(--ink); font-weight: 500; }
+  .spec .v b { color: var(--indigo); font-weight: 700; }
+  .spec .row.mute .v { color: var(--ink-soft); }
+
+  /* 4階層：上が上流。右端の帯で「遡る」向きを示す */
+  .layers { display: flex; gap: 10px; }
+  .layers .spec { flex: 1; }
+  .layers .k .lv { font-size: 11px; color: var(--ink-faint); margin-right: 8px; font-weight: 700; }
+  .updir {
+    width: 40px; flex-shrink: 0; border-left: 2px solid var(--indigo-line);
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 11px; font-weight: 700; color: var(--indigo);
+    padding: 4px 0; background: rgba(255,255,255,0.9);
+  }
+  .updir .up { font-size: 18px; line-height: 1; }
+
+  /* ── 動画の画面（スクショ）。16:9 の全体をそのまま見せる ── */
+  .shot {
+    margin-top: 12px; max-width: 640px;
+    background: rgba(255,255,255,0.9); border: 1px solid var(--line); border-radius: 4px; padding: 8px;
+  }
+  .shot img {
+    display: block; width: 100%; aspect-ratio: 16 / 9;
+    object-fit: cover; object-position: 50% 50%;
+    border: 1px solid #CFCDC4; border-radius: 2px;
+  }
+  .shot figcaption { margin-top: 6px; font-size: 12px; color: #55554E; font-weight: 500; line-height: 1.6; }
+  .shot figcaption b { color: var(--ink); font-weight: 700; }
+
+  /* ── 1 ── */
+  #s1 .s1-tag {
+    display: inline-block; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.24em; color: var(--indigo);
+    border: 1px solid var(--indigo-line); background: var(--indigo-soft);
+    padding: 6px 18px; border-radius: 2px; margin-bottom: 18px;
+  }
+  #s1 h1 { font-size: clamp(24px, 5vw, 42px); line-height: 1.6; background: rgba(255,255,255,0.9); border-radius: 4px; padding: 6px 22px; }
+  #s1 h1 .hl { color: var(--indigo); }
+  #s1 .lead { margin-top: 14px; color: var(--ink); background: rgba(255,255,255,0.9); border-radius: 4px; padding: 6px 20px; }
+  #s1 .lead.big { font-size: clamp(15px, 2.4vw, 18px); font-weight: 900; font-family: 'Zen Kaku Gothic New', sans-serif; line-height: 1.7; }
+  #s1 .lead.big .hl { color: var(--indigo); }
+  #s1 .src { margin-top: 22px; font-size: 11.5px; color: var(--ink-soft); font-weight: 500; background: rgba(255,255,255,0.9); border-radius: 4px; padding: 2px 10px; }
+
+  @media (max-width: 720px) {
+    .page { padding: 12px 8px 40px; gap: 16px; }
+    .player-col { padding: 12px 8px 0; }
+    .row2 { flex-direction: column; gap: 8px; }
+    .flow { flex-direction: column; gap: 6px; }
+    .flow .box { align-self: stretch; width: 100%; }
+    .flow .arrow { transform: rotate(90deg); }
+    .spec .row { flex-direction: column; }
+    .spec .k { width: 100%; padding: 5px 12px; }
+    .it b { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="player-col">
+  <div class="player">
+    <div class="player-head">
+      <span class="player-title">元動画（聴きながら読めます）</span>
+      <button type="button" class="player-toggle" aria-expanded="true">▼ 折りたたむ</button>
+    </div>
+    <div class="player-body">
+      <div class="player-frame">
+        <iframe src="https://www.youtube-nocookie.com/embed/rgCiuErwTJU" title="元動画：「心理的安全性＝優しい」ではありません" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <a class="player-alt" href="https://youtu.be/rgCiuErwTJU" target="_blank" rel="noopener">再生されない場合は元動画を開く</a>
+    </div>
+  </div>
+</aside>
+
+<main class="page">
+
+<!-- 背景イラストは images/28_psych_safety/NN.png を各セクションの <img class="bgimg"> で敷いている。
+     濃さは .bgov の --ov（0.15〜0.40）で調整し、文字の読みやすさは白い下地（0.9）で補う -->
+
+  <!-- 1: タイトル＋結論 -->
+  <section class="sec" id="s1">
+    <img class="bgimg" src="images/28_psych_safety/01.png" alt="">
+    <div class="bgov" style="--ov:0.25"></div>
+    <div class="center">
+      <div class="secno">01 / 08</div>
+      <div class="s1-tag">KNOWLEDGE SHARE</div>
+      <h1>心理的安全性＝<span class="hl">優しい</span>、<br>ではない</h1>
+      <p class="lead big">高めようとして成果や期日にこだわらず、<br>甘やかし・放任になると、<span class="hl">安全性は高くても成果は出ない</span>。</p>
+      <p class="lead">成果と心理的安全性は、両立できる（リードマネジメント）。</p>
+      <p class="src">元動画：「心理的安全性＝優しい」ではありません｜橋本拓也のマネジメント実学｜16:09<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=0" target="_blank" rel="noopener">▶ 0:00</a></p>
+      <figure class="shot">
+        <img src="images/28_shots/t20.jpg" alt="動画の画面：対談の冒頭。左上に「成果と心理的安全性は両立できるか？」の章タイトル" loading="lazy" decoding="async">
+        <figcaption><b>動画の画面</b>（0:20頃）：成果と心理的安全性は両立できるか？</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2: 心理的安全性とは -->
+  <section class="sec" id="s2">
+    <img class="bgimg" src="images/28_psych_safety/02.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.35"></div>
+    <div class="pad">
+      <div class="secno">02 / 08</div>
+      <div class="eyebrow">心理的安全性とは<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=24" target="_blank" rel="noopener">▶ 0:24</a></div>
+      <h2>ミスをしても、<span class="hl">恐れずに本音で話せる</span>安全性</h2>
+      <div class="spec">
+        <div class="row"><div class="k">意味</div><div class="v">ミスをしたときに、それを話すことに恐れが生じず、<b>本音・本心で話せる</b>安全性が、組織の中や上司との間にあるかどうか</div></div>
+        <div class="row"><div class="k">高いと</div><div class="v">高ければ高いほど、パフォーマンスが上がる</div></div>
+        <div class="row"><div class="k">有名になったきっかけ</div><div class="v">Google社が当時のチームを調べ、最も高いパフォーマンスを上げたチームの共通項が<b>心理的安全性が高いこと</b>だった、というデータを発表した</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3: ぬるま湯とは違う -->
+  <section class="sec" id="s3">
+    <img class="bgimg" src="images/28_psych_safety/03.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="secno">03 / 08</div>
+      <div class="eyebrow">ぬるま湯とは違う<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=87" target="_blank" rel="noopener">▶ 1:27</a></div>
+      <h2>高い目標での<span class="hl">健全なフラストレーション</span>は、人を成長させる</h2>
+      <div class="row2">
+        <div class="it"><span class="tag">安全性が高い</span><b>葛藤や不安を言えている</b><p>「今葛藤しています」「乗り越えられるか不安です」「ここを助けてほしいです」と<em>言えていればOK</em></p></div>
+        <div class="it"><span class="tag">安全性が低い</span><b>1人で抱え込む</b><p>上司に言っても聞いてくれない、評価が下がるかも、みんなに迷惑では、と見て見ぬふりをする。<em>孤独で1人1人が戦う</em>ので、パフォーマンスも落ちる</p></div>
+      </div>
+      <div class="quote">「何でも気にしなくていい」と甘やかす放任は、<br><span class="hl">本来のリードマネジメントではない</span>。</div>
+      <figure class="shot">
+        <img src="images/28_shots/t100.jpg" alt="動画の画面：左上に「#01 心理的安全性と甘やかしは何が違う？」の章タイトル" loading="lazy" decoding="async">
+        <figcaption><b>動画の画面</b>（1:40頃）：#01 心理的安全性と甘やかしは何が違う？</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 4: ジャッジしない -->
+  <section class="sec" id="s4">
+    <img class="bgimg" src="images/28_psych_safety/04.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.35"></div>
+    <div class="pad">
+      <div class="secno">04 / 08</div>
+      <div class="eyebrow">マネージャーの関わり方<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=196" target="_blank" rel="noopener">▶ 3:16</a></div>
+      <h2>メンバーを<span class="hl">ジャッジしない</span></h2>
+      <div class="panel" style="margin-bottom:10px">
+        <div class="flow">
+          <div class="box">上司が「優秀／優秀でない」と<br>良しあしを判断する</div>
+          <span class="arrow">→</span>
+          <div class="box">メンバーが察知し、<br>上司の評価を気にする</div>
+          <span class="arrow">→</span>
+          <div class="box">ミスを隠す・挑戦しない・<br>不要な発言をしない</div>
+        </div>
+      </div>
+      <div class="spec">
+        <div class="row mute"><div class="k">考えてしまうこと</div><div class="v">評価されているか、無能だと思われていないか、あきらめられていないか</div></div>
+        <div class="row"><div class="k">考えてほしいこと</div><div class="v">どうやったらもっと<b>お客様の役に立てるか</b>。価値を生み出せるか。目標を達成できるか。仲間に貢献できるか</div></div>
+      </div>
+      <div class="quote">上司からどう思われているかを考える時間は、<span class="hl">ある意味無駄</span>。</div>
+    </div>
+  </section>
+
+  <!-- 5: 評価との両立 -->
+  <section class="sec" id="s5">
+    <img class="bgimg" src="images/28_psych_safety/05.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="secno">05 / 08</div>
+      <div class="eyebrow">評価との両立<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=275" target="_blank" rel="noopener">▶ 4:35</a></div>
+      <h2>上司は「評価してやる」ではなく、<span class="hl">目となり口となって支援する</span></h2>
+      <div class="spec" style="margin-bottom:10px">
+        <div class="row"><div class="k">核となる職務（例）</div><div class="v">営業：アポイントメントの活動量を担保し、契約の件数・金額を達成する。<br>バックオフィス：期日通り、ミスなく精算する</div></div>
+        <div class="row"><div class="k">健全な業績評価</div><div class="v">核となる職務がどのくらいできたかを、<b>本人が自己評価</b>できる状態</div></div>
+        <div class="row"><div class="k">上司の役割</div><div class="v">経験の浅い本人に、客観的に「未熟さがあるかも」「成長ポイントがあるかも」「ここはよくやれていた」と伝えて支援する</div></div>
+      </div>
+      <p class="note">自己評価を重んじ、<em>事実ベースで会話する</em>。そうすると「批判されている」「無能と評価されている」という恐れにはならず、評価もきちんとできる。</p>
+    </div>
+  </section>
+
+  <!-- 6: プロセスと姿勢を評価 -->
+  <section class="sec" id="s6">
+    <img class="bgimg" src="images/28_psych_safety/06.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.35"></div>
+    <div class="pad">
+      <div class="secno">06 / 08</div>
+      <div class="eyebrow">上司は何が違うか<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=368" target="_blank" rel="noopener">▶ 6:08</a></div>
+      <h2>結果だけで比べず、<span class="hl">プロセスと姿勢</span>を評価する</h2>
+      <div class="row2" style="margin-bottom:10px">
+        <div class="it"><span class="tag">かつて</span><b>安全性が低い拠点・上司もいた</b><p>結果だけを見て、メンバー同士を比較する。口に出さなくても「優秀／優秀でない」が端々から伝わる</p></div>
+        <div class="it"><span class="tag">今</span><b>プロセスと姿勢を評価する</b><p>そういうマネージャーが多い。<em>結果が出ている・出ていないにかかわらず</em>、評価されていないという恐れを感じにくい</p></div>
+      </div>
+      <div class="spec">
+        <div class="row"><div class="k">行動指針（7つ）</div><div class="v">達成・情熱・責任・協力・スペシャリティ・挑戦・規律</div></div>
+        <div class="row"><div class="k">例：情熱</div><div class="v">何事も最後まで諦めない。目標を達成していなくても、<b>この姿勢は取れる</b></div></div>
+        <div class="row"><div class="k">プロセス（営業の例）</div><div class="v">面会数、アフターフォローでの継続率、契約後のキャンセルの少なさ。<b>最初にすり合わせて</b>スタートする</div></div>
+        <div class="row mute"><div class="k">「頑張った」だけではない</div><div class="v">アポイントメントの数が足りなければ、核となる職務の責任は果たせていない</div></div>
+      </div>
+      <div class="quote">上司は、敵対する評価者ではなく<span class="hl">支援者</span>。<br>若手ほど、結果はプロセスをやり切ればついてくる。</div>
+      <figure class="shot">
+        <img src="images/28_shots/t450.jpg" alt="動画の画面：左上に「#03 成果と心理的安全性が高い組織の上司は何が違う？」の章タイトル" loading="lazy" decoding="async">
+        <figcaption><b>動画の画面</b>（7:30頃）：#03 成果と心理的安全性が高い組織の上司は何が違う？</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 7: パターン別 -->
+  <section class="sec" id="s7">
+    <img class="bgimg" src="images/28_psych_safety/07.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="secno">07 / 08</div>
+      <div class="eyebrow">パターン別の原因と対策<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=625" target="_blank" rel="noopener">▶ 10:25</a></div>
+      <h2>組織で起きていることは、<span class="hl">マネージャーの心の投影</span></h2>
+      <div class="row2" style="margin-bottom:10px">
+        <div class="it"><span class="tag">パターンA</span><b>安全性は高いが、成果が出ない</b><p>原因：マネージャーが遠慮している。成果を出すことへの意味づけが弱く、嫌われたくない・距離が遠ざかるのが嫌、と気にしている</p><p>対策：<em>まず自分が成果に徹底的にこだわってみる</em>（プレイングマネージャーなら、自分1人からでいい）。成果にこだわる意義を、実体験で語れるようになる</p></div>
+        <div class="it"><span class="tag">パターンB</span><b>成果は出ているが、関係が微妙</b><p>原因：目標達成すれば何でもいいと思っている。関係の悪さを放置している。遠慮している可能性もある</p><p>対策：「チームで仕事をしている。お互いを尊敬し、感謝し、手助けし合ってほしい」とマネージャーが言うと、<em>関係は良くなる</em></p></div>
+      </div>
+      <div class="spec">
+        <div class="row mute"><div class="k">橋本さんの昔の体験</div><div class="v">達成者を可愛がり、未達成のメンバーを勇気づけたり支援したりせず放置した。発言権が達成者に偏り、未達成の人は「達成してから言います」と思い込み、自分を否定してしまう人が出た</div></div>
+        <div class="row"><div class="k">おすすめ</div><div class="v"><b>1人1人の達成にこだわる</b>。達成している人にも、さらに成長する可能性があるので関わる</div></div>
+      </div>
+      <div class="quote">本当の成果は、組織全体が達成していれば何でもいい、ではなく<br><span class="hl">1人1人が成長して達成した総和</span>。</div>
+      <p class="note" style="margin-top:10px">成果は、お客様への貢献であり、<em>仲間への誠実さの証</em>。</p>
+      <figure class="shot">
+        <img src="images/28_shots/t760.jpg" alt="動画の画面：左上に「#04 成果と人間関係を両立するためにできることは？」の章タイトル" loading="lazy" decoding="async">
+        <figcaption><b>動画の画面</b>（12:40頃）：#04 成果と人間関係を両立するためにできることは？</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 8: 今日からのアクション -->
+  <section class="sec" id="s8">
+    <img class="bgimg" src="images/28_psych_safety/08.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.35"></div>
+    <div class="pad">
+      <div class="secno">08 / 08</div>
+      <div class="eyebrow">今日からのアクション<a class="ts" href="https://youtu.be/rgCiuErwTJU?t=880" target="_blank" rel="noopener">▶ 14:40</a></div>
+      <h2>マネージャー自身が、<span class="hl">最もモデルとなるプレイヤー</span>になる</h2>
+      <div class="panel" style="margin-bottom:10px">
+        <div class="flow">
+          <div class="box">両立は可能だと<br>信じる</div>
+          <span class="arrow">→</span>
+          <div class="box">両立する組織を<br>作りたいと発信する</div>
+          <span class="arrow">→</span>
+          <div class="box">成果を出して<br>背中で見せる</div>
+          <span class="arrow">→</span>
+          <div class="box goal">1人1人の成長と<br>達成を支援する</div>
+        </div>
+      </div>
+      <div class="spec">
+        <div class="row"><div class="k">信じる</div><div class="v">成果と人間関係、心理的安全性と高いパフォーマンスの<b>両立は可能だ</b>と、まず信じる</div></div>
+        <div class="row"><div class="k">発信する</div><div class="v">成果と人間関係が両立する組織を作っていきたい、とみんなに発信する</div></div>
+        <div class="row"><div class="k">背中で見せる</div><div class="v">自分が、最も組織を牽引するほどの成果を出す</div></div>
+        <div class="row"><div class="k">声をかける</div><div class="v">1人1人の成長と達成を支援したいと思って「どういう状況？」と声をかけ、<b>達成のために関わる</b></div></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<script>
+  const player = document.querySelector('.player');
+  const playerToggle = document.querySelector('.player-toggle');
+  playerToggle.addEventListener('click', () => {
+    const collapsed = player.classList.toggle('is-collapsed');
+    playerToggle.setAttribute('aria-expanded', String(!collapsed));
+    playerToggle.textContent = collapsed ? '▶ 開く' : '▼ 折りたたむ';
+  });
+</script>
+</body>
+</html>
