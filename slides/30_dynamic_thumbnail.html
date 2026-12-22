@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ダイナミックサムネイル｜視聴者ごとにサムネを出し分け</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<style>
+  :root {
+    --bg: #FAFAF8;
+    --ink: #2B2B2B;
+    --ink-soft: #74746C;
+    --ink-faint: #A6A59B;
+    --indigo: #3B4A9E;
+    --indigo-dark: #2E3A80;
+    --indigo-soft: #E8EAF6;
+    --indigo-line: #C6CCEA;
+    --line: #E2E0D6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+    background: #ECEAE0;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  /* 勉強録トップへの戻るリンク。左上に固定し、上端に余白を取ってページ先頭では本文・プレーヤーと重ねない */
+  body { padding-top: 36px; }
+  .back-link {
+    position: fixed; top: 8px; left: 8px; z-index: 10;
+    font-size: 12px; font-weight: 700; line-height: 1.5; color: #3A3A36; text-decoration: none;
+    background: #fff; border: 1px solid #C9C7BC; border-radius: 3px; padding: 2px 8px;
+  }
+  .back-link:hover { text-decoration: underline; }
+
+  .page { max-width: 1100px; margin: 0 auto; padding: 28px 16px 56px; display: flex; flex-direction: column; gap: 28px; }
+
+  /* ── 動画プレーヤー：広い画面は右列で sticky、狭い画面は上部に通常配置 ── */
+  .player-col { max-width: 1100px; margin: 0 auto; padding: 16px 16px 0; }
+  .player { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 10px; }
+  .player-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .player-title { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+  .player-toggle {
+    font: inherit; font-size: 11.5px; font-weight: 700; color: var(--ink-soft);
+    background: #F4F3EE; border: 1px solid var(--line); border-radius: 2px; padding: 2px 8px; cursor: pointer;
+  }
+  .player-toggle:hover { color: var(--ink); }
+  .player-frame { aspect-ratio: 16 / 9; background: #1E1E1E; border-radius: 2px; overflow: hidden; }
+  .player-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .player-alt { display: inline-block; margin-top: 6px; font-size: 11.5px; color: var(--indigo); }
+  .player.is-collapsed .player-body { display: none; }
+  .player.is-collapsed .player-head { margin-bottom: 0; }
+
+  /* 中間幅でプレーヤーが全幅に広がって本文を押し下げないよう幅を抑える */
+  @media (min-width: 721px) and (max-width: 1199px) {
+    .player-col { max-width: 480px; }
+  }
+
+  @media (min-width: 1200px) {
+    .layout {
+      max-width: 1480px; margin: 0 auto; padding: 28px 16px 56px;
+      display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start;
+    }
+    .layout > .page { grid-column: 1; grid-row: 1; max-width: none; margin: 0; padding: 0; }
+    .layout > .player-col { grid-column: 2; grid-row: 1; align-self: stretch; max-width: none; margin: 0; padding: 0; }
+    .player { position: sticky; top: 16px; }
+  }
+  @media (min-width: 1360px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 340px; }
+  }
+
+  /* 見出し横のタイムスタンプ（埋め込みプレーヤーを該当時刻へ。JS無効時は別タブ） */
+  .ts {
+    margin-left: 8px; font-size: 11.5px; font-weight: 700; letter-spacing: 0;
+    color: var(--indigo-dark); text-decoration: none; white-space: nowrap;
+    background: #fff; border: 1px solid var(--indigo-line); border-radius: 2px; padding: 0 6px;
+  }
+  .ts:hover { text-decoration: underline; }
+
+  .sec {
+    position: relative; overflow: hidden;
+    background: var(--bg);
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    box-shadow: none;
+  }
+
+  /* ── 背景イラスト（.bgimg の上に薄い .bgov を重ねる。#26 と同じ作り） ── */
+  .bgimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; z-index: 0; pointer-events: none; }
+  .bgov { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(250,250,248,var(--ov, 0.25)); }
+
+  .center, .pad {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column;
+    padding: clamp(18px, 3vw, 28px) clamp(16px, 3vw, 32px) clamp(24px, 4vw, 44px);
+  }
+  .center { align-items: center; text-align: center; }
+  .secno {
+    align-self: flex-end; margin-bottom: 4px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #4A4A44;
+    background: rgba(255,255,255,0.9); border-radius: 2px; padding: 1px 6px;
+  }
+
+  .eyebrow {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.22em; color: var(--indigo-dark);
+  }
+  h1, h2 { font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; color: var(--ink); }
+
+  .pad > .eyebrow, .pad > h2 { align-self: flex-start; background: rgba(255,255,255,0.9); border-radius: 4px; }
+  .pad > .eyebrow { margin-bottom: 4px; padding: 2px 8px; }
+  .pad > h2 { font-size: clamp(19px, 3.2vw, 26px); line-height: 1.55; margin-bottom: 14px; padding: 2px 10px; }
+  .pad > h2 .hl { color: var(--indigo); }
+  h2, .quote, .box, .note { text-wrap: balance; word-break: auto-phrase; line-break: strict; }
+
+  .lead { font-size: 15px; color: var(--ink-soft); line-height: 1.9; font-weight: 500; }
+  .note {
+    font-size: 13.5px; color: #3E3E38; font-weight: 500; line-height: 1.8; margin-bottom: 10px;
+    background: rgba(255,255,255,0.9); border-radius: 4px; padding: 6px 12px;
+  }
+  .note em { font-style: normal; font-weight: 700; color: var(--indigo); }
+
+  .panel { background: rgba(255,255,255,0.9); border-radius: 4px; padding: 8px; }
+  .it {
+    background: #fff; border: 1px solid var(--line); border-radius: 4px;
+    padding: 10px 14px; text-align: left;
+  }
+  .it .tag {
+    display: inline-block; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px; font-weight: 900; color: var(--indigo);
+    background: var(--indigo-soft); padding: 1px 8px; border-radius: 4px; margin-bottom: 3px;
+  }
+  .it b {
+    display: block; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 15.5px; font-weight: 900; color: var(--ink); line-height: 1.5;
+  }
+  .it p { font-size: 13.5px; color: #3E3E38; font-weight: 500; line-height: 1.7; }
+  .it p em { font-style: normal; font-weight: 700; color: var(--indigo); }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  .row2 { display: flex; gap: 12px; }
+  .row2 > .it { flex: 1; }
+
+  .quote {
+    background: var(--indigo-soft); border-radius: 4px; padding: 8px 16px;
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 15px; font-weight: 900;
+    color: var(--ink); line-height: 1.7; text-align: center; margin-top: 10px;
+  }
+  .quote .hl { color: var(--indigo); }
+  .quote.small { font-size: 13px; font-weight: 700; text-align: left; }
+
+  .box {
+    background: #fff; border: 1px solid var(--line); border-radius: 4px;
+    padding: 12px 14px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-weight: 700; font-size: 14.5px; line-height: 1.55; color: var(--ink);
+    text-align: center;
+  }
+  .box.goal { background: var(--indigo-soft); border-color: var(--indigo-line); color: var(--indigo); }
+  .box.hot {
+    background: var(--indigo); border: 1px solid var(--indigo); color: #fff;
+  }
+  .arrow { color: var(--ink); font-size: 22px; font-weight: 700; line-height: 1; flex-shrink: 0; }
+  .flow { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .flow .box { flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center; }
+
+  .spec { display: flex; flex-direction: column; gap: 6px; }
+  .spec .row { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .spec .k {
+    width: 170px; flex-shrink: 0; background: var(--indigo-soft); color: var(--indigo);
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 13.5px;
+    padding: 8px 12px; display: flex; align-items: center;
+  }
+  .spec .v { padding: 8px 14px; font-size: 13.5px; line-height: 1.65; color: var(--ink); font-weight: 500; }
+  .spec .v b { color: var(--indigo); font-weight: 700; }
+  .spec .row.mute .v { color: var(--ink-soft); }
+
+  /* 4階層：上が上流。右端の帯で「遡る」向きを示す */
+  .layers { display: flex; gap: 10px; }
+  .layers .spec { flex: 1; }
+  .layers .k .lv { font-size: 11px; color: var(--ink-faint); margin-right: 8px; font-weight: 700; }
+  .updir {
+    width: 40px; flex-shrink: 0; border-left: 2px solid var(--indigo-line);
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 11px; font-weight: 700; color: var(--indigo);
+    padding: 4px 0; background: rgba(255,255,255,0.9);
+  }
+  .updir .up { font-size: 18px; line-height: 1; }
+
+  /* ── 動画の画面（スクショ）。16:9 の全体をそのまま見せる ── */
+  .shot {
+    margin-top: 12px; max-width: 640px;
+    background: rgba(255,255,255,0.9); border: 1px solid var(--line); border-radius: 4px; padding: 8px;
+  }
+  .shot img {
+    display: block; width: 100%; aspect-ratio: 16 / 9;
+    object-fit: cover; object-position: 50% 50%;
+    border: 1px solid #CFCDC4; border-radius: 2px;
+  }
+  .shot figcaption { margin-top: 6px; font-size: 12px; color: #55554E; font-weight: 500; line-height: 1.6; }
+  .shot figcaption b { color: var(--ink); font-weight: 700; }
+
+  /* ── 1 ── */
+  #s1 h1 { font-size: clamp(24px, 5vw, 42px); line-height: 1.6; background: rgba(255,255,255,0.9); border-radius: 4px; padding: 6px 22px; }
+  #s1 h1 .hl { color: var(--indigo); }
+  #s1 .lead { margin-top: 14px; color: var(--ink); background: rgba(255,255,255,0.9); border-radius: 4px; padding: 6px 20px; }
+  #s1 .lead.big { font-size: clamp(15px, 2.4vw, 18px); font-weight: 900; font-family: 'Zen Kaku Gothic New', sans-serif; line-height: 1.7; }
+  #s1 .lead.big .hl { color: var(--indigo); }
+  #s1 .src { margin-top: 22px; font-size: 11.5px; color: var(--ink-soft); font-weight: 500; background: rgba(255,255,255,0.9); border-radius: 4px; padding: 2px 10px; }
+
+  @media (max-width: 720px) {
+    .page { padding: 12px 8px 40px; gap: 16px; }
+    .player-col { padding: 12px 8px 0; }
+    .row2 { flex-direction: column; gap: 8px; }
+    .flow { flex-direction: column; gap: 6px; }
+    .flow .box { align-self: stretch; width: 100%; }
+    .flow .arrow { transform: rotate(90deg); }
+    .spec .row { flex-direction: column; }
+    .spec .k { width: 100%; padding: 5px 12px; }
+    .it b { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<a class="back-link" href="../index.html">← 勉強録</a>
+<div class="layout">
+
+<aside class="player-col">
+  <div class="player">
+    <div class="player-head">
+      <span class="player-title">元動画（聴きながら読めます）</span>
+      <button type="button" class="player-toggle" aria-expanded="true">▼ 折りたたむ</button>
+    </div>
+    <div class="player-body">
+      <div class="player-frame">
+        <iframe src="https://www.youtube-nocookie.com/embed/Q_Q657ruU5c?enablejsapi=1" title="元動画：サムネの常識崩壊！視聴者ごとに自動出し分け【ダイナミックサムネイル】" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <a class="player-alt" href="https://youtu.be/Q_Q657ruU5c" target="_blank" rel="noopener">再生されない場合は元動画を開く</a>
+    </div>
+  </div>
+</aside>
+
+<main class="page">
+
+<!-- 背景イラストは images/30_dynamic_thumbnail/NN.png を各セクションの <img class="bgimg"> で敷いている。
+     濃さは .bgov の --ov（0.15〜0.40）で調整し、文字の読みやすさは白い下地（0.9）で補う -->
+
+  <!-- 1: タイトル＋結論 -->
+  <section class="sec" id="s1">
+    <img class="bgimg" src="images/30_dynamic_thumbnail/01.png" alt="">
+    <div class="bgov" style="--ov:0.25"></div>
+    <div class="center">
+      <div class="secno">01 / 08</div>
+      <h1><span class="hl">ダイナミックサムネイル</span><br>視聴者ごとにサムネを出し分け</h1>
+      <p class="lead big">「多くの人に刺さる完璧な1枚」から、<br><span class="hl">視聴者に合わせて自動で表示</span>へ。</p>
+      <p class="lead">YouTubeスタジオの新機能。視聴者の属性や好みに合わせて、<br>最適なサムネイルが自動で表示されるようになる。</p>
+      <div class="quote">1枚しか用意していないままだと、<br><span class="hl">届くはずの視聴者を逃し続ける</span>かもしれない。</div>
+      <p class="src">元動画：サムネの常識崩壊！視聴者ごとに自動出し分け【ダイナミックサムネイル】｜iscle（YouTube公認プロダクトエキスパート 竹中さん）｜12:11<a class="ts" href="https://youtu.be/Q_Q657ruU5c?t=0" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 0:00</a></p>
+    </div>
+  </section>
+
+  <!-- 2: 従来のABテストとの違い -->
+  <section class="sec" id="s2">
+    <img class="bgimg" src="images/30_dynamic_thumbnail/02.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.35"></div>
+    <div class="pad">
+      <div class="secno">02 / 08</div>
+      <div class="eyebrow">従来のABテストとの違い<a class="ts" href="https://youtu.be/Q_Q657ruU5c?t=32" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 0:32</a></div>
+      <h2>勝者を<span class="hl">1枚に絞らない</span></h2>
+      <div class="row2" style="margin-bottom:10px">
+        <div class="it"><span class="tag">従来のABテスト</span><b>全員に同じ1枚</b><p>最大3枚の候補を一定期間テストし、全体で一番成績が良かった1枚を決めて、<em>最終的に全員へ同じサムネイル</em>を表示する</p></div>
+        <div class="it"><span class="tag">ダイナミックサムネイル</span><b>視聴者ごとに自動で出し分け</b><p>1本の動画に2〜3枚を用意しておくと、継続的に最適化を続け、視聴者の属性・視聴履歴・好みなどに応じて<em>「この人にはこのサムネイル」</em>と出し分ける</p></div>
+      </div>
+      <figure class="shot">
+        <img src="images/30_shots/t45.jpg" alt="動画の画面：A/Bテストの説明。候補のサムネイル最大3枚、一定期間テスト" loading="lazy" decoding="async">
+        <figcaption><b>動画の画面</b>（0:45頃）：A/Bテストは候補のサムネイル最大3枚を一定期間テスト</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 3: メリット3つ -->
+  <section class="sec" id="s3">
+    <img class="bgimg" src="images/30_dynamic_thumbnail/03.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="secno">03 / 08</div>
+      <div class="eyebrow">メリット3つ<a class="ts" href="https://youtu.be/Q_Q657ruU5c?t=76" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 1:16</a></div>
+      <h2>見せ方を<span class="hl">視聴者層ごとに</span>変えられる</h2>
+      <div class="stack" style="margin-bottom:10px">
+        <div class="it"><span class="tag">メリット①</span><b>異なる視聴者層に、それぞれの見せ方でアプローチできる</b><p>常連の登録者には、クリエイターの顔がしっかり映ったサムネイルで「いつもの人の新作だ」という<em>安心感</em>。まだチャンネルを知らない新規の視聴者には、取り上げている商品やテーマが大きく映ったサムネイルの方が<em>興味を引きやすい</em>場合がある</p></div>
+        <div class="it"><span class="tag">メリット②</span><b>クリック率だけでなく、総再生時間を基準に最適化</b><p>中身とずれた大げさなサムネイルではなく、動画の内容を正しく伝えて<em>最後まで見てくれる視聴者を引き寄せる画像</em>が選ばれる</p></div>
+        <div class="it"><span class="tag">メリット③</span><b>過去の動画にも使え、タイトルとの組み合わせも最適化できる</b><p>クリックされずに埋もれていた過去動画へ別パターンを追加できる。サムネイルごとに<em>ペアとなるタイトル</em>も任意で設定可</p></div>
+      </div>
+      <p class="note">誰にでも平均的に受ける<em>無難な1枚への妥協</em>や、1枚に情報を無理やり詰め込む必要がなくなる。</p>
+      <figure class="shot">
+        <img src="images/30_shots/t100.jpg" alt="動画の画面：新規の視聴者と常連の登録者。常連の登録者には顔がしっかり映ったサムネイルで安心感" loading="lazy" decoding="async">
+        <figcaption><b>動画の画面</b>（1:40頃）：常連の登録者には「顔がしっかり」映ったサムネイルで「安心感」</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 4: 設定手順 -->
+  <section class="sec" id="s4">
+    <img class="bgimg" src="images/30_dynamic_thumbnail/04.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.35"></div>
+    <div class="pad">
+      <div class="secno">04 / 08</div>
+      <div class="eyebrow">設定手順<a class="ts" href="https://youtu.be/Q_Q657ruU5c?t=190" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 3:10</a></div>
+      <h2>パソコンの<span class="hl">YouTubeスタジオ</span>から設定する</h2>
+      <p class="note">設定と管理は<em>パソコンからのみ</em>。新しい動画にも、公開済みの過去動画にも設定できる。</p>
+      <div class="spec" style="margin-bottom:10px">
+        <div class="row"><div class="k">新しい動画</div><div class="v">アップロード時に、サムネイルの項目にある<b>「テスト」</b>を選択</div></div>
+        <div class="row"><div class="k">過去の動画</div><div class="v">左側メニューの<b>コンテンツ</b> → 対象の動画 → 詳細画面のサムネイルセクションで<b>3点アイコン</b> → <b>テスト</b></div></div>
+        <div class="row"><div class="k">続けて</div><div class="v"><b>ダイナミックサムネイル</b>を選択 → 2〜3個のカスタムサムネイルをアップロード（必要に応じて、各サムネイルとペアのタイトルも設定）→ <b>完了</b>をクリック</div></div>
+        <div class="row"><div class="k">結果確認・停止</div><div class="v">コンテンツ → 対象の動画 → サムネイル → <b>テストを表示</b>。ステータスや総再生時間の変化を確認でき、<b>停止</b>からいつでも終了できる</div></div>
+      </div>
+      <div class="quote small">順次展開中のため、アカウントによっては<span class="hl">ダイナミックサムネイルの項目がまだ表示されない</span>場合もある。</div>
+      <figure class="shot">
+        <img src="images/30_shots/t215.jpg" alt="動画の画面：YouTubeスタジオのアップロード画面。サムネイルの項目のテストが枠で囲まれている" loading="lazy" decoding="async">
+        <figcaption><b>動画の画面</b>（3:35頃）：新しい動画の場合、サムネイルの項目で「テスト」を選択</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5: 利用条件 -->
+  <section class="sec" id="s5">
+    <img class="bgimg" src="images/30_dynamic_thumbnail/05.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="secno">05 / 08</div>
+      <div class="eyebrow">利用条件<a class="ts" href="https://youtu.be/Q_Q657ruU5c?t=276" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 4:36</a></div>
+      <h2>設定する前に<span class="hl">3つの条件</span>を確認</h2>
+      <div class="spec">
+        <div class="row"><div class="k">① 上級者向け機能</div><div class="v">YouTubeスタジオの設定で、<b>上級者向け機能へのアクセスが有効</b>になっているチャンネルが対象</div></div>
+        <div class="row"><div class="k">② 対象の動画形式</div><div class="v">新規の長尺動画、過去の長尺動画、<b>過去のライブ配信</b>に対応</div></div>
+        <div class="row mute"><div class="k">対象外</div><div class="v">ショート動画、配信中のライブ、子供向け動画、年齢制限のある動画</div></div>
+        <div class="row"><div class="k">③ ABテストと同時に使わない</div><div class="v">1本の動画で同時に動かせるのは、通常のABテストかダイナミックサムネイルの<b>どちらか一方のみ</b></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6: 作り分け方 -->
+  <section class="sec" id="s6">
+    <img class="bgimg" src="images/30_dynamic_thumbnail/06.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.35"></div>
+    <div class="pad">
+      <div class="secno">06 / 08</div>
+      <div class="eyebrow">作り分け方<a class="ts" href="https://youtu.be/Q_Q657ruU5c?t=323" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 5:23</a></div>
+      <h2>微調整ではなく、<span class="hl">明確に異なるコンセプト</span>の2〜3枚</h2>
+      <p class="note">面倒でも、複数枚を用意しておくことが重要。同じテーマでも、視聴者が何に反応してクリックするかは人それぞれ。1枚だけだと、<em>その切り口が合わない視聴者にはスルーされる</em>。</p>
+      <div class="row2" style="margin-bottom:10px">
+        <div class="it"><span class="tag">インプレッションシェアが低いサムネ</span><b>ダメとは限らない</b><p>全体に対する割合は小さくても、特定の視聴者グループには<em>一番響いて再生につながっている</em>可能性がある。1枚に絞っていたら取りこぼしていた層を拾っている</p></div>
+        <div class="it"><span class="tag">公式の案内でも強調</span><b>文字やシャツの色を少し変える微調整ではない</b><p>同じ画像の色違いではなく、<em>明確に異なるコンセプト</em>の2〜3枚を用意する</p></div>
+      </div>
+      <div class="spec" style="margin-bottom:10px">
+        <div class="row"><div class="k">例1 人物 / 商品・画面</div><div class="v">常連の登録者向けに信頼感や親しみやすさを出す<b>顔出し</b>パターンと、初めて見る人向けに<b>商品やアプリの画面そのもの</b>を大きく見せるパターン</div></div>
+        <div class="row"><div class="k">例2 結論 / 共感</div><div class="v">テーマに関心がある層向けに<b>何ができるか・どんな手順か</b>を端的に伝えるパターンと、ホーム画面を流し見している層向けに<b>悩みや変化</b>で目を引くパターン</div></div>
+        <div class="row"><div class="k">例3 寄り / 引き</div><div class="v">完成形やポイントだけを大きく寄せた<b>クローズアップ</b>と、全体の状況や雰囲気が伝わる<b>引き</b>の画像（料理・ガジェット・Vlogなど）</div></div>
+      </div>
+      <div class="quote">切り口をはっきり変えると、<br><span class="hl">どの視聴者にどのサムネイルが合うか</span>をシステムが判断しやすくなる。</div>
+      <figure class="shot">
+        <img src="images/30_shots/t480.jpg" alt="動画の画面：例3としてクローズアップのサムネイル例が表示されている" loading="lazy" decoding="async">
+        <figcaption><b>動画の画面</b>（8:00頃）：例3「クローズアップ」のサムネイル例</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 7: 運用の注意4つ -->
+  <section class="sec" id="s7">
+    <img class="bgimg" src="images/30_dynamic_thumbnail/07.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="secno">07 / 08</div>
+      <div class="eyebrow">運用の注意4つ<a class="ts" href="https://youtu.be/Q_Q657ruU5c?t=505" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 8:25</a></div>
+      <h2>数日で止めず、<span class="hl">1週間以上</span>様子を見る</h2>
+      <div class="spec">
+        <div class="row"><div class="k">① 期間</div><div class="v">最低でも<b>1週間以上</b>動かす。公式でも7日以上の実施が推奨されている</div></div>
+        <div class="row"><div class="k">② データの表示</div><div class="v">最適化自体は設定直後から始まるが、総再生時間の増加データが表示されるまでには<b>少なくとも24時間または3万回のインプレッション</b>が必要。すぐに数値が出なくても故障や設定ミスではない</div></div>
+        <div class="row"><div class="k">③ 表示される場所</div><div class="v">現時点では<b>ホーム画面と次のおすすめのみ</b>。検索結果、チャンネルページ、再生リスト、テレビアプリ、外部サイトへの埋め込みなどではデフォルトのサムネイルが表示されるので、<b>1枚目の品質</b>もしっかり保つ</div></div>
+        <div class="row"><div class="k">④ 翻訳・停止時</div><div class="v">多言語の音声トラックや翻訳タイトルを設定している動画は、メイン言語でのみ動き、多言語の視聴者にはデフォルトの1枚。テストを停止すると、その時点で<b>最近のインプレッションシェアが最も高いサムネイル</b>が動画のデフォルトになる</div></div>
+      </div>
+      <figure class="shot">
+        <img src="images/30_shots/t562.jpg" alt="動画の画面：現時点で、ホーム、次のおすすめの文字" loading="lazy" decoding="async">
+        <figcaption><b>動画の画面</b>（9:22頃）：現時点で表示されるのはホームと次のおすすめ</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 8: AIでサムネを作るときの注意 -->
+  <section class="sec" id="s8">
+    <img class="bgimg" src="images/30_dynamic_thumbnail/08.png" alt="" loading="lazy" decoding="async">
+    <div class="bgov" style="--ov:0.35"></div>
+    <div class="pad">
+      <div class="secno">08 / 08</div>
+      <div class="eyebrow">AIでサムネを作るときの注意<a class="ts" href="https://youtu.be/Q_Q657ruU5c?t=610" target="_blank" rel="noopener" title="プレーヤーをこの時刻へ">▶ 10:10</a></div>
+      <h2>ライバルと並んだときに<span class="hl">埋もれていないか</span></h2>
+      <div class="row2" style="margin-bottom:10px">
+        <div class="it"><span class="tag">AIで作るとき</span><b>素早く何枚も作れる</b><p>ただ、AIにほぼ丸投げの状態だと<em>どれも似たような印象</em>になりがち。「ChatGPTにそのまま投げているんだな」と感じるサムネイルもいくつもある</p></div>
+        <div class="it"><span class="tag">AIを使うこと自体</span><b>全く問題ない</b><p>うまく活用すれば、ダイナミックサムネイルを使うときにも<em>しっかり役立つ</em></p></div>
+      </div>
+      <p class="note">サムネイルの目的は、より多くの視聴者に見たいと思ってもらうこと。そして、他のチャンネルのサムネイルと並んだときに<em>自分のサムネイルへ目がいく</em>ようにすること。</p>
+      <div class="quote">大切なのは、ライバルチャンネルのサムネイルと並んだときに<br><span class="hl">自分のサムネイルがどう見えるか、埋もれていないか</span>。</div>
+      <div class="quote small">AIを使っても使わなくても言えることだが、特にAIを使う場合はみんな似たようなデザインになることがある。</div>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<script>
+  const player = document.querySelector('.player');
+  const playerToggle = document.querySelector('.player-toggle');
+  const playerFrame = player.querySelector('iframe');
+  const setCollapsed = (collapsed) => {
+    player.classList.toggle('is-collapsed', collapsed);
+    playerToggle.setAttribute('aria-expanded', String(!collapsed));
+    playerToggle.textContent = collapsed ? '▶ 開く' : '▼ 折りたたむ';
+  };
+  playerToggle.addEventListener('click', () => {
+    setCollapsed(!player.classList.contains('is-collapsed'));
+  });
+
+  const sendPlayerCommand = (func, args) => {
+    playerFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args }), '*');
+  };
+  document.querySelectorAll('a.ts').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      // Cmd/Ctrl/Shift+クリックは従来どおり別タブで開かせる
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      const seconds = Number(new URL(link.href).searchParams.get('t'));
+      if (!playerFrame || !playerFrame.contentWindow || !Number.isFinite(seconds)) return;
+      e.preventDefault();
+      setCollapsed(false);
+      // sticky でない幅（プレーヤーが本文の上に積まれている）ときだけ見える位置へ戻す
+      if (getComputedStyle(player).position !== 'sticky') {
+        player.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      sendPlayerCommand('seekTo', [seconds, true]);
+      sendPlayerCommand('playVideo', []);
+    });
+  });
+</script>
+</body>
+</html>
