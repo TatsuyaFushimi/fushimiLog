@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>冒頭ダイジェスト解析｜8本の編集を分解する</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<style>
+  :root {
+    --bg: #FAFAF8;
+    --ink: #2B2B2B;
+    --ink-soft: #74746C;
+    --ink-faint: #A6A59B;
+    --accent: #D9531A;
+    --accent-dark: #B5440F;
+    --accent-soft: #FFF3EC;
+    --accent-line: #F2C9B2;
+    --line: #E2E0D6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+    background: #ECEAE0;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  /* 勉強録トップへの戻るリンク。左上に固定し、上端に余白を取ってページ先頭では本文・プレーヤーと重ねない */
+  body { padding-top: 36px; }
+  .back-link {
+    position: fixed; top: 8px; left: 8px; z-index: 10;
+    font-size: 12px; font-weight: 700; line-height: 1.5; color: #3A3A36; text-decoration: none;
+    background: #fff; border: 1px solid #C9C7BC; border-radius: 3px; padding: 2px 8px;
+  }
+  .back-link:hover { text-decoration: underline; }
+
+  .page { max-width: 1100px; margin: 0 auto; padding: 28px 16px 56px; display: flex; flex-direction: column; gap: 28px; }
+
+  /* ── 動画プレーヤー：広い画面は右列で sticky、狭い画面は上部に通常配置 ── */
+  .player-col { max-width: 1100px; margin: 0 auto; padding: 16px 16px 0; }
+  .player { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 10px; }
+  .player-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .player-title { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+  .player-toggle {
+    font: inherit; font-size: 11.5px; font-weight: 700; color: var(--ink-soft);
+    background: #F4F3EE; border: 1px solid var(--line); border-radius: 2px; padding: 2px 8px; cursor: pointer;
+  }
+  .player-toggle:hover { color: var(--ink); }
+  .player-now { font-size: 11.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; line-height: 1.5; }
+  .player-now b { color: var(--accent-dark); margin-right: 4px; }
+  .player-frame { aspect-ratio: 16 / 9; background: #1E1E1E; border-radius: 2px; overflow: hidden; }
+  .player-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .player-alt { display: inline-block; margin-top: 6px; font-size: 11.5px; color: var(--accent-dark); }
+  .player.is-collapsed .player-body { display: none; }
+  .player.is-collapsed .player-head { margin-bottom: 0; }
+
+  /* 中間幅でプレーヤーが全幅に広がって本文を押し下げないよう幅を抑える */
+  @media (min-width: 721px) and (max-width: 1199px) {
+    .player-col { max-width: 480px; }
+  }
+
+  @media (min-width: 1200px) {
+    .layout {
+      max-width: 1480px; margin: 0 auto; padding: 28px 16px 56px;
+      display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start;
+    }
+    .layout > .page { grid-column: 1; grid-row: 1; max-width: none; margin: 0; padding: 0; }
+    .layout > .player-col { grid-column: 2; grid-row: 1; align-self: stretch; max-width: none; margin: 0; padding: 0; }
+    .player { position: sticky; top: 16px; }
+  }
+  @media (min-width: 1360px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 340px; }
+  }
+
+  /* ▶ボタン（右のプレーヤーを該当動画・該当秒へ。JS無効時は別タブ） */
+  .ts {
+    display: inline-block; margin: 0 6px 4px 0; font-size: 11.5px; font-weight: 700; letter-spacing: 0;
+    color: var(--accent-dark); text-decoration: none; white-space: nowrap;
+    background: #fff; border: 1px solid var(--accent-line); border-radius: 2px; padding: 0 6px;
+  }
+  .ts:hover { text-decoration: underline; }
+  .ts-row { margin: 2px 0 10px; }
+
+  .sec {
+    position: relative; overflow: hidden;
+    background: var(--bg);
+    border-radius: 4px;
+    border: 1px solid var(--line);
+  }
+
+  .center, .pad {
+    position: relative;
+    display: flex; flex-direction: column;
+    padding: clamp(18px, 3vw, 28px) clamp(16px, 3vw, 32px) clamp(24px, 4vw, 40px);
+  }
+  .center { align-items: center; text-align: center; }
+  .secno {
+    align-self: flex-end; margin-bottom: 4px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #4A4A44;
+    background: #fff; border: 1px solid var(--line); border-radius: 2px; padding: 0 6px;
+  }
+
+  .eyebrow {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: var(--accent-dark);
+    margin-bottom: 4px;
+  }
+  h1, h2 { font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; color: var(--ink); }
+  .pad > h2 { font-size: clamp(19px, 3vw, 25px); line-height: 1.55; margin-bottom: 12px; }
+  .pad > h2 .hl, h1 .hl { color: var(--accent); }
+  h1, h2, .note, .facts li { text-wrap: pretty; word-break: auto-phrase; line-break: strict; }
+
+  .lead { font-size: 15px; color: var(--ink-soft); line-height: 1.9; font-weight: 500; }
+  .note {
+    font-size: 13.5px; color: #3E3E38; font-weight: 500; line-height: 1.8; margin-bottom: 10px;
+    background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px;
+  }
+  .note em { font-style: normal; font-weight: 700; color: var(--accent-dark); }
+
+  /* 動画ごとの「見たこと」 */
+  .facts { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; }
+  .facts li {
+    position: relative; padding: 5px 12px 5px 24px;
+    font-size: 13.5px; line-height: 1.75; color: #3E3E38; font-weight: 500;
+    background: #fff; border: 1px solid var(--line); border-radius: 3px;
+  }
+  .facts li::before {
+    content: ''; position: absolute; left: 11px; top: 14px;
+    width: 5px; height: 5px; background: var(--accent); border-radius: 1px;
+  }
+  .facts li b { font-weight: 700; color: var(--ink); }
+  .facts li .k { display: inline-block; font-weight: 700; color: var(--accent-dark); margin-right: 6px; }
+
+  .meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip {
+    font-size: 11.5px; font-weight: 700; color: var(--ink-soft);
+    background: #F4F3EE; border: 1px solid var(--line); border-radius: 2px; padding: 0 8px;
+  }
+  .chip.on { color: var(--accent-dark); background: var(--accent-soft); border-color: var(--accent-line); }
+
+  .spec { display: flex; flex-direction: column; gap: 6px; }
+  .spec .row { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .spec .k {
+    width: 210px; flex-shrink: 0; background: var(--accent-soft); color: var(--accent-dark);
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 13.5px; line-height: 1.5;
+    padding: 8px 12px; display: flex; align-items: center;
+  }
+  .spec .v { padding: 8px 14px; font-size: 13.5px; line-height: 1.7; color: var(--ink); font-weight: 500; }
+  .spec .v b { color: var(--accent-dark); font-weight: 700; }
+  .spec .v .src { display: block; margin-top: 2px; font-size: 12px; color: var(--ink-soft); }
+
+  /* ── 比較表 ── */
+  .cmp-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 4px; }
+  .cmp { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 12.5px; line-height: 1.6; }
+  .cmp th, .cmp td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .cmp thead th {
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 12px;
+    color: var(--ink-soft); background: #F4F3EE; white-space: nowrap;
+  }
+  .cmp tbody tr:last-child td { border-bottom: 0; }
+  .cmp td.no { font-weight: 900; color: var(--accent-dark); white-space: nowrap; }
+  .cmp td.name { font-weight: 700; min-width: 150px; }
+  .cmp td.name span { display: block; font-weight: 500; font-size: 11.5px; color: var(--ink-soft); }
+  .cmp td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+  .cmp .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; background: var(--ink-faint); }
+  .cmp .dot.on { background: var(--accent); }
+  .cmp .bar { display: inline-block; height: 6px; background: var(--accent-line); vertical-align: 2px; margin-left: 6px; border-radius: 1px; }
+  .cmp-note { margin-top: 8px; font-size: 12px; color: var(--ink-soft); line-height: 1.7; }
+
+  /* ── 動画の画面（スクショ）。16:9 の全体をそのまま見せる ── */
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
+  .shot {
+    background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 8px;
+  }
+  .shot img {
+    display: block; width: 100%; aspect-ratio: 16 / 9;
+    object-fit: cover; object-position: 50% 50%;
+    border: 1px solid #CFCDC4; border-radius: 2px;
+  }
+  .shot figcaption { margin-top: 6px; font-size: 12px; color: #55554E; font-weight: 500; line-height: 1.6; }
+  .shot figcaption b { color: var(--ink); font-weight: 700; }
+
+  /* ── 提案 ── */
+  .props { list-style: none; counter-reset: p; display: flex; flex-direction: column; gap: 6px; }
+  .props li {
+    counter-increment: p; display: flex; gap: 10px; align-items: baseline;
+    background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 8px 12px;
+    font-size: 14px; line-height: 1.7; font-weight: 500; color: var(--ink);
+  }
+  .props li::before {
+    content: counter(p); flex-shrink: 0; min-width: 20px; text-align: center;
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 12px;
+    color: #fff; background: var(--accent); border-radius: 2px; padding: 0 4px;
+  }
+  .props li .tag { font-size: 11.5px; font-weight: 700; color: var(--ink-soft); margin-right: 6px; }
+
+  /* ── 1 ── */
+  #s1 h1 { font-size: clamp(24px, 4.6vw, 38px); line-height: 1.55; }
+  #s1 .lead { margin-top: 14px; color: var(--ink); max-width: 640px; }
+  #s1 .read { margin-top: 18px; text-align: left; max-width: 640px; width: 100%; }
+
+  @media (max-width: 720px) {
+    .page { padding: 12px 8px 40px; gap: 16px; }
+    .player-col { padding: 12px 8px 0; }
+    .spec .row { flex-direction: column; }
+    .spec .k { width: 100%; padding: 5px 12px; }
+  }
+</style>
+</head>
+<body>
+<a class="back-link" href="../index.html">← 勉強録</a>
+<div class="layout">
+
+<aside class="player-col">
+  <div class="player">
+    <div class="player-head">
+      <span class="player-title">元動画（▶で切り替わります）</span>
+      <button type="button" class="player-toggle" aria-expanded="true">▼ 折りたたむ</button>
+    </div>
+    <div class="player-body">
+      <div class="player-now"><b>1</b><span class="player-now-name">テレ東AIアカデミー（中島聡×野田クリスタル）</span></div>
+      <div class="player-frame">
+        <iframe src="https://www.youtube-nocookie.com/embed/pNxWeRIzRaA?enablejsapi=1" title="元動画" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <a class="player-alt" href="https://youtu.be/pNxWeRIzRaA" target="_blank" rel="noopener">再生されない場合は元動画を開く</a>
+    </div>
+  </div>
+</aside>
+
+<main class="page">
+
+  <!-- 1: 表紙 -->
+  <section class="sec" id="s1">
+    <div class="center">
+      <div class="secno">01 / 13</div>
+      <div class="eyebrow">解析分析</div>
+      <h1><span class="hl">冒頭ダイジェスト解析</span><br>8本の編集を分解する</h1>
+      <p class="lead">密着・解説・vlogなど8本の動画の<b>冒頭約2分</b>を、編集の観点で見比べた。<br>ダイジェストの有無と長さ、最初30秒のカット数、テロップの型、本編への受け渡し方。</p>
+      <div class="spec read">
+        <div class="row"><div class="k">読む順番</div><div class="v">比較表で全体をつかむ → 動画ごとの「見たこと」 → 共通パターン → 提案</div></div>
+        <div class="row"><div class="k">▶ボタン</div><div class="v">右のプレーヤーがその動画のその秒に切り替わる。Cmd／Ctrl／Shift＋クリックでYouTubeを新しいタブで開く</div></div>
+        <div class="row"><div class="k">数字の扱い</div><div class="v">カット数は冒頭の映像のシーン切替から数えた<b>概算</b>（点滅するテロップの分だけ多めに出る）。BGM・SEは<b>映像からは不明</b>なので扱わない</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2: 比較表 -->
+  <section class="sec" id="s2">
+    <div class="pad">
+      <div class="secno">02 / 13</div>
+      <div class="eyebrow">比較表</div>
+      <h2>8本を<span class="hl">1枚で</span>見比べる</h2>
+      <div class="cmp-wrap">
+        <table class="cmp">
+          <thead>
+            <tr><th>#</th><th>動画</th><th>ジャンル</th><th>ダイジェスト</th><th>最初30秒のカット数</th><th>テロップの型</th><th>本編への受け渡し</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="no">1</td><td class="name">テレ東AIアカデミー<span>中島聡×野田クリスタル</span></td><td>対談（podcast）</td><td><span class="dot on"></span>あり 約38秒</td><td class="num">14<span class="bar" style="width:14px"></span></td><td>ネオン枠の大きな太字（発言の結論）</td><td>脳のCG→ロゴのバンパー（0:38頃）→0:47 本編</td></tr>
+            <tr><td class="no">2</td><td class="name">大東京多摩ch<span>密着・塗装／HP∞ No.2</span></td><td>密着</td><td><span class="dot on"></span>あり 約50秒</td><td class="num">39<span class="bar" style="width:39px"></span></td><td>ゲーム風インパクト文字の反復／黒地に白の明朝の説明カード</td><td>説明カード→約0:50 本編（左上に常駐タイトル）</td></tr>
+            <tr><td class="no">3</td><td class="name">たくと.YouTube攻略<span>動画構成</span></td><td>解説</td><td><span class="dot"></span>なし</td><td class="num">9<span class="bar" style="width:9px"></span></td><td>図解スライド（緑の吹き出し見出し・色の帯）</td><td>受け渡しなし（0:00から本題）</td></tr>
+            <tr><td class="no">4</td><td class="name">テシマ<span>YouTube準備</span></td><td>解説</td><td><span class="dot"></span>なし</td><td class="num">13<span class="bar" style="width:13px"></span></td><td>タイトル帯・赤い資料スライド</td><td>受け渡しなし（0:00から結論の予告）</td></tr>
+            <tr><td class="no">5</td><td class="name">SHIZA<span>密着 岡村陽久／ADWAYS</span></td><td>密着</td><td><span class="dot on"></span>あり 約80秒（4部構成）</td><td class="num">11<span class="bar" style="width:11px"></span></td><td>白太字＋赤の強調 → 小さな字幕 → 黒地のテキストカード</td><td>黒地カード→司会のカメラ前イントロ（約1:05〜）</td></tr>
+            <tr><td class="no">6</td><td class="name">kaye.creatives<span>英語・YouTube成長3ステップ</span></td><td>解説（英語）</td><td><span class="dot on"></span>フック 約27秒</td><td class="num">7<span class="bar" style="width:7px"></span></td><td>本人の横にキーワード（筆記体混じり）・ネオンの「STEP 1」</td><td>「Hey, I'm Karima…」の挨拶</td></tr>
+            <tr><td class="no">7</td><td class="name">Aprilynne Alter<span>英語・How to grow on YouTube</span></td><td>解説（英語）</td><td><span class="dot"></span>なし（コールドオープン 約45秒）</td><td class="num">12<span class="bar" style="width:12px"></span></td><td>タイプライター式タイトル・成長曲線の図</td><td>コールドオープン（約0:45）／黒背景のタイプライター式タイトル</td></tr>
+            <tr><td class="no">8</td><td class="name">無敵のレオ<span>モルディブ vlog 陸編</span></td><td>vlog</td><td><span class="dot on"></span>あり 約30秒</td><td class="num">12<span class="bar" style="width:12px"></span></td><td>詩的な字幕 → 赤／ネオンのインパクト文字</td><td>巨大な「陸」の文字→本編（左上タイトル帯＋右上チップ）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cmp-note">カット数は概算（0〜30秒）。参考に0〜120秒では、1：34／2：58／3：10／4：28／5：30／6：20／7：25／8：45。</p>
+    </div>
+  </section>
+
+  <!-- 3: 動画1 -->
+  <section class="sec" id="s3">
+    <div class="pad">
+      <div class="secno">03 / 13</div>
+      <div class="eyebrow">動画1　テレ東AIアカデミー（中島聡×野田クリスタル podcast）</div>
+      <h2>発言の<span class="hl">結論だけ</span>を38秒つなぐ</h2>
+      <div class="meta-row"><span class="chip on">ダイジェスト 0:00〜0:38</span><span class="chip">最初30秒 約14カット</span></div>
+      <div class="ts-row">
+        <a class="ts" href="https://youtu.be/pNxWeRIzRaA?t=0" data-vid="pNxWeRIzRaA" data-sec="0" target="_blank" rel="noopener">▶ 0:00 ダイジェスト</a><a class="ts" href="https://youtu.be/pNxWeRIzRaA?t=38" data-vid="pNxWeRIzRaA" data-sec="38" target="_blank" rel="noopener">▶ 0:38 バンパー</a><a class="ts" href="https://youtu.be/pNxWeRIzRaA?t=47" data-vid="pNxWeRIzRaA" data-sec="47" target="_blank" rel="noopener">▶ 0:47 本編</a>
+      </div>
+      <ul class="facts">
+        <li>ダイジェストは0:00〜0:38（約38秒）。「完成してから学べる」「勉強の道具としてこんなに良い物はない」「もうプログラミングは完全に越されました」などの発言を連続で見せる</li>
+        <li>発言テロップは、青〜ピンクの背景映像の上でネオン枠の中に大きな太字。発言の<b>「結論」だけ</b>を抜いている</li>
+        <li>ティーザー帯「野田クリスタル×中島聡 2026年に作った物 一挙公開！」、トピック帯「伝説のエンジニアがプログラミングをAIに任せる理由とは？」</li>
+        <li>0:38頃に脳のCG→「TV TOKYO AI Academy」ロゴのバンパーで区切り、0:47「2ヶ月ぶりですが…」で本編へ</li>
+        <li><span class="k">本編</span>引きの2ショット、青ネオンのネームテロップ（下三分の一）、書籍表紙のインサート、画面上部の章ストリップ（話題キーワード）、解説時は画面全面にゲーム画面</li>
+      </ul>
+      <div class="shots">
+        <figure class="shot">
+          <img src="images/31_shots/pNxWeRIzRaA_t5.jpg" alt="動画の画面：2人の対談カットにネオンの枠線、下に大きな太字テロップ「完成してから学べる」" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（0:05頃）：2人の対談カットにネオンの枠線。下に大きな太字テロップ「完成してから学べる」</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/31_shots/pNxWeRIzRaA_t42.jpg" alt="動画の画面：六角形の線が走る暗い背景に浮かぶ脳のCG" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（0:42頃）：六角形の線が走る暗い背景に、光る脳のCG</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/31_shots/pNxWeRIzRaA_t75.jpg" alt="動画の画面：左に書籍の表紙、右に話し手、下に発売告知のテロップ" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（1:15頃）：左に書籍『2034 未来予測』の表紙、右に話し手。下に発売告知のテロップ、左上に「テレ東AIアカデミー」ロゴ</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4: 動画2 ダイジェスト -->
+  <section class="sec" id="s4">
+    <div class="pad">
+      <div class="secno">04 / 13</div>
+      <div class="eyebrow">動画2　大東京多摩ch（密着・塗装／HP∞ No.2）前半</div>
+      <h2>最初の30秒で<span class="hl">約39カット</span>。8本で最多</h2>
+      <div class="meta-row"><span class="chip on">ダイジェスト 0:00〜0:50</span><span class="chip">最初30秒 約39カット</span></div>
+      <div class="ts-row">
+        <a class="ts" href="https://youtu.be/gHsBgJNub7o?t=0" data-vid="gHsBgJNub7o" data-sec="0" target="_blank" rel="noopener">▶ 0:00 ダイジェスト</a>
+      </div>
+      <ul class="facts">
+        <li>ダイジェストは0:00〜0:50（約50秒）。最初の30秒だけで約39カット（8本で最多）</li>
+        <li>社長の発言フック（朝4時起床／365日会社にいます／2番手がどんだけ頑張れるか など）を<b>短く連続</b>で並べる</li>
+        <li>テロップはゲーム風のインパクト文字。「攻撃力+0 守備力+1」「365日奮闘」を画面いっぱいに反復、「NO.2の宿命」</li>
+        <li>黒地に白の明朝の説明カード「八王子から世界へ 異次元のストイックさで億を動かすNO.2に密着」</li>
+      </ul>
+      <div class="shots">
+        <figure class="shot">
+          <img src="images/31_shots/gHsBgJNub7o_t3.jpg" alt="動画の画面：緑がかった映像の上に赤い「365日奮闘」の文字を画面いっぱいに反復" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（0:03頃）：緑がかった映像の上に、赤い「365日奮闘」を画面いっぱいに反復</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/31_shots/gHsBgJNub7o_t22.jpg" alt="動画の画面：トイレ掃除をする後ろ姿に白い太字「NO.2の宿命ー」" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（0:22頃）：トイレ掃除をする後ろ姿に、白い太字「NO.2の宿命ー」</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/31_shots/gHsBgJNub7o_t42.jpg" alt="動画の画面：黒地に白の明朝体の説明カード" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（0:42頃）：黒地に白の明朝体「八王子から世界へ／異次元のストイックさで億を動かすNO.2に密着」</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5: 動画2 本編 -->
+  <section class="sec" id="s5">
+    <div class="pad">
+      <div class="secno">05 / 13</div>
+      <div class="eyebrow">動画2　大東京多摩ch（密着・塗装／HP∞ No.2）後半</div>
+      <h2>本編に入ると<span class="hl">テロップの顔つきが切り替わる</span></h2>
+      <div class="ts-row">
+        <a class="ts" href="https://youtu.be/gHsBgJNub7o?t=50" data-vid="gHsBgJNub7o" data-sec="50" target="_blank" rel="noopener">▶ 0:50 本編</a>
+      </div>
+      <ul class="facts">
+        <li>約0:50で本編。常駐タイトル（多摩エリア密着ドキュメント／八王子市…）とチャンネルロゴ「大東京多摩ch」が出続ける</li>
+        <li>「Q.」の質問テロップ、炎風の「八王子」背景の名前カード、コミカルな効果音テロップ、地図のインセット</li>
+        <li>ダイジェストの派手なインパクト文字と、本編の常駐タイトル＋字幕とで、<b>テロップの顔つきがはっきり切り替わる</b></li>
+      </ul>
+      <div class="shots">
+        <figure class="shot">
+          <img src="images/31_shots/gHsBgJNub7o_t60.jpg" alt="動画の画面：オフィスの映像。左上に常駐タイトル、左下にチャンネルロゴ、中央に白い字幕" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（1:00頃）：左上に常駐タイトル「多摩エリア密着ドキュメント／八王子市『1人で億を売るHP∞のNO.2』に徹底密着」、左下に縦組みのロゴ「大東京多摩ch」。中央に白い字幕「まだ誰もいない、八王子のオフィス／この男の戦いが幕をあげる」</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/31_shots/gHsBgJNub7o_t80.jpg" alt="動画の画面：デスクの人物。同じ常駐タイトルとロゴ、下に質問の字幕" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（1:20頃）：同じ常駐タイトルとロゴのまま、下に質問の字幕「毎朝4時半出勤とかですか？」</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6: 動画3 -->
+  <section class="sec" id="s6">
+    <div class="pad">
+      <div class="secno">06 / 13</div>
+      <div class="eyebrow">動画3　たくと.YouTube攻略（動画構成）</div>
+      <h2>ダイジェストなし。<span class="hl">図解スライドが主役</span></h2>
+      <div class="meta-row"><span class="chip">ダイジェストなし</span><span class="chip">最初30秒 約9カット</span></div>
+      <div class="ts-row">
+        <a class="ts" href="https://youtu.be/-ZX9-VMXnIo?t=0" data-vid="-ZX9-VMXnIo" data-sec="0" target="_blank" rel="noopener">▶ 0:00 冒頭</a>
+      </div>
+      <ul class="facts">
+        <li>ダイジェストなし。0:00から本題に入り、結論と手順の予告を話す</li>
+        <li>冒頭は金の立体文字「売れる動画」のタイトルカード</li>
+        <li>本編は白／モノクロの図解スライドが主役。緑の吹き出し見出し（「動画の作り方から違う」）、フロー図、赤／黄／青の帯テロップ</li>
+        <li>固定背景の上でアニメーションする図が中心。カット数は8本で最少（0〜120秒で約10）</li>
+      </ul>
+      <div class="shots">
+        <figure class="shot">
+          <img src="images/31_shots/-ZX9-VMXnIo_t2.jpg" alt="動画の画面：黒地に金の立体文字「動画」のアップ" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（0:02頃）：黒地に金の立体文字「動画」のアップ。右奥に赤い面</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/31_shots/-ZX9-VMXnIo_t40.jpg" alt="動画の画面：白背景に緑の吹き出し見出し「動画の作り方から違う」" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（0:40頃）：白背景に緑の吹き出し見出し「動画の作り方から違う」。下に「再生数」「売上へのつながり」のアイコンと「再生数だけで判断しない」</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/31_shots/-ZX9-VMXnIo_t120.jpg" alt="動画の画面：白背景のフロー図「共感する→行動する→購入を考える」" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（2:00頃）：白背景のフロー図「共感する→行動する→購入を考える」と「心が動いて行動につながる」</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7: 動画4 -->
+  <section class="sec" id="s7">
+    <div class="pad">
+      <div class="secno">07 / 13</div>
+      <div class="eyebrow">動画4　テシマ（YouTube準備）</div>
+      <h2>0:00から<span class="hl">結論と実績の予告</span></h2>
+      <div class="meta-row"><span class="chip">ダイジェストなし</span><span class="chip">最初30秒 約13カット</span></div>
+      <div class="ts-row">
+        <a class="ts" href="https://youtu.be/LciR3TPEAEM?t=0" data-vid="LciR3TPEAEM" data-sec="0" target="_blank" rel="noopener">▶ 0:00 冒頭</a>
+      </div>
+      <ul class="facts">
+        <li>ダイジェストなし。0:00から結論の予告（「全動画100%伸びてます」「初心者主婦から月100万」「1人社長が動画10本でリスト3000」）</li>
+        <li>タイトル帯「YouTubeを凄まじく伸ばすために」「今日話す投稿前の準備」、右下にアイコンの円</li>
+        <li>チャンネルのスクショをぼかして背景にし、実績の数字（LINE累計7,000人／平均再生20万超え）を出す</li>
+        <li>赤い資料スライドを繰り返し提示。白い大理石背景にアバター</li>
+      </ul>
+      <div class="shots">
+        <figure class="shot">
+          <img src="images/31_shots/LciR3TPEAEM_t3.jpg" alt="動画の画面：白い背景に緑の帯「今日話す投稿前の準備」、右下にアバターの円" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（0:03頃）：白い背景に緑の帯「今日話す投稿前の準備」。右下に金の枠の円に入ったアバター（YouTube Teshima）</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/31_shots/LciR3TPEAEM_t20.jpg" alt="動画の画面：グレーの背景に赤い帯「YouTubeを凄まじく伸ばすために」" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（0:20頃）：グレーの背景に赤い帯「YouTubeを凄まじく伸ばすために」。右下に同じアバターの円</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/31_shots/LciR3TPEAEM_t60.jpg" alt="動画の画面：赤い資料スライドと、下に黒地白文字の字幕" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（1:00頃）：赤い資料スライド「YouTubeを凄まじく伸ばす 投稿前の準備と戦略」。下に黒地白文字の字幕「この膨大な結論を」</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8: 動画5 -->
+  <section class="sec" id="s8">
+    <div class="pad">
+      <div class="secno">08 / 13</div>
+      <div class="eyebrow">動画5　SHIZA（密着 岡村陽久／ADWAYS）</div>
+      <h2>約80秒のダイジェストを<span class="hl">4部</span>で組む</h2>
+      <div class="meta-row"><span class="chip on">ダイジェスト 0:00〜約1:20</span><span class="chip">最初30秒 約11カット</span><span class="chip">0〜60秒 約24カット</span></div>
+      <div class="ts-row">
+        <a class="ts" href="https://youtu.be/Ouc-rnBPa-8?t=0" data-vid="Ouc-rnBPa-8" data-sec="0" target="_blank" rel="noopener">▶ 0:00 (a) フック</a><a class="ts" href="https://youtu.be/Ouc-rnBPa-8?t=30" data-vid="Ouc-rnBPa-8" data-sec="30" target="_blank" rel="noopener">▶ 0:30 (b) シネマ調</a><a class="ts" href="https://youtu.be/Ouc-rnBPa-8?t=55" data-vid="Ouc-rnBPa-8" data-sec="55" target="_blank" rel="noopener">▶ 0:55 (c) 黒地カード</a><a class="ts" href="https://youtu.be/Ouc-rnBPa-8?t=65" data-vid="Ouc-rnBPa-8" data-sec="65" target="_blank" rel="noopener">▶ 1:05 (d) 司会</a>
+      </div>
+      <ul class="facts">
+        <li><span class="k">(a) 0:00〜0:30</span>実際の発言のフック＋強いテロップ（「今期売上 約500億」「東証マザーズ史上最年少上場」「駐車場代は家賃より高い」「タバコは1日5箱」）。生の密着映像に大きな白の太字＋赤の強調</li>
+        <li><span class="k">(b) 約0:30〜0:55</span>シネマ調のシルエット／Bロール＋小さな字幕のナレーション風（「ただその道のりは決して順風満帆ではありませんでした」）。デジタルのトンネルでの切替、ADWAYSロゴ</li>
+        <li><span class="k">(c) 約0:55〜1:05</span>黒地のテキストカード「500億円規模の事業を築き上げた男 その原点と軌跡に迫る」</li>
+        <li><span class="k">(d) 約1:05〜</span>司会のカメラ前イントロ、SHIZAロゴ、字幕で本編へ</li>
+      </ul>
+      <div class="shots">
+        <figure class="shot">
+          <img src="images/31_shots/Ouc-rnBPa-8_t5.jpg" alt="動画の画面：車に段ボールを積む人物に大きな白い文字「東証マザーズ史上最年少上場」" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（0:05頃）：車に段ボールを積む人物に、大きな白い明朝の文字「東証マザーズ／史上最年少上場」</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/31_shots/Ouc-rnBPa-8_t40.jpg" alt="動画の画面：壁の「ADWAYS」の光る切り文字ロゴ" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（0:40頃）：壁に付いた「ADWAYS」の光る切り文字ロゴ</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/31_shots/Ouc-rnBPa-8_t52.jpg" alt="動画の画面：暗い蛇口のアップに縦組みの大きな文字「家賃3万」「風呂なし」" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（0:52頃）：暗い蛇口のアップに、縦組みの大きな文字「家賃3万」「風呂なし」が重なる</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9: 動画6 -->
+  <section class="sec" id="s9">
+    <div class="pad">
+      <div class="secno">09 / 13</div>
+      <div class="eyebrow">動画6　kaye.creatives（英語・YouTube成長3ステップ）</div>
+      <h2>約27秒のフックで<span class="hl">「3 key steps」</span>を予告</h2>
+      <div class="meta-row"><span class="chip on">フック 0:00〜約0:27</span><span class="chip">最初30秒 約7カット</span></div>
+      <div class="ts-row">
+        <a class="ts" href="https://youtu.be/omTkOkjWYyQ?t=0" data-vid="omTkOkjWYyQ" data-sec="0" target="_blank" rel="noopener">▶ 0:00 フック</a><a class="ts" href="https://youtu.be/omTkOkjWYyQ?t=27" data-vid="omTkOkjWYyQ" data-sec="27" target="_blank" rel="noopener">▶ 0:27 挨拶・本編</a>
+      </div>
+      <ul class="facts">
+        <li>ダイジェスト扱いのフックが約0:27まで（"Every YouTuber tells beginners the exact same lie…" から「3 key steps」の予告まで）。その後「Hey, I'm Karima…」で挨拶・本編</li>
+        <li>青空のWindows XP風の背景にUIモック（グラフの線が伸びる、コメントのポップアップ「How did your channel blow up」、「FINAL STEP」カードに「?」ボックス）</li>
+        <li>本人のカットの横に、キーワードを筆記体混じりで出す（「number one reason」「kills your momentum」）</li>
+        <li>ネオンの「STEP 1」タイトル。アニメ調のBロール</li>
+      </ul>
+      <div class="shots">
+        <figure class="shot">
+          <img src="images/31_shots/omTkOkjWYyQ_t10.jpg" alt="動画の画面：部屋のソファでノートに書き込む女性" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（0:10頃）：部屋のソファでノートに書き込む女性のカット</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/31_shots/omTkOkjWYyQ_t30.jpg" alt="動画の画面：正面で話す女性、右下に言語の一覧のUIが重なる" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（0:30頃）：同じ部屋で正面を向いて話す。右下に言語の一覧（Russian／Tamil／Telugu／Ukrainian）のUIが重なる</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/31_shots/omTkOkjWYyQ_t90.jpg" alt="動画の画面：ピンクの照明の部屋でアニメ調の絵のスケッチブックを見せる女性" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（1:30頃）：ピンクの照明の部屋で、アニメ調の絵を描いたスケッチブックを見せる女性</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10: 動画7 -->
+  <section class="sec" id="s10">
+    <div class="pad">
+      <div class="secno">10 / 13</div>
+      <div class="eyebrow">動画7　Aprilynne Alter（英語・How to grow on YouTube）</div>
+      <h2>ダイジェストの代わりに<span class="hl">約45秒のコールドオープン</span></h2>
+      <div class="meta-row"><span class="chip">ダイジェストなし</span><span class="chip">コールドオープン 約0:45</span><span class="chip">最初30秒 約12カット</span></div>
+      <div class="ts-row">
+        <a class="ts" href="https://youtu.be/EBMhiweVN2E?t=0" data-vid="EBMhiweVN2E" data-sec="0" target="_blank" rel="noopener">▶ 0:00 コールドオープン</a><a class="ts" href="https://youtu.be/EBMhiweVN2E?t=45" data-vid="EBMhiweVN2E" data-sec="45" target="_blank" rel="noopener">▶ 0:45 以降</a>
+      </div>
+      <ul class="facts">
+        <li>ダイジェストはなく、コールドオープン約0:45。ホワイトボードの後ろ姿 → サムネの集合 → 顔を覆うBロール → 正面で話す</li>
+        <li>黒背景にタイプライター式のタイトル「how d…」→ 白背景に「HOW TO GROW ON YOUTUBE」の成長曲線を3段階で組み立てる（0 to 1K／1K to 10K／10K to 100K）</li>
+        <li>YouTubeの盾のアンボックスで実績を証明。キーボードのEndキーのアップ、「0 to 1,000」のタイムライン図</li>
+      </ul>
+      <div class="shots">
+        <figure class="shot">
+          <img src="images/31_shots/EBMhiweVN2E_t4.jpg" alt="動画の画面：白い余白の枠の中、ホワイトボードの前の後ろ姿" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（0:04頃）：白い余白の枠の中。付箋と矢印を書いたホワイトボードの前の後ろ姿</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/31_shots/EBMhiweVN2E_t40.jpg" alt="動画の画面：keep creatingのネオンサインを背に正面で話す女性" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（0:40頃）：「keep creating」のネオンサインを背に、正面で話す</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/31_shots/EBMhiweVN2E_t72.jpg" alt="動画の画面：YouTubeロゴの入った箱を手に話す女性" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（1:12頃）：YouTubeロゴの入った箱を手に持って話す</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11: 動画8 -->
+  <section class="sec" id="s11">
+    <div class="pad">
+      <div class="secno">11 / 13</div>
+      <div class="eyebrow">動画8　無敵のレオ（モルディブ vlog 陸編）</div>
+      <h2>美しい絵から<span class="hl">一気に落とす</span>30秒</h2>
+      <div class="meta-row"><span class="chip on">ダイジェスト 0:00〜約0:30</span><span class="chip">最初30秒 約12カット</span></div>
+      <div class="ts-row">
+        <a class="ts" href="https://youtu.be/vApUANQx_lk?t=0" data-vid="vApUANQx_lk" data-sec="0" target="_blank" rel="noopener">▶ 0:00 ダイジェスト</a><a class="ts" href="https://youtu.be/vApUANQx_lk?t=30" data-vid="vApUANQx_lk" data-sec="30" target="_blank" rel="noopener">▶ 0:30 本編</a>
+      </div>
+      <ul class="facts">
+        <li>詩的な字幕（「地上の楽園モルディブ」「新婚夫婦が夢見るリゾート地」）で期待させる → 「しかしこの国にも裏がある」で「裏裏裏…」の文字反復グリッチ → 赤／ネオンのインパクト（「離婚率世界No.1」「溢れ出るゴミ」「人口密度」）→ 巨大な「陸」の文字 → 「モルディブの陸に男が1人で迷い込む」「海以外にもあったんかい」</li>
+        <li>前半は落ち着いた美しい絵、後半で落とす。<b>落差が設計されている</b></li>
+        <li><span class="k">本編</span>左上にタイトル帯（モルディブ陸）＋右上の小さなチップ（「男1人では誰も行かない国」「9割の観光客が寄らない首都」。章が変わるとチップが替わる）。自撮りで喋る顔、色分け＋強調語の字幕、小さな情報チップ（「モルディブメモ」）、「*5秒後閲覧注意」の警告テロップ</li>
+      </ul>
+      <div class="shots">
+        <figure class="shot">
+          <img src="images/31_shots/vApUANQx_lk_t1.jpg" alt="動画の画面：透き通った海に白い文字「地上の楽園 モルディブ」" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（0:01頃）：透き通った海に、白い明朝の文字「地上の楽園／モルディブ」</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/31_shots/vApUANQx_lk_t16.jpg" alt="動画の画面：自撮りの顔に赤と緑のかすれた文字が重なり、下に白い太字" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（0:16頃）：自撮りの顔に、赤と緑のかすれた文字「離婚率 世界No.1」「溢れ出るゴミ」「世界屈指の人口密度」が重なる。下に白い太字「モルディブの陸に／男が1人で迷い込む」</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="images/31_shots/vApUANQx_lk_t60.jpg" alt="動画の画面：車窓から見た橋。左上にタイトル、右上に緑のチップ、下に字幕" loading="lazy" decoding="async">
+          <figcaption><b>動画の画面</b>（1:00頃）：車窓から見た橋。左上にタイトル「モルディブの陸」、右上に緑のチップ「男1人では誰も行かない国」、下に字幕「この橋は中国が建てたものです」</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12: 共通パターン -->
+  <section class="sec" id="s12">
+    <div class="pad">
+      <div class="secno">12 / 13</div>
+      <div class="eyebrow">共通パターン</div>
+      <h2>8本から言える<span class="hl">冒頭の型</span></h2>
+      <div class="spec">
+        <div class="row"><div class="k">発言の「結論」だけを抜いて連続で見せる</div><div class="v">ダイジェストは説明ではなく、発言の結論やフックを<b>短く連続</b>でつなぐ。<span class="src">根拠：1（発言の結論だけを抜く）／2（社長の発言フックを短く連続）／5（実際の発言のフック＋強いテロップ）</span></div></div>
+        <div class="row"><div class="k">ダイジェストと本編でテロップの顔つきを切り替える</div><div class="v">ダイジェストは派手なインパクト文字、本編は常駐タイトル＋字幕。見た目で「ここから本編」と分かる。<span class="src">根拠：2（はっきり切り替わる）／1（ダイジェストはネオン枠の大きな太字、本編は下三分の一のネームテロップと章ストリップ）</span></div></div>
+        <div class="row"><div class="k">本編の前に「区切り」を1枚挟む</div><div class="v">ロゴのバンパー、黒地のカード、巨大な1文字などで、ダイジェストと本編の境目を作る。<span class="src">根拠：1（脳のCG→ロゴのバンパー）／2（黒地に白の明朝の説明カード）／5（黒地のテキストカード）／8（巨大な「陸」の文字）</span></div></div>
+        <div class="row"><div class="k">落差の設計</div><div class="v">期待させる絵や強いフックのあとに、トーンを<b>反対側へ振る</b>。<span class="src">根拠：8（美しい絵→「しかしこの国にも裏がある」で落とす）／5（強いフック→シネマ調で「順風満帆ではありませんでした」）</span></div></div>
+        <div class="row"><div class="k">本編に常駐表示・章チップ</div><div class="v">タイトルや章を画面の端に出し続け、途中から見ても今どこか分かるようにする。<span class="src">根拠：1（画面上部の章ストリップ）／2（左上の常駐タイトル）／8（左上タイトル帯＋章で替わる右上チップ）</span></div></div>
+        <div class="row"><div class="k">解説系はダイジェストを置かず、冒頭で結論・予告</div><div class="v">0:00から結論や手順の予告に入る。英語の2本はフックやコールドオープンで入る。<span class="src">根拠：3（結論＋手順の予告）／4（結論の予告）／6（「3 key steps」の予告）／7（約45秒のコールドオープン）</span></div></div>
+      </div>
+      <p class="note" style="margin-top:10px">最初30秒のカット数は<em>7〜39</em>と幅がある。最多は密着の2（約39）、最少は図解中心の3（約9）。いずれも概算。BGM・SEは映像からは不明。</p>
+    </div>
+  </section>
+
+  <!-- 13: 提案 -->
+  <section class="sec" id="s13">
+    <div class="pad">
+      <div class="secno">13 / 13</div>
+      <div class="eyebrow">提案</div>
+      <h2>密着動画・サムネ・編集に<span class="hl">どう使うか</span></h2>
+      <ol class="props">
+        <li><span><span class="tag">密着の冒頭</span>主役の発言から「結論」だけを抜き、短く連続でつなぐダイジェストにする（2・5の型）</span></li>
+        <li><span><span class="tag">本編への渡し</span>ダイジェストの最後に、誰に密着するかを書いた黒地のカードを1枚置いてから本編へ入る（2・5の型）</span></li>
+        <li><span><span class="tag">テロップ</span>ダイジェストは強いインパクト文字、本編は常駐タイトル＋字幕と、テロップの顔つきを分ける（2の型）</span></li>
+        <li><span><span class="tag">本編の表示</span>左上に常駐タイトル、右上に章チップを置き、章が変わるたびにチップを替える（8・1の型）</span></li>
+        <li><span><span class="tag">サムネ</span>ダイジェストで使う強いテロップの言葉（数字や発言の結論）を、サムネの文言の候補として並べて比べる（2・5のテロップを参考に）</span></li>
+      </ol>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<script>
+  const player = document.querySelector('.player');
+  const playerToggle = document.querySelector('.player-toggle');
+  const playerFrame = player.querySelector('iframe');
+  const playerAlt = player.querySelector('.player-alt');
+  const playerNowNo = player.querySelector('.player-now b');
+  const playerNowName = player.querySelector('.player-now-name');
+
+  const videoList = [
+    { id: 'pNxWeRIzRaA', name: 'テレ東AIアカデミー（中島聡×野田クリスタル）' },
+    { id: 'gHsBgJNub7o', name: '大東京多摩ch（密着・塗装／HP∞ No.2）' },
+    { id: '-ZX9-VMXnIo', name: 'たくと.YouTube攻略（動画構成）' },
+    { id: 'LciR3TPEAEM', name: 'テシマ（YouTube準備）' },
+    { id: 'Ouc-rnBPa-8', name: 'SHIZA（密着 岡村陽久／ADWAYS）' },
+    { id: 'omTkOkjWYyQ', name: 'kaye.creatives（YouTube成長3ステップ）' },
+    { id: 'EBMhiweVN2E', name: 'Aprilynne Alter（How to grow on YouTube）' },
+    { id: 'vApUANQx_lk', name: '無敵のレオ（モルディブ vlog 陸編）' }
+  ];
+
+  let currentVid = videoList[0].id;
+  // iframe の読み込み完了前は postMessage が届かないため、その間は src の差し替えで切り替える
+  let frameReady = false;
+  playerFrame.addEventListener('load', () => { frameReady = true; });
+
+  const setCollapsed = (collapsed) => {
+    player.classList.toggle('is-collapsed', collapsed);
+    playerToggle.setAttribute('aria-expanded', String(!collapsed));
+    playerToggle.textContent = collapsed ? '▶ 開く' : '▼ 折りたたむ';
+  };
+  playerToggle.addEventListener('click', () => {
+    setCollapsed(!player.classList.contains('is-collapsed'));
+  });
+
+  const sendPlayerCommand = (func, args) => {
+    playerFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args }), '*');
+  };
+
+  const updateNowPlaying = (vid) => {
+    const index = videoList.findIndex((v) => v.id === vid);
+    if (index >= 0) {
+      playerNowNo.textContent = String(index + 1);
+      playerNowName.textContent = videoList[index].name;
+    }
+    playerAlt.href = 'https://youtu.be/' + encodeURIComponent(vid);
+  };
+
+  document.querySelectorAll('a.ts').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      // Cmd/Ctrl/Shift+クリックは従来どおり別タブで開かせる
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      const vid = link.dataset.vid;
+      const seconds = Number(link.dataset.sec);
+      if (!vid || !Number.isFinite(seconds) || !playerFrame.contentWindow) return;
+      e.preventDefault();
+      setCollapsed(false);
+      // sticky でない幅（プレーヤーが本文の上に積まれている）ときだけ見える位置へ戻す
+      if (getComputedStyle(player).position !== 'sticky') {
+        player.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      if (!frameReady) {
+        frameReady = false;
+        playerFrame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(vid)
+          + '?enablejsapi=1&autoplay=1&start=' + Math.floor(seconds);
+      } else if (vid === currentVid) {
+        sendPlayerCommand('seekTo', [seconds, true]);
+        sendPlayerCommand('playVideo', []);
+      } else {
+        sendPlayerCommand('loadVideoById', [vid, seconds]);
+      }
+      currentVid = vid;
+      updateNowPlaying(vid);
+    });
+  });
+</script>
+</body>
+</html>
