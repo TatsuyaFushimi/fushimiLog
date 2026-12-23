@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>編集が早い人と遅い人の違い：Premiere時短ワザ15選</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+
+  :root {
+    --bg: #FAFAF8;
+    --ink: #2B2B2B;
+    --ink-soft: #74746C;
+    --ink-faint: #A6A59B;
+    --indigo: #3B4A9E;
+    --indigo-soft: #E8EAF6;
+    --indigo-line: #C6CCEA;
+    --orange: #F97316;
+    --orange-soft: #FFEEE0;
+    --line: #E2E0D6;
+    --green: #1E8A4C;
+    --green-soft: #DCF5E6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+    background: #ECEAE0;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  /* 勉強録トップへの戻るリンク。左上に固定し、上端に余白を取ってページ先頭では本文と重ねない */
+  body { padding-top: 36px; }
+  .back-link {
+    position: fixed; top: 8px; left: 8px; z-index: 10;
+    font-size: 12px; font-weight: 700; line-height: 1.5; color: #3A3A36; text-decoration: none;
+    background: #fff; border: 1px solid #C9C7BC; border-radius: 3px; padding: 2px 8px;
+  }
+  .back-link:hover { text-decoration: underline; }
+
+  /* 縦に繋げた1ページ。各セクションが元スライド1枚分 */
+  .page { max-width: 1100px; margin: 0 auto; padding: 28px 16px 56px; display: flex; flex-direction: column; gap: 28px; }
+
+  .sec {
+    --sp: clamp(150px, 36vw, 360px);
+    position: relative; overflow: hidden;
+    background: var(--bg);
+    border-radius: 4px;
+    box-shadow: 0 2px 24px rgba(0,0,0,0.10);
+  }
+  .bgimg { position: absolute; top: 0; left: 0; width: 100%; height: var(--sp); object-fit: cover; object-position: 50% 0%; z-index: 0; }
+  .bgov { position: absolute; top: 0; left: 0; width: 100%; height: var(--sp); z-index: 1; pointer-events: none; }
+
+  /* 上部は背景スクショ（顔）を見せ、本文は下地の上に置いて焼き込みテロップと重ねない */
+  .center, .pad {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column;
+    padding: calc(var(--sp) + 14px) clamp(16px, 5vw, 64px) clamp(24px, 4vw, 44px);
+    /* 背景スクショは上部の帯だけに敷く。下部の焼き込みテロップは本文エリアに入れない */
+  }
+  .center { align-items: center; text-align: center; }
+  .secno {
+    align-self: flex-end; margin-bottom: 4px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-faint);
+  }
+
+  .eyebrow {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.22em; color: var(--indigo);
+  }
+  h1, h2 { font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; color: var(--ink); }
+  .accent { color: var(--indigo); }
+
+  .pad > .eyebrow, .pad > h2 { align-self: flex-start; }
+  .pad > .eyebrow { margin-bottom: 4px; }
+  .pad > h2 { font-size: clamp(19px, 3.2vw, 26px); line-height: 1.55; margin-bottom: 14px; }
+
+  .lead { font-size: 15px; color: var(--ink-soft); line-height: 1.9; font-weight: 500; }
+
+  .panel { background: var(--bg); border-radius: 14px; padding: 4px 0; }
+  .it {
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 14px; text-align: left;
+  }
+  .it .tag {
+    display: inline-block; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px; font-weight: 900; color: var(--indigo);
+    background: var(--indigo-soft); padding: 1px 8px; border-radius: 4px; margin-bottom: 3px;
+  }
+  .it b {
+    display: block; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 15.5px; font-weight: 900; color: var(--ink); line-height: 1.5;
+  }
+  .it p { font-size: 13.5px; color: #3E3E38; font-weight: 500; line-height: 1.7; }
+  .it p em { font-style: normal; font-weight: 700; color: var(--indigo); }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  .row2, .row3, .row5 { display: flex; gap: 12px; }
+  .row2 > .it, .row3 > .it, .row5 > .it { flex: 1; }
+  .row5 { gap: 8px; }
+  .row5 .it { padding: 9px 11px; }
+  .row5 .it b { font-size: 14px; }
+  .row5 .it p { font-size: 12.5px; line-height: 1.6; }
+  .push > .row2 + .row2 { margin-top: 8px; }
+
+  .quote {
+    background: var(--indigo-soft); border-radius: 10px; padding: 8px 16px;
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 15px; font-weight: 900;
+    color: var(--ink); line-height: 1.7; text-align: center; margin-top: 10px;
+  }
+  .quote .hl { color: var(--indigo); }
+
+  .box {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-weight: 700; font-size: 14.5px; line-height: 1.55; color: var(--ink);
+    text-align: center;
+  }
+  .box.goal { background: var(--indigo-soft); border-color: var(--indigo-line); color: var(--indigo); }
+  .box.hot {
+    background: var(--orange-soft); border: 2px solid var(--orange); color: var(--orange);
+    box-shadow: 0 4px 22px rgba(249,115,22,0.18);
+  }
+  .arrow { color: var(--ink); font-size: 22px; font-weight: 700; line-height: 1; flex-shrink: 0; }
+  .flow { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .flow .box { flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center; }
+
+  /* ── 1 ── */
+  #s1 h1 { font-size: clamp(24px, 5vw, 42px); line-height: 1.6; }
+  #s1 h1 .hl { color: var(--indigo); }
+  #s1 .lead { margin-top: 14px; color: var(--ink); }
+  #s1 .lead.big { font-size: clamp(15px, 2.4vw, 18px); font-weight: 900; font-family: 'Zen Kaku Gothic New', sans-serif; line-height: 1.7; }
+  #s1 .lead.big .hl { color: var(--indigo); }
+
+  /* ── 2・3 ── */
+  #s2 .panel, #s3 .panel { width: 100%; max-width: 760px; }
+
+  /* ── 6 ── */
+  .spec { display: flex; flex-direction: column; gap: 6px; }
+  .spec .row { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .spec .k {
+    width: 150px; flex-shrink: 0; background: var(--indigo-soft); color: var(--indigo);
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 13.5px;
+    padding: 8px 12px; display: flex; align-items: center;
+  }
+  .spec .v { padding: 8px 14px; font-size: 13.5px; line-height: 1.65; color: var(--ink); font-weight: 500; }
+  .spec .v b { color: var(--indigo); font-weight: 700; }
+
+  /* ── 10 ── */
+  #s10 h2 { font-size: clamp(20px, 3.8vw, 30px); line-height: 1.7; }
+  #s10 h2 .hl { color: var(--indigo); }
+
+  @media (max-width: 720px) {
+    .page { padding: 12px 8px 40px; gap: 16px; }
+    .row2, .row3, .row5 { flex-direction: column; gap: 8px; }
+    .flow { flex-direction: column; gap: 6px; }
+    .flow .box { align-self: stretch; width: 100%; }
+    .flow .arrow { transform: rotate(90deg); }
+    .spec .row { flex-direction: column; }
+    .spec .k { width: 100%; padding: 5px 12px; }
+    .it b { font-size: 15px; }
+  }
+
+  .ai-fig { position: relative; background: #fff; border: 1px dashed var(--indigo-line); border-radius: 10px; padding: 18px 12px 10px; margin-top: 10px; }
+  .ai-fig::before { content: 'AI作成の図'; position: absolute; top: 2px; left: 10px; font-size: 10.5px; font-weight: 700; color: var(--ink-faint); }
+  .vs { display: flex; gap: 10px; align-items: stretch; }
+  .vs > div { flex: 1; border-radius: 8px; padding: 8px 12px; font-size: 13.5px; line-height: 1.65; font-weight: 500; }
+  .vs .bad { background: #F4F3EE; color: #5B5B54; border: 1px solid var(--line); }
+  .vs .good { background: var(--indigo-soft); color: var(--ink); border: 1px solid var(--indigo-line); }
+  .vs b { display: block; font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 12px; font-weight: 900; margin-bottom: 2px; }
+  .vs .good b { color: var(--indigo); }
+  .key { display: inline-block; font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 12.5px; color: var(--ink); background: #fff; border: 1px solid #B9B7AB; border-bottom-width: 2px; border-radius: 4px; padding: 0 7px; margin: 0 1px; }
+  .shot { width: 100%; display: block; border-radius: 6px; border: 1px solid var(--line); }
+  @media (max-width: 720px) { .vs { flex-direction: column; } }
+
+  /* 元動画プレーヤー（31と同じ仕組み）：広い画面は右列でsticky、狭い画面は上に積む */
+  :root { --accent-dark: #2F3B80; --accent-line: #C6CCEA; --accent-soft: #E8EAF6; }
+  .player-col { max-width: 1100px; margin: 0 auto; padding: 16px 16px 0; }
+  .player { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 10px; }
+  .player-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .player-title { font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+  .player-toggle { font: inherit; font-size: 11.5px; font-weight: 700; color: var(--ink-soft); background: #F4F3EE; border: 1px solid var(--line); border-radius: 2px; padding: 2px 8px; cursor: pointer; }
+  .player-now { font-size: 11.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; line-height: 1.5; }
+  .player-frame { aspect-ratio: 16 / 9; background: #1E1E1E; border-radius: 2px; overflow: hidden; }
+  .player-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .player-alt { display: inline-block; margin-top: 6px; font-size: 11.5px; color: var(--accent-dark); }
+  .player.is-collapsed .player-body { display: none; }
+  .player.is-collapsed .player-head { margin-bottom: 0; }
+  @media (min-width: 721px) and (max-width: 1199px) { .player-col { max-width: 480px; } }
+  @media (min-width: 1200px) {
+    .layout { max-width: 1480px; margin: 0 auto; padding: 28px 16px 56px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+    .layout > .page { grid-column: 1; grid-row: 1; max-width: none; margin: 0; padding: 0; }
+    .layout > .player-col { grid-column: 2; grid-row: 1; align-self: stretch; max-width: none; margin: 0; padding: 0; }
+    .player { position: sticky; top: 16px; }
+  }
+  .ts { display: inline-block; margin: 0 6px 4px 0; font-size: 11.5px; font-weight: 700; color: var(--accent-dark); text-decoration: none; white-space: nowrap; background: #fff; border: 1px solid var(--accent-line); border-radius: 2px; padding: 0 6px; }
+  .ts:hover { text-decoration: underline; }
+  .ts-row { margin-top: 10px; }
+</style>
+</head>
+<body>
+<a class="back-link" href="../index.html">← 勉強録</a>
+<div class="layout">
+<aside class="player-col">
+  <div class="player">
+    <div class="player-head">
+      <span class="player-title">元動画（▶で切り替わります）</span>
+      <button type="button" class="player-toggle" aria-expanded="true">▼ 折りたたむ</button>
+    </div>
+    <div class="player-body">
+      <div class="player-now">編集が早い人と遅い人の違い（動画編集で人生を切り拓く-やまと）</div>
+      <div class="player-frame">
+        <iframe src="https://www.youtube-nocookie.com/embed/FPkdAjZ0ltQ?enablejsapi=1" title="元動画" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <a class="player-alt" href="https://youtu.be/FPkdAjZ0ltQ" target="_blank" rel="noopener">再生されない場合は元動画を開く</a>
+    </div>
+  </div>
+</aside>
+<main class="page">
+
+  <section class="sec" id="s1">
+    <img class="bgimg" src="images/32_editing_tips/s0020.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.25)"></div>
+    <div class="center">
+      <div class="secno">01 / 10</div>
+      <h1>編集が早い人と遅い人の違い：<br><span class="hl">時短ワザ15選</span></h1>
+      <p class="lead big" style="margin-top:14px;font-weight:900;font-family:'Zen Kaku Gothic New',sans-serif;font-size:clamp(15px,2.4vw,18px);line-height:1.7">同じ作業を「手で全部やる人」と「ショートカットと仕組みで済ます人」で比べた動画です。</p>
+      <p class="lead">Premiere Proの操作例。解説者は、時短術を使うと編集時間が<b>2/3くらいになる可能性</b>があると話しています（本人の見立て）。</p>
+      <div class="ts-row"><a class="ts" href="https://youtu.be/FPkdAjZ0ltQ?t=0" data-vid="FPkdAjZ0ltQ" data-sec="0" target="_blank" rel="noopener">▶ 0:00 冒頭</a></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s2">
+    <img class="bgimg" src="images/32_editing_tips/s0110.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.15)"></div>
+    <div class="pad">
+      <div class="secno">02 / 10</div>
+      <div class="eyebrow">全体像</div>
+      <h2>動画の作り：ポンコツ編集者 vs エリート編集者</h2>
+      <div class="panel stack">
+        <div class="vs"><div class="bad"><b>ポンコツ編集者のやり方</b>マウスで一つずつ。レーザーツールで切る／パネルをクリック／コピペを繰り返す</div><div class="good"><b>エリート編集者のやり方</b>ショートカットを設定し、プリセットや一括操作で済ます</div></div>
+        <div class="it"><b>全部で15場面。質問→ポンコツ回答→正解、の順</b><p>カット・タブ選択・テロップ・エフェクト・差し込み・修正・保存・確認まで、編集の流れ順に出てきます。</p></div>
+        <div class="it"><b>解説者の主張：時短術より、まず方向性</b><p>コテ先の時短術を身につけても、方向性が違えば低単価のまま。これは動画の最後に出てくる一番の主張です。</p></div>
+      </div>
+      <div class="ts-row"><a class="ts" href="https://youtu.be/FPkdAjZ0ltQ?t=82" data-vid="FPkdAjZ0ltQ" data-sec="82" target="_blank" rel="noopener">▶ 1:22 最初の質問</a></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s3">
+    <img class="bgimg" src="images/32_editing_tips/s0150.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.2)"></div>
+    <div class="pad">
+      <div class="secno">03 / 10</div>
+      <div class="eyebrow">①カット</div>
+      <h2>カットは、レーザーツールを使わない</h2>
+      <div class="panel stack">
+        <div class="ai-fig"><div class="flow">
+          <div class="box">波形がない所に<br><span class="key">D</span> 編集点を追加</div><span class="arrow">→</span>
+          <div class="box hot"><span class="key">F</span> 前を詰める<br>または <span class="key">G</span> 次を詰める</div><span class="arrow">→</span>
+          <div class="box goal">カット完了<br>（2キーだけ）</div></div></div>
+        <div class="row2">
+          <div class="it"><b>事前にショートカットを設定しておく</b><p>D＝編集点を追加、F＝前の編集点を再生ヘッドまでリップルトリミング、G＝次の編集点を再生ヘッドまでリップルトリミング</p></div>
+          <div class="it"><b><span class="key">A</span> <span class="key">S</span> でズーム</b><p>タイムラインの拡大・縮小もキーで。ポンコツ編集者は、レーザーで切って選択ツールに戻し、デリートを繰り返していた</p></div>
+        </div></div>
+      <div class="ts-row"><a class="ts" href="https://youtu.be/FPkdAjZ0ltQ?t=104" data-vid="FPkdAjZ0ltQ" data-sec="104" target="_blank" rel="noopener">▶ 1:44 高速カット</a></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s4">
+    <img class="bgimg" src="images/32_editing_tips/s0225.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.15)"></div>
+    <div class="pad">
+      <div class="secno">04 / 10</div>
+      <div class="eyebrow">②選択・移動</div>
+      <h2>タブも、トラックも、マウスで触らない</h2>
+      <div class="panel stack">
+        <div class="row2">
+          <div class="it"><span class="tag">タブの選択</span><b>数字キーでパネルを切り替える</b><p>例：<span class="key">3</span>でエフェクト、<span class="key">5</span>でプロパティ。マウスで探す手間がなくなる（解説者の設定）</p></div>
+          <div class="it"><span class="tag">トラックターゲット</span><b><span class="key">Shift</span>＋数字で切り替える</b><p>Shift＋1〜5でV1〜V5をオン／オフ。カーソルを動かさずに済む</p></div>
+        </div>
+        <div class="it"><b>トラックターゲットを使う場面は主に3つ</b><p>①クリップを自動で選択したいとき（オンのトラックが軸）　②特定トラックの編集点だけ移動したいとき　③コピーしたクリップを、オンのトラックへペーストしたいとき</p></div>
+      </div>
+      <img class="shot" style="margin-top:8px;max-height:200px;object-fit:cover" src="images/32_editing_tips/s0600.jpg" alt="トラックターゲットの説明場面">
+      <p class="lead" style="font-size:12px;margin-top:4px">画面：トラックターゲットの使い方を説明する場面（10:00付近）</p>
+      <div class="ts-row"><a class="ts" href="https://youtu.be/FPkdAjZ0ltQ?t=187" data-vid="FPkdAjZ0ltQ" data-sec="187" target="_blank" rel="noopener">▶ 3:07 タブの選択</a><a class="ts" href="https://youtu.be/FPkdAjZ0ltQ?t=554" data-vid="FPkdAjZ0ltQ" data-sec="554" target="_blank" rel="noopener">▶ 9:14 トラックターゲット</a></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s5">
+    <img class="bgimg" src="images/32_editing_tips/s0280.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.15)"></div>
+    <div class="pad">
+      <div class="secno">05 / 10</div>
+      <div class="eyebrow">③テロップ</div>
+      <h2>テロップは、色の切り替えも修正もまとめてやる</h2>
+      <div class="panel stack">
+        <div class="it"><span class="tag">高速入力</span><b>境界線を先に作っておき、チェックで色を変える</b><p>境界線を赤にしておき、内側と境界線のチェックを入れ替えるだけで文字色が変わる。「現状維持は退化」の一部だけ赤にする、も一瞬</p></div>
+        <div class="row2">
+          <div class="it"><span class="tag">誤字の一括修正</span><b>テキストの検索→置換</b><p>例：「山和」を検索すると3件ヒット。「大和」に置き換えれば全部直る</p></div>
+          <div class="it"><span class="tag">位置ずれの一括修正</span><b>正しい位置をコピー→全選択にペースト</b><p>モーションの位置を直して（960）、その設定をコピー。ずれたテロップ全部にペーストする</p></div>
+        </div></div>
+      <img class="shot" style="margin-top:8px;max-height:190px;object-fit:cover;object-position:50% 20%" src="images/32_editing_tips/s0780.jpg" alt="テロップ位置の修正の場面">
+      <p class="lead" style="font-size:12px;margin-top:4px">画面：モーションの位置をコピーして他のテロップに貼る場面（13:00付近）</p>
+      <div class="ts-row"><a class="ts" href="https://youtu.be/FPkdAjZ0ltQ?t=249" data-vid="FPkdAjZ0ltQ" data-sec="249" target="_blank" rel="noopener">▶ 4:09 テロップ入力</a><a class="ts" href="https://youtu.be/FPkdAjZ0ltQ?t=660" data-vid="FPkdAjZ0ltQ" data-sec="660" target="_blank" rel="noopener">▶ 11:00 誤字の一括修正</a><a class="ts" href="https://youtu.be/FPkdAjZ0ltQ?t=730" data-vid="FPkdAjZ0ltQ" data-sec="730" target="_blank" rel="noopener">▶ 12:10 位置ずれの修正</a></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s6">
+    <img class="bgimg" src="images/32_editing_tips/s0395.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.15)"></div>
+    <div class="pad">
+      <div class="secno">06 / 10</div>
+      <div class="eyebrow">④エフェクト</div>
+      <h2>エフェクトは、コピペではなくプリセットにする</h2>
+      <div class="panel stack">
+        <div class="ai-fig"><div class="flow">
+          <div class="box">エフェクトを<br>作る</div><span class="arrow">→</span>
+          <div class="box hot">右クリック<br>→ プリセットを保存</div><span class="arrow">→</span>
+          <div class="box goal">他のクリップへ<br>ドラッグするだけ</div></div></div>
+        <div class="row2">
+          <div class="it"><b>プリセットの強み</b><p>プロジェクトファイルをまたいでも使える。「ぼやっと出る」など、よく使う動きを保存しておく（インポイント基準で保存）</p></div>
+          <div class="it"><b>消すときは「属性を削除」</b><p>クリップを全部選び、右クリック→属性を削除。Lumetriカラーだけにチェックを残してOKすれば、一括で消える</p></div>
+        </div></div>
+      <img class="shot" style="margin-top:8px;max-height:170px;object-fit:cover;object-position:50% 30%" src="images/32_editing_tips/s0545.jpg" alt="属性を削除のダイアログ">
+      <p class="lead" style="font-size:12px;margin-top:4px">画面：属性を削除でLumetriカラーだけを選ぶ場面（9:00付近）</p>
+      <div class="ts-row"><a class="ts" href="https://youtu.be/FPkdAjZ0ltQ?t=318" data-vid="FPkdAjZ0ltQ" data-sec="318" target="_blank" rel="noopener">▶ 5:18 エフェクトの使い回し</a><a class="ts" href="https://youtu.be/FPkdAjZ0ltQ?t=486" data-vid="FPkdAjZ0ltQ" data-sec="486" target="_blank" rel="noopener">▶ 8:06 エフェクト削除</a></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s7">
+    <img class="bgimg" src="images/32_editing_tips/s0415.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.15)"></div>
+    <div class="pad">
+      <div class="secno">07 / 10</div>
+      <div class="eyebrow">⑤差し込み・ずれ</div>
+      <h2>クリップの間の差し込みも、ずれ直しも、⌘ひとつ</h2>
+      <div class="panel stack">
+        <div class="vs"><div class="bad"><b>差し込み：ポンコツ</b>後ろのクリップを全部選んで右へずらす→素材をドラッグ→空きをデリート</div><div class="good"><b>差し込み：エリート</b>素材をドラッグし、<span class="key">⌘</span>を押しながら差し込み位置で離すだけ</div></div>
+        <div class="vs"><div class="bad"><b>1フレームのずれ：ポンコツ</b>前のクリップをずらし、後ろのクリップもずらす（2ステップ）</div><div class="good"><b>1フレームのずれ：エリート</b>編集点を<span class="key">⌘</span>を押しながらつかんで合わせる（1ステップ）</div></div>
+      </div>
+      <img class="shot" style="margin-top:8px;max-height:150px;object-fit:cover;object-position:50% 40%" src="images/32_editing_tips/s0470.jpg" alt="ずれを直す場面">
+      <div class="ts-row"><a class="ts" href="https://youtu.be/FPkdAjZ0ltQ?t=402" data-vid="FPkdAjZ0ltQ" data-sec="402" target="_blank" rel="noopener">▶ 6:42 差し込み</a><a class="ts" href="https://youtu.be/FPkdAjZ0ltQ?t=453" data-vid="FPkdAjZ0ltQ" data-sec="453" target="_blank" rel="noopener">▶ 7:33 ずれ直し</a></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s8">
+    <img class="bgimg" src="images/32_editing_tips/s0950.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.15)"></div>
+    <div class="pad">
+      <div class="secno">08 / 10</div>
+      <div class="eyebrow">⑥複数項目・画面</div>
+      <h2>項目を並べるなら、目分量ではなく「数値」</h2>
+      <div class="panel stack">
+        <div class="ai-fig"><div class="flow">
+          <div class="box">項目1<br>位置 540</div><span class="arrow">＋200</span>
+          <div class="box">項目2<br>位置 740</div><span class="arrow">＋200</span>
+          <div class="box hot">項目3<br>位置 940</div></div></div>
+        <div class="row2">
+          <div class="it"><b>Optionでドラッグして複製、あとは数値</b><p>目分量で動かすと「ほぼ一緒」になり、ずれる。200ずつ足せば、間隔が完全にそろう</p></div>
+          <div class="it"><b>確認は<span class="key">H</span>でフルスクリーン</b><p>プレビューを引き伸ばすと他のパネルが見えなくなる。動画だけ確認したいときは、フルスクリーンのショートカットで全画面にする（解説者はHに設定）</p></div>
+        </div></div>
+      <div class="ts-row"><a class="ts" href="https://youtu.be/FPkdAjZ0ltQ?t=891" data-vid="FPkdAjZ0ltQ" data-sec="891" target="_blank" rel="noopener">▶ 14:51 複数項目の作成</a><a class="ts" href="https://youtu.be/FPkdAjZ0ltQ?t=993" data-vid="FPkdAjZ0ltQ" data-sec="993" target="_blank" rel="noopener">▶ 16:33 画面を大きく</a></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s9">
+    <img class="bgimg" src="images/32_editing_tips/s0840.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.2)"></div>
+    <div class="pad">
+      <div class="secno">09 / 10</div>
+      <div class="eyebrow">⑦保存・最終確認</div>
+      <h2>素材は保存先を決めて落とす。納品前は、時間を置く</h2>
+      <div class="panel stack">
+        <div class="row2">
+          <div class="it"><span class="tag">画像の保存</span><b>ダウンロード時に保存先を毎回選ぶ</b><p>Chromeの設定で「ダウンロード前に各ファイルの保存場所を確認する」をオンにすると、画像フォルダへ直接入れられ、あとの整理が不要になる</p></div>
+          <div class="it"><span class="tag">最終確認</span><b>編集直後に確認しない</b><p>編集した直後は「間違いはない」というバイアスがかかり、ミスに気づきにくい</p></div>
+        </div>
+        <div class="ai-fig"><div class="flow">
+          <div class="box">編集完了</div><span class="arrow">→</span>
+          <div class="box hot">少し時間を置く</div><span class="arrow">→</span>
+          <div class="box">最終確認</div><span class="arrow">→</span>
+          <div class="box goal">納品<br>（修正が減る＝最大の時短）</div></div></div>
+      </div>
+      <div class="ts-row"><a class="ts" href="https://youtu.be/FPkdAjZ0ltQ?t=794" data-vid="FPkdAjZ0ltQ" data-sec="794" target="_blank" rel="noopener">▶ 13:14 画像保存</a><a class="ts" href="https://youtu.be/FPkdAjZ0ltQ?t=1049" data-vid="FPkdAjZ0ltQ" data-sec="1049" target="_blank" rel="noopener">▶ 17:29 最終確認</a></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s10">
+    <img class="bgimg" src="images/32_editing_tips/s1020.jpg" alt="">
+    <div class="bgov" style="background:rgba(250,250,248,0.25)"></div>
+    <div class="pad">
+      <div class="secno">10 / 10</div>
+      <div class="eyebrow">まとめ</div>
+      <h2>時短術も大事。でも一番大事なのは、<span class="hl">正しい方向性で努力すること</span></h2>
+      <div class="panel stack">
+        <div class="quote" style="margin-top:0">コテ先の時短術を身につけても、方向性が間違っていたら一生低単価のまま。</div>
+        <div class="it"><b>この動画から持ち帰れる使い方</b><p>カットはD・F・G／パネルと トラックは数字キー／エフェクトはプリセット／直しは検索置換とコピペ／並べるなら数値／確認は時間を置く</p></div>
+        <div class="it"><p style="font-size:12.5px;color:#5B5B54">割り引いて読む点：動画の終盤は、解説者のLINE登録者向け勉強会（月収10万円ロードマップ）の案内です。「2/3になる」「視聴者の成果者の9割が参加」といった数字は本人の見立てで、根拠は動画内に示されていません。ショートカットのキー割り当ては本人の設定で、初期設定ではありません。</p></div>
+      </div>
+      <div class="ts-row"><a class="ts" href="https://youtu.be/FPkdAjZ0ltQ?t=1167" data-vid="FPkdAjZ0ltQ" data-sec="1167" target="_blank" rel="noopener">▶ 19:27 いちばん伝えたいこと</a></div>
+    </div>
+  </section>
+
+</main>
+</div>
+<script>
+  const player = document.querySelector('.player');
+  const playerToggle = document.querySelector('.player-toggle');
+  const playerFrame = player.querySelector('iframe');
+  let frameReady = false;
+  playerFrame.addEventListener('load', () => { frameReady = true; });
+  const setCollapsed = (c) => {
+    player.classList.toggle('is-collapsed', c);
+    playerToggle.setAttribute('aria-expanded', String(!c));
+    playerToggle.textContent = c ? '▶ 開く' : '▼ 折りたたむ';
+  };
+  playerToggle.addEventListener('click', () => setCollapsed(!player.classList.contains('is-collapsed')));
+  const cmd = (func, args) => playerFrame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args }), '*');
+  document.querySelectorAll('a.ts').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      const sec = Number(link.dataset.sec);
+      if (!Number.isFinite(sec) || !playerFrame.contentWindow) return;
+      e.preventDefault();
+      setCollapsed(false);
+      if (getComputedStyle(player).position !== 'sticky') player.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!frameReady) {
+        playerFrame.src = 'https://www.youtube-nocookie.com/embed/' + link.dataset.vid + '?enablejsapi=1&autoplay=1&start=' + Math.floor(sec);
+      } else { cmd('seekTo', [sec, true]); cmd('playVideo', []); }
+    });
+  });
+</script>
+</body>
+</html>
