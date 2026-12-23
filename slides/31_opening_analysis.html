@@ -99,6 +99,16 @@
   }
   .prompt-btn:hover { background: var(--accent-soft); }
   .prompt-status { font-size: 11.5px; font-weight: 700; color: var(--accent-dark); }
+  /* 全8本まとめDL。.prompt-bar は個別バー用JS（コピー・Blob保存）が拾うので別クラスにする */
+  .prompt-all {
+    display: inline-flex; align-items: center;
+    margin-top: 12px; padding: 4px 8px;
+    background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 2px;
+  }
+  .player .prompt-all { display: flex; margin-top: 8px; }
+  /* 右列300pxやスマホ幅ではラベルが1行に収まらない */
+  .prompt-all { max-width: 100%; }
+  .prompt-all .prompt-btn { white-space: normal; }
   .prompt-text {
     margin: -4px 0 10px; max-height: 220px; overflow: auto;
     font-size: 11.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-all;
@@ -249,6 +259,9 @@
       </div>
       <a class="player-alt" href="https://youtu.be/pNxWeRIzRaA" target="_blank" rel="noopener">再生されない場合は元動画を開く</a>
     </div>
+    <div class="prompt-all">
+      <a class="prompt-btn" href="prompts/digest_prompts_all.zip" download="digest_prompts_all.zip">全8本のプロンプトをまとめてダウンロード（zip）</a>
+    </div>
   </div>
 </aside>
 
@@ -265,6 +278,9 @@
         <div class="row"><div class="k">読む順番</div><div class="v">比較表で全体をつかむ → 動画ごとの「見たこと」 → 共通パターン → 提案</div></div>
         <div class="row"><div class="k">▶ボタン</div><div class="v">右のプレーヤーがその動画のその秒に切り替わる。Cmd／Ctrl／Shift＋クリックでYouTubeを新しいタブで開く</div></div>
         <div class="row"><div class="k">数字の扱い</div><div class="v">カット数は冒頭の映像のシーン切替から数えた<b>概算</b>（点滅するテロップの分だけ多めに出る）。BGM・SEは<b>映像からは不明</b>なので扱わない</div></div>
+      </div>
+      <div class="prompt-all">
+        <a class="prompt-btn" href="prompts/digest_prompts_all.zip" download="digest_prompts_all.zip">全8本のプロンプトをまとめてダウンロード（zip）</a>
       </div>
     </div>
   </section>
@@ -2624,6 +2640,11 @@
       tmp.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
+  });
+
+  document.querySelectorAll('.prompt-all').forEach((box) => {
+    box.addEventListener('click', (e) => { e.stopPropagation(); });
+    box.addEventListener('keydown', (e) => { e.stopPropagation(); });
   });
 </script>
 </body>
