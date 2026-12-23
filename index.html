@@ -324,7 +324,7 @@
       <span class="tb-icon">🎬</span>
       <span class="tb-body">
         <span class="tb-label">動画要約</span>
-        <span class="tb-count">6本</span>
+        <span class="tb-count">5本</span>
       </span>
     </button>
 
@@ -332,7 +332,15 @@
       <span class="tb-icon">💼</span>
       <span class="tb-body">
         <span class="tb-label">発表資料</span>
-        <span class="tb-count">12本</span>
+        <span class="tb-count">10本</span>
+      </span>
+    </button>
+
+    <button class="tab-btn" onclick="switchTab('business')" id="tab-business">
+      <span class="tb-icon">📋</span>
+      <span class="tb-body">
+        <span class="tb-label">業務関連</span>
+        <span class="tb-count">2本</span>
       </span>
     </button>
 
@@ -714,28 +722,10 @@
           <div class="card-body">
             <div class="card-meta">
               <span class="badge badge-gray">スライド</span>
-              <span class="badge badge-gray">14枚</span>
+              <span class="badge badge-gray">13枚</span>
             </div>
             <div class="card-title">冒頭ダイジェスト解析<br>8本の編集を分解する</div>
             <div class="card-desc">密着・解説・vlogなど8本の冒頭約2分を、ダイジェストの長さ・カット数・テロップ・本編への渡し方で比較。</div>
-            <div class="card-footer">
-              <span class="card-arrow">→</span>
-            </div>
-          </div>
-        </a>
-
-        <!-- 31 冒頭ダイジェスト再現プロンプト -->
-        <a class="card" href="slides/31_digest_prompts.html">
-          <div class="card-thumb">
-            <iframe src="slides/31_digest_prompts.html" scrolling="no" tabindex="-1"></iframe>
-          </div>
-          <div class="card-body">
-            <div class="card-meta">
-              <span class="badge badge-gray">プロンプト集</span>
-              <span class="badge badge-gray">8本</span>
-            </div>
-            <div class="card-title">冒頭ダイジェスト再現プロンプト<br>自分の素材で8本の型を作る</div>
-            <div class="card-desc">8本の冒頭の型を、自分の素材で再現してmp4を出す指示書。Claude Code・Codexに貼って使う。</div>
             <div class="card-footer">
               <span class="card-arrow">→</span>
             </div>
@@ -944,6 +934,18 @@
           </div>
         </a>
 
+      </div>
+    </div>
+
+    <!-- 業務関連 -->
+    <div class="tab-panel" id="panel-business">
+      <div class="panel-header">
+        <div class="ph-label">業務関連</div>
+        <h2>業務で使う手順サイト</h2>
+        <p>業務で使う手順サイトなどの一覧。</p>
+      </div>
+      <div class="grid">
+
         <!-- 手順サイト ざいしんテロップ完コピ -->
         <a class="card" href="zaishin-telop-guide/index.html">
           <div class="card-thumb">
@@ -990,7 +992,7 @@
         <p>伏見勉強録に掲載されているすべての資料。</p>
       </div>
 
-      <div class="section-sep">発表資料 <span class="ss-badge">12本</span></div>
+      <div class="section-sep">発表資料 <span class="ss-badge">10本</span></div>
       <div class="grid">
         <a class="card" href="slides/01_manual.html">
           <div class="card-thumb"><iframe src="slides/01_manual.html" scrolling="no" tabindex="-1"></iframe></div>
@@ -1082,6 +1084,10 @@
             <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
+      </div>
+
+      <div class="section-sep">業務関連 <span class="ss-badge">2本</span></div>
+      <div class="grid">
         <a class="card" href="zaishin-telop-guide/index.html">
           <div class="card-thumb"><iframe src="zaishin-telop-guide/index.html" scrolling="no" tabindex="-1"></iframe></div>
           <div class="card-body">
@@ -1102,7 +1108,7 @@
         </a>
       </div>
 
-      <div class="section-sep">動画要約 <span class="ss-badge">6本</span></div>
+      <div class="section-sep">動画要約 <span class="ss-badge">5本</span></div>
       <div class="grid">
         <a class="card" href="slides/27_feedback_receiving.html">
           <div class="card-thumb"><iframe src="slides/27_feedback_receiving.html" scrolling="no" tabindex="-1"></iframe></div>
@@ -1119,15 +1125,6 @@
             <div class="card-meta"><span class="badge badge-gray">スライド</span></div>
             <div class="card-title">冒頭ダイジェスト解析</div>
             <div class="card-desc">8本の冒頭約2分を、ダイジェスト・カット数・テロップ・本編への渡し方で比較。</div>
-            <div class="card-footer"><span class="card-arrow">→</span></div>
-          </div>
-        </a>
-        <a class="card" href="slides/31_digest_prompts.html">
-          <div class="card-thumb"><iframe src="slides/31_digest_prompts.html" scrolling="no" tabindex="-1"></iframe></div>
-          <div class="card-body">
-            <div class="card-meta"><span class="badge badge-gray">プロンプト集</span></div>
-            <div class="card-title">冒頭ダイジェスト再現プロンプト</div>
-            <div class="card-desc">8本の冒頭の型を自分の素材で再現してmp4を出す指示書。</div>
             <div class="card-footer"><span class="card-arrow">→</span></div>
           </div>
         </a>
@@ -1318,7 +1315,7 @@
   // ページ読み込み時にハッシュ復元
   (function() {
     const hash = location.hash.replace('#', '');
-    if (['ai', 'summary', 'video', 'work', 'all'].includes(hash)) {
+    if (['ai', 'summary', 'video', 'work', 'business', 'all'].includes(hash)) {
       switchTab(hash);
     }
   })();
