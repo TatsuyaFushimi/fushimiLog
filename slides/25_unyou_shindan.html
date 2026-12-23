@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>資料を読んだら、自分のAI運用が直る（運用診断）</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+
+  :root {
+    --bg: #FAFAF8;
+    --panel: #F2F1EA;
+    --ink: #2B2B2B;
+    --ink-soft: #74746C;
+    --ink-faint: #A6A59B;
+    --indigo: #3B4A9E;
+    --indigo-soft: #E8EAF6;
+    --indigo-line: #C6CCEA;
+    --orange: #F97316;
+    --orange-soft: #FFEEE0;
+    --line: #E2E0D6;
+    --green: #1E8A4C;
+    --green-soft: #DCF5E6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { width: 100%; height: 100%; }
+  body {
+    position: relative;
+    overflow: hidden;
+    font-family: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+    background: #ECEAE0;
+    color: var(--ink);
+    user-select: none;
+    cursor: pointer;
+  }
+
+  /* 勉強録トップへの戻るリンク。表示中はfitDeckが上端36pxを空けてスライドと重ねない。
+     580px未満（index.htmlのサムネiframe=540pxを含む）では出さず、従来の配置のままにする */
+  .back-link {
+    display: none;
+    position: fixed; top: 8px; left: 8px; z-index: 10;
+    font-size: 12px; font-weight: 700; line-height: 1.5; color: #3A3A36; text-decoration: none;
+    background: #fff; border: 1px solid #C9C7BC; border-radius: 3px; padding: 2px 8px;
+  }
+  .back-link:hover { text-decoration: underline; }
+  @media (min-height: 580px) {
+    .back-link { display: block; }
+  }
+
+  /* 960x540固定のままtransformで拡縮（fitDeckで計算）。ナビ分の高さは残して重ならないようにする */
+  .deck {
+    width: 960px; height: 540px;
+    position: absolute; left: 0; top: 0;
+    transform-origin: 0 0;
+    overflow: hidden;
+    box-shadow: 0 2px 24px rgba(0,0,0,0.10);
+  }
+
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    flex-direction: column;
+    background: var(--bg);
+  }
+  .slide.active { display: flex; }
+
+  .pageno {
+    position: absolute; top: 24px; right: 32px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    z-index: 3;
+    background: rgba(255,255,255,0.85); border-radius: 4px; padding: 2px 8px;
+  }
+  .pageno b { color: var(--ink-soft); }
+
+  .nav {
+    position: fixed; bottom: 16px; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; z-index: 100;
+  }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #D8D6C9;
+    transition: background 0.2s, transform 0.2s;
+    cursor: pointer;
+  }
+  .dot.active { background: var(--indigo); transform: scale(1.5); }
+  .nav-arrow {
+    color: #C3C1B5; font-size: 14px;
+    cursor: pointer; padding: 4px 8px;
+    transition: color 0.2s;
+    background: none; border: none;
+    font-family: inherit;
+  }
+  .nav-arrow:hover { color: var(--indigo); }
+
+  .eyebrow {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 12px; font-weight: 700; letter-spacing: 0.22em;
+    color: var(--indigo);
+  }
+  h1, h2, h3 {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .lead { font-size: 15px; color: var(--ink); line-height: 1.9; font-weight: 500; }
+
+  .center {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 0 70px;
+  }
+  .pad {
+    flex: 1;
+    padding: 50px 56px 40px;
+    display: flex; flex-direction: column;
+  }
+  .slide > .center, .slide > .pad { position: relative; z-index: 2; }
+
+  /* 段階表示（クリック／矢印キーで1個ずつ出す演出） */
+  [data-step] { opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+  [data-step].shown { opacity: 1; pointer-events: auto; }
+
+  /* ── 背景画像（後から <img class="bgimg"> を差し込む。画像なしでも .bgov だけで成立する） ── */
+  .bgimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; z-index: 0; }
+  .bgov { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: rgba(250,250,248,var(--ov, 0.25)); }
+
+  /* 本文背面の白い下地（絵が出ても読めるように） */
+  .under { background: rgba(255,255,255,0.80); border-radius: 8px; padding: 10px 16px; }
+  .slide .pad > .eyebrow, .slide .pad > h2 { align-self: flex-start; background: rgba(255,255,255,0.88); border-radius: 6px; }
+  .slide .pad > .eyebrow { padding: 3px 12px; margin-bottom: 8px; }
+  .slide .pad > h2 { padding: 4px 14px; font-size: 24px; line-height: 1.5; margin-bottom: 14px; }
+  .accent { color: var(--indigo); }
+  .warn { color: var(--orange); }
+
+  /* ── 部品 ── */
+  .box {
+    background: #fff; border: 1px solid var(--line); border-radius: 6px;
+    padding: 12px 16px;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-weight: 700; font-size: 14.5px; line-height: 1.55; color: var(--ink);
+    text-align: center;
+  }
+  .box small { display: block; font-size: 12px; color: var(--ink-soft); font-weight: 500; margin-top: 2px; }
+  .box.goal { background: var(--indigo-soft); border-color: var(--indigo-line); color: var(--indigo); }
+  .box.hot { background: var(--orange-soft); border: 2px solid var(--orange); color: var(--orange); }
+  .box.good { background: var(--green-soft); border-color: #B5E3C8; color: var(--green); }
+  .box.dim { background: var(--panel); color: var(--ink-soft); }
+  .arrow { color: var(--ink-soft); font-size: 20px; font-weight: 700; line-height: 1; flex-shrink: 0; }
+  .flow { display: flex; align-items: center; gap: 10px; }
+  .flow .box { flex: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+
+  /* 項目名と内容の表 */
+  .spec { display: flex; flex-direction: column; gap: 6px; }
+  .spec .row { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .spec .k {
+    width: 150px; flex-shrink: 0; background: var(--indigo-soft); color: var(--indigo);
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 13px;
+    padding: 8px 12px; display: flex; align-items: center;
+  }
+  .spec .v { padding: 8px 14px; font-size: 13.5px; line-height: 1.65; color: var(--ink); font-weight: 500; }
+  .spec .v b { color: var(--indigo); font-weight: 700; }
+
+  .note-list { display: flex; flex-direction: column; gap: 5px; list-style: none; }
+  .note-list li { font-size: 13px; color: var(--ink); line-height: 1.7; font-weight: 500; padding-left: 14px; position: relative; }
+  .note-list li::before { content: '・'; position: absolute; left: 0; color: var(--ink-faint); }
+  .note-list li b { font-weight: 700; }
+
+  .cols { display: flex; gap: 14px; }
+  .cols > * { flex: 1; }
+  .colhead {
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-size: 12.5px; font-weight: 900; color: #fff;
+    padding: 6px 12px; border-radius: 6px; text-align: center; margin-bottom: 6px;
+  }
+  .colhead.l { background: var(--ink-soft); }
+  .colhead.r { background: var(--indigo); }
+
+  /* 実例ごとの「意味」ブロック（詰まっていた所／変えたこと／良くなること） */
+  .imi .k { width: 120px; background: var(--orange-soft); color: var(--ink); }
+  .imi .v { font-size: 13px; line-height: 1.6; padding: 6px 12px; }
+  #sintro .spec .k { width: 190px; }
+
+  /* ══════════ SLIDE 1 ══════════ */
+  #s1 h1 { font-size: 38px; line-height: 1.6; background: rgba(255,255,255,0.86); border-radius: 8px; padding: 6px 22px; }
+  #s1 h1 .hl { color: var(--indigo); }
+  #s1 .lead { margin-top: 22px; background: rgba(255,255,255,0.86); border-radius: 8px; padding: 6px 20px; }
+
+  /* ══════════ SLIDE 2 ══════════ */
+  #s2 .center, #s12 .center { align-items: flex-start; text-align: left; padding: 0 80px; }
+  #s2 h1 { font-size: 36px; line-height: 1.7; background: rgba(255,255,255,0.86); border-radius: 8px; padding: 6px 20px; }
+  #s2 h1 .neg { color: var(--ink-soft); }
+  #s2 h1 .pos { color: var(--orange); }
+  #s2 .lead { margin-top: 22px; background: rgba(255,255,255,0.86); border-radius: 8px; padding: 6px 20px; }
+
+  /* ══════════ SLIDE 3 ══════════ */
+  #s3 .lane { margin-bottom: 14px; }
+  #s3 .lane-title {
+    display: inline-block; font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 12px; font-weight: 900; color: #fff; padding: 4px 14px; border-radius: 6px 6px 0 0;
+  }
+  #s3 .lane.a .lane-title { background: var(--ink-soft); }
+  #s3 .lane.b .lane-title { background: var(--indigo); }
+  #s3 .lane-body { background: var(--panel); border-radius: 0 6px 6px 6px; padding: 10px 12px; }
+  #s3 .map { font-size: 13.5px; font-weight: 700; text-align: center; }
+
+  /* ══════════ SLIDE 4 ══════════ */
+  #s4 .flow .box { padding: 18px 10px; font-size: 14px; }
+  #s4 .stepno { display: block; font-size: 11px; color: var(--ink-faint); font-weight: 900; margin-bottom: 4px; letter-spacing: 0.1em; }
+  #s4 .flow .box.hot .stepno { color: var(--orange); }
+  #s4 .under + .under { margin-top: 12px; }
+
+  /* ══════════ SLIDE 5 ══════════ */
+  #s5 .big { font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 900; font-size: 30px; line-height: 1.3; }
+  #s5 .box small { font-size: 12.5px; }
+
+  /* ══════════ SLIDE 7 ══════════ */
+  #s7 .loop { margin-bottom: 12px; }
+  #s7 .ex-row { display: flex; gap: 10px; }
+  #s7 .ex-row .box { flex: 1; font-size: 13.5px; }
+
+  /* ══════════ 横展開 ══════════ */
+  .small-note { font-size: 11.5px; color: var(--ink-soft); font-weight: 500; line-height: 1.6; margin-top: 6px; }
+  .skill-path {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12.5px; font-weight: 700;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 6px 10px; margin: 4px 0 8px; word-break: break-all; color: var(--ink);
+  }
+  .code {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11.5px; line-height: 1.7;
+    background: #2B2B2B; color: #F2F1EA; border-radius: 4px; padding: 10px 14px; text-align: left; white-space: pre-wrap; user-select: text;
+  }
+  .skill-body { font-size: 10.5px; line-height: 1.6; }
+  #sxbody .cols > .under { padding: 10px 14px; }
+  #sx1 .cols > .under { padding: 10px 14px; }
+  #sx2 .cols > .under { padding: 10px 14px; }
+  #sx2 .cols > .left { flex: 1.25; }
+  #sx2 .note-list li { font-size: 12.5px; line-height: 1.6; }
+  #sx2 code, #sx1 code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11.5px; background: var(--panel); padding: 0 4px; border-radius: 3px; }
+
+  /* ══════════ エピソード（チャット風） ══════════ */
+  #sepisode .chat { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 0 60px; }
+  #sepisode .msg { display: flex; flex-direction: column; max-width: 60%; }
+  #sepisode .msg.me { align-self: flex-end; align-items: flex-end; }
+  #sepisode .msg.ai { align-self: flex-start; align-items: flex-start; }
+  #sepisode .who { font-size: 11.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 4px; padding: 0 2px; background: rgba(255,255,255,0.85); border-radius: 3px; }
+  #sepisode .bubble {
+    font-family: 'Zen Kaku Gothic New', sans-serif; font-weight: 700; font-size: 22px; line-height: 1.5; color: var(--ink);
+    padding: 12px 20px; border-radius: 4px; border: 1px solid var(--line);
+  }
+  #sepisode .msg.me .bubble { background: var(--panel); }
+  #sepisode .msg.ai .bubble { background: #fff; border-color: var(--orange); }
+  #sepisode .after { align-self: center; font-size: 13.5px; font-weight: 700; color: var(--ink-soft); background: rgba(255,255,255,0.85); border-radius: 4px; padding: 4px 12px; margin-top: 6px; }
+
+  /* ══════════ SLIDE 12 ══════════ */
+  #sx2 .drive-link { display:inline-block; font-size:18px; font-weight:700; color:var(--indigo); text-decoration:underline; text-underline-offset:4px; border:1px solid #CFCFCF; border-left:3px solid #FF6B2B; border-radius:4px; padding:10px 18px; background:#fff; }
+  #sx2 .drive-link:hover { background:#F5F5F5; }
+  #s12 h1 { font-size: 30px; line-height: 1.85; background: rgba(255,255,255,0.88); border-radius: 8px; padding: 8px 22px; }
+  #s12 h1 .pos { color: var(--indigo); }
+  #s12 .lead { margin-top: 22px; background: rgba(255,255,255,0.88); border-radius: 8px; padding: 6px 20px; }
+</style>
+</head>
+<body>
+<a class="back-link" href="../index.html">← 勉強録</a>
+<!-- ページ番号は DOM の並び順から自動で振られる（スライドを足してもずれない） -->
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1: つかみ -->
+  <div class="slide active" id="s1">
+    <img class="bgimg" src="images/25_unyou_shindan/s1_title.png" alt="">
+    <div class="bgov" style="--ov:0.25"></div>
+    <div class="center">
+      <h1>資料を読んで、<br><span class="hl">「いいね」で終わっていませんか？</span></h1>
+      <p class="lead">いいと思った観点を、自分のAI運用で直すところまでやる。<br>その進め方（運用診断）の話です。</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: 元の資料で良かった観点（GrokBot研修 第9章） -->
+  <div class="slide" id="sorigin">
+    <div class="bgov" style="--ov:0.25"></div>
+    <div class="pad">
+      <div class="eyebrow">元の資料</div>
+      <h2>GrokBot研修で良かったのは、「ボトルネックをなくす」考え方</h2>
+      <div class="under" data-step="1">
+        <div class="box goal" style="font-size:17px;padding:16px">「人間とAIが協調し、ボトルネックを最速で潰す経営へ」<small>GrokBot実践研修 第9章（60ページ）より</small></div>
+      </div>
+      <div class="under" data-step="2" style="margin-top:12px">
+        <div class="spec">
+          <div class="row"><div class="k">第9章の副題</div><div class="v">「ボトルネック最速特定」と、すぐ打ち合わせる経営（59ページ）</div></div>
+          <div class="row"><div class="k">考え方</div><div class="v">「毎日ボトルネックを即特定」。<b>詰まりを放置せず、毎日すぐ見つける</b>（61ページ）</div></div>
+          <div class="row"><div class="k">しくみ</div><div class="v">進捗を集めて見える化し、<b>詰まりを自動で検知</b>して、すぐ話し合いにつなぐ（62ページ）</div></div>
+        </div>
+      </div>
+      <div class="under" data-step="3" style="margin-top:12px">
+        <p class="lead" style="font-size:14px;text-align:center">要は「<b class="accent">詰まっている所を見つけて、潰す</b>」。この観点が、自分のAI運用にも当てはまると思いました。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: 問題 -->
+  <div class="slide" id="s2">
+    <img class="bgimg" src="images/25_unyou_shindan/s2_problem.png" alt="">
+    <div class="bgov" style="--ov:0.25"></div>
+    <div class="center">
+      <h1><span class="neg">「いいと思った」で、終わる人が多い。</span><br><span class="pos" data-step="1">読むだけ・要約をもらうだけでは、<br>自分の運用は変わらない。</span></h1>
+      <p class="lead" data-step="2">「なるほど」と思って閉じた資料は、<br>翌日の自分のAIの使い方に、何も残りません。</p>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: たとえ話 -->
+  <div class="slide" id="s3">
+    <img class="bgimg" src="images/25_unyou_shindan/s3_checkup.png" alt="">
+    <div class="bgov" style="--ov:0.25"></div>
+    <div class="pad">
+      <div class="eyebrow">たとえ話：健康診断</div>
+      <h2>要約はAIでいい。でも、実行しないともったいない</h2>
+      <div class="under">
+        <div class="lane a" data-step="1">
+          <div class="lane-title">要約だけ</div>
+          <div class="lane-body flow">
+            <div class="box">結果を読む</div>
+            <span class="arrow">→</span>
+            <div class="box">「ふむふむ」で閉じる</div>
+            <span class="arrow">→</span>
+            <div class="box dim">生活はそのまま</div>
+          </div>
+        </div>
+        <div class="lane b" data-step="2">
+          <div class="lane-title">運用診断</div>
+          <div class="lane-body flow">
+            <div class="box">結果を読む</div>
+            <span class="arrow">→</span>
+            <div class="box goal">生活で直す点を出す</div>
+            <span class="arrow">→</span>
+            <div class="box good">生活が変わる</div>
+          </div>
+        </div>
+        <p class="map" data-step="3">結果＝資料の要約　／　生活＝自分のAI運用</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: 型 -->
+  <div class="slide" id="s4">
+    <!-- <img class="bgimg" src="images/25_unyou_shindan/s4_pattern.png" alt=""> -->
+    <div class="bgov" style="--ov:0.25"></div>
+    <div class="pad">
+      <div class="eyebrow">自分のやり方</div>
+      <h2>要約と一緒に、「自分の運用で直せるところ」も出してもらう</h2>
+      <div class="under">
+        <div class="flow">
+          <div class="box" data-step="1"><span class="stepno">1</span>資料を読む</div>
+          <span class="arrow" data-step="2">→</span>
+          <div class="box" data-step="2"><span class="stepno">2</span>今の状態を確認</div>
+          <span class="arrow" data-step="3">→</span>
+          <div class="box" data-step="3"><span class="stepno">3</span>直せる点を<br>表で出す</div>
+          <span class="arrow" data-step="4">→</span>
+          <div class="box goal" data-step="4"><span class="stepno">4</span>導入判断</div>
+          <span class="arrow" data-step="5">→</span>
+          <div class="box hot" data-step="5"><span class="stepno">5</span>順番に実装</div>
+        </div>
+      </div>
+      <div class="under" data-step="5" style="margin-top:12px">
+        <p class="lead" style="font-size:14px;text-align:center">実装は、<b class="warn">導入判断で承認してから</b>です。診断の段階では、何も変えません。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 実例の導入 -->
+  <div class="slide" id="sintro">
+    <div class="bgov" style="--ov:0.25"></div>
+    <div class="pad">
+      <div class="eyebrow">今回の資料で変えたところ</div>
+      <h2>実例：自分の運用は、こう変わった</h2>
+      <div class="under" data-step="1">
+        <div class="spec">
+          <div class="row"><div class="k">① 索引の整理</div><div class="v">長すぎた1行を、短くした</div></div>
+          <div class="row"><div class="k">② 朝の棚卸し</div><div class="v">毎朝、状況を1枚にまとめて見せる</div></div>
+          <div class="row"><div class="k">③ 差分で基準を育てる</div><div class="v">人が直した差分を、チェック基準に戻す</div></div>
+          <div class="row"><div class="k">④ 認証情報の所在一覧</div><div class="v">値は書かず、置き場所だけ書く</div></div>
+          <div class="row"><div class="k">⑤ 常設ルール</div><div class="v">要約の末尾に「直せそうな点」を付ける</div></div>
+        </div>
+      </div>
+      <div class="under" data-step="2" style="margin-top:12px">
+        <p class="lead" style="font-size:14px;text-align:center">それぞれ「<b class="warn">詰まっていた所 → 変えたこと → 良くなること</b>」で見ていきます。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: 実例① 索引の整理 -->
+  <div class="slide" id="s5">
+    <img class="bgimg" src="images/25_unyou_shindan/s5_index.png" alt="">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="eyebrow">実例① 索引の整理</div>
+      <h2>MEMORY.md の1行が長すぎた</h2>
+      <div class="under">
+        <div class="flow">
+          <div class="box dim">1行が最長<div class="big">4,267文字</div></div>
+          <span class="arrow">→</span>
+          <div class="box good">1行が約<div class="big">120文字</div></div>
+          <div class="box" style="flex:0.9">全体の行数<small>76行 → 79行</small></div>
+        </div>
+      </div>
+      <div class="under imi" data-step="1" style="margin-top:10px">
+        <div class="spec">
+          <div class="row"><div class="k">詰まっていた所</div><div class="v">索引なのに、1行に経過の説明まで入っていて、一覧として読めなかった</div></div>
+          <div class="row"><div class="k">変えたこと</div><div class="v">経過の説明は本体ファイルへ移した。<b>内容は消していない</b>（整理の前にバックアップも取った）</div></div>
+          <div class="row"><div class="k">良くなること</div><div class="v">索引は短く一覧でき、詳しい中身は本体で読める。<b>索引は短く、中身は本体</b>という分担になった</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: 実例② 朝の棚卸し -->
+  <div class="slide" id="s6">
+    <img class="bgimg" src="images/25_unyou_shindan/s6_morning.png" alt="">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="eyebrow">実例② 朝の棚卸し</div>
+      <h2>毎朝、状況を1枚にまとめて見せる</h2>
+      <div class="under">
+        <div class="spec">
+          <div class="row"><div class="k">しくみ</div><div class="v">毎朝<b>8:30</b>に、launchd で自動実行。<b>読み取り専用</b>で、外部送信はしない</div></div>
+          <div class="row"><div class="k">まとめる4項目</div><div class="v">止まっている案件／未コミットの変更／待ち状態／異常な常駐</div></div>
+        </div>
+      </div>
+      <div class="under imi" data-step="1" style="margin-top:10px">
+        <div class="spec">
+          <div class="row"><div class="k">詰まっていた所</div><div class="v">見に行かないと気づけない。8月ごろからスクリプトが存在せず、<b>空振りしていた常駐</b>が残っていた</div></div>
+          <div class="row"><div class="k">変えたこと</div><div class="v">毎朝、4項目を1枚にまとめて見せる。空振りの常駐は停止した（plistは残してあるので復元できる）</div></div>
+          <div class="row"><div class="k">良くなること</div><div class="v">見に行かなくても朝に状況が分かる。気づかず残っていた無駄を、初回から見つけられた</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- エピソード: 新田会議（実例ではないので sintro の一覧には入れない） -->
+  <div class="slide" id="sepisode">
+    <div class="bgov" style="--ov:0.25"></div>
+    <div class="pad">
+      <div class="eyebrow">エピソード</div>
+      <h2>グロックボットのグループチャットいいなぁ</h2>
+      <div class="chat">
+        <div class="msg me" data-step="1"><span class="who">俺</span><div class="bubble">これ良いね</div></div>
+        <div class="msg ai" data-step="2"><span class="who">AI</span><div class="bubble">やりましょうか！</div></div>
+        <div class="msg me" data-step="3"><span class="who">俺</span><div class="bubble">！？</div></div>
+        <p class="after" data-step="4">→ 新田会議として、運用に入った</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: 実例③ 差分で基準を育てる -->
+  <div class="slide" id="s7">
+    <img class="bgimg" src="images/25_unyou_shindan/s7_diff.png" alt="">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="eyebrow">実例③ 差分で基準を育てる</div>
+      <h2>手で直して終わらせず、直した差分を基準に戻す</h2>
+      <div class="under loop">
+        <div class="flow">
+          <div class="box" data-step="1">AIの出力</div>
+          <span class="arrow" data-step="2">→</span>
+          <div class="box" data-step="2">人の最終修正</div>
+          <span class="arrow" data-step="3">→</span>
+          <div class="box goal" data-step="3">差分を残す</div>
+          <span class="arrow" data-step="4">→</span>
+          <div class="box hot" data-step="4">チェック基準を更新</div>
+        </div>
+      </div>
+      <div class="under" data-step="5">
+        <p class="lead" style="font-size:13.5px;margin-bottom:8px;font-weight:700">すでにこの形で回しているもの</p>
+        <div class="ex-row">
+          <div class="box">自動カットの採点</div>
+          <div class="box">サムネ6項目チェック</div>
+          <div class="box">添削の自己フィードバック</div>
+        </div>
+      </div>
+      <div class="under imi" data-step="6" style="margin-top:10px">
+        <div class="spec">
+          <div class="row"><div class="k">詰まっていた所</div><div class="v">人が手で直して終わり。直した内容が残らず、同じ直しを毎回やることになる</div></div>
+          <div class="row"><div class="k">変えたこと</div><div class="v">直した差分を残し、チェック基準に戻す</div></div>
+          <div class="row"><div class="k">良くなること</div><div class="v">直すたびにチェックが育ち、同じ間違いを繰り返しにくくなる</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: 実例④ 認証情報の所在一覧 -->
+  <div class="slide" id="s8">
+    <img class="bgimg" src="images/25_unyou_shindan/s8_credentials.png" alt="">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="eyebrow">実例④ 認証情報の所在一覧</div>
+      <h2>値は書かない。「どこにあるか」だけ書く</h2>
+      <div class="under">
+        <div class="cols">
+          <div>
+            <div class="colhead r">書くこと</div>
+            <ul class="note-list">
+              <li><b>名前</b></li>
+              <li><b>置き場所</b></li>
+              <li><b>生きているかの確認方法</b></li>
+            </ul>
+          </div>
+          <div>
+            <div class="colhead l">書かないこと</div>
+            <ul class="note-list">
+              <li><b>鍵や値そのもの</b></li>
+              <li><b>確認できていないことの推測</b></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="under imi" data-step="1" style="margin-top:10px">
+        <div class="spec">
+          <div class="row"><div class="k">詰まっていた所</div><div class="v">鍵がどこにあり、今も使えるのかを、その都度探すことになる。かといって値をまとめて書くと、漏れる危険がある</div></div>
+          <div class="row"><div class="k">変えたこと</div><div class="v">値は書かず、名前・置き場所・生きているかの確認方法だけの一覧にした</div></div>
+          <div class="row"><div class="k">良くなること</div><div class="v">場所をすぐたどれて、一覧が見えても鍵は出ない。確認できていない所は<b>「要確認」と正直に残す</b>（推測で埋めない）</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: 実例⑤ 常設ルール -->
+  <div class="slide" id="s10">
+    <!-- <img class="bgimg" src="images/25_unyou_shindan/s10_rule.png" alt=""> -->
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="eyebrow">実例⑤ 常設ルール</div>
+      <h2>聞かれなくても、末尾に「直せそうな点」を付ける</h2>
+      <div class="under">
+        <div class="spec">
+          <div class="row"><div class="k">出すもの</div><div class="v"><b>提案だけ</b>。実装は、承認してから</div></div>
+          <div class="row"><div class="k">書く前に</div><div class="v">今の状態を確認してから書く。<b>推測で断定しない</b></div></div>
+          <div class="row"><div class="k">該当が無いとき</div><div class="v">「今回は該当なし」と言う</div></div>
+        </div>
+      </div>
+      <div class="under imi" data-step="1" style="margin-top:10px">
+        <div class="spec">
+          <div class="row"><div class="k">詰まっていた所</div><div class="v">要約をもらっても、「自分の運用で直せる点」は頼まない限り出てこず、読んで終わっていた</div></div>
+          <div class="row"><div class="k">変えたこと</div><div class="v">要約や調査を頼むたび、<b>聞かれなくても</b>、末尾に「使えそう／直せそうな点」を付ける常設ルールにした</div></div>
+          <div class="row"><div class="k">良くなること</div><div class="v">毎回の要約が、そのまま次の改善候補になる</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 11: 注意点 -->
+  <div class="slide" id="s11">
+    <img class="bgimg" src="images/25_unyou_shindan/s11_caution.png" alt="">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="eyebrow">注意点</div>
+      <h2>診断を任せるときに、守ること</h2>
+      <div class="under">
+        <div class="spec">
+          <div class="row"><div class="k">勝手に実装しない</div><div class="v">出すのは提案まで。<b>実装は承認後</b></div></div>
+          <div class="row"><div class="k">推測で断定しない</div><div class="v">今の状態を<b>確認してから</b>言う。確認できなければ「要確認」</div></div>
+          <div class="row"><div class="k">秘密情報を書かない</div><div class="v">鍵や値は、診断の表にも書かない</div></div>
+          <div class="row"><div class="k">資料の数字を鵜呑みにしない</div><div class="v">例：「月100万円節約」は例示で、<b>根拠が薄い</b>ことがある</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 横展開①: 共通の考え方と置き場所 -->
+  <div class="slide" id="sx1">
+    <!-- <img class="bgimg" src="images/25_unyou_shindan/s12_expand.png" alt=""> -->
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="eyebrow">スキル化① 置き場所</div>
+      <h2>スキルにしておけば、どの資料・動画の要約でも使える</h2>
+      <div class="under" style="margin-bottom:10px;padding:8px 16px">
+        <p class="lead" style="font-size:13.5px"><b>どの資料・動画でも、「自分に使えそうなもの」が分かり、実行に移せる。</b>手順は SKILL.md 1本にして置くだけ。frontmatter は <code>name</code> と <code>description</code> の2つだけで、Claude専用のキーは入れない。</p>
+      </div>
+      <div class="cols">
+        <div class="under">
+          <div class="colhead r">Claude Code</div>
+          <div class="skill-path">~/.claude/skills/&lt;名前&gt;/SKILL.md</div>
+          <ul class="note-list">
+            <li>追加すると、<b>今のセッションで反映</b>される</li>
+            <li>出てこないときは <code>/reload-skills</code></li>
+          </ul>
+        </div>
+        <div class="under">
+          <div class="colhead l">Codex</div>
+          <!-- CODEX-VERIFY: 2026-12-15 Codex 0.154.0 で置き場所・起動を実機確認済み -->
+          <div class="skill-path">~/.agents/skills/&lt;名前&gt;/SKILL.md</div>
+          <ul class="note-list">
+            <li>起動は <code>/skills</code> か <code>$スキル名</code></li>
+            <li>設定を変えたら、<b>Codexを再起動</b></li>
+            <li>Claude専用のキー入りでもエラーなく読めたが、<code>allowed-tools</code> の制限が効くかは未確認</li>
+          </ul>
+          <p class="small-note">実機で確認済み（2026-12-15、Codex 0.154.0）。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 横展開①b: SKILL.md の中身（抜粋） -->
+  <div class="slide" id="sxbody">
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="eyebrow">スキル化② SKILL.md の中身</div>
+      <h2>運用診断スキルの本文は、これだけ</h2>
+      <div class="cols">
+        <div class="under" style="flex:1.15">
+          <div class="colhead r">冒頭（frontmatter）と守ること</div>
+          <pre class="code skill-body">---
+name: unyou-shindan
+description: 運用診断。資料（PDF・URL・動画・記事）を読み、自分のAI運用・既存ツール・仕事に当てはめて「直せる点」と「導入判断」を診断する（/運用診断 で実行）。
+---
+
+# 運用診断（unyou-shindan）
+
+## 守ること
+- 外部送信しない
+- 勝手に実装・設定変更しない。
+  提案までで止め、承認後に進める
+- 鍵・パスワードなどの秘密情報は、
+  診断の表にも書かない</pre>
+        </div>
+        <div class="under">
+          <div class="colhead l">手順（抜粋）</div>
+          <pre class="code skill-body">## 手順
+1. 資料を全部読む
+2. 資料の要点を2〜3行
+   （根拠の薄い数字は割り引く）
+3. 「自分のAI運用で直せる点」を表で出す
+   （資料の考え方／今の状態／提案）
+   今の状態は確認してから書く
+4. 導入判断
+   （導入する／不要寄り／一部だけ）
+5. 次の一手を選択式で確認する</pre>
+        </div>
+      </div>
+      <div class="under" style="margin-top:10px;padding:8px 16px">
+        <p class="lead" style="font-size:13px">これは抜粋です。<b>全文（出力の型つき）はプロンプト集の (d) に入っています。</b>コピペして保存すれば、そのまま使えます。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 横展開②: 依頼文の型とよくある失敗 -->
+  <div class="slide" id="sx2">
+    <!-- <img class="bgimg" src="images/25_unyou_shindan/s13_expand_prompt.png" alt=""> -->
+    <div class="bgov" style="--ov:0.3"></div>
+    <div class="pad">
+      <div class="eyebrow">みんなもできる</div>
+      <h2>最後に</h2>
+      <div class="under"><a class="drive-link" href="https://drive.google.com/drive/folders/1Qva4eLypY_1xqtq6kwn4Y7172Gjn7pcN?usp=drive_link" target="_blank" rel="noopener">Googleドライブのフォルダを開く →</a></div>
+    </div>
+  </div>
+
+
+</div>
+<div class="nav" id="nav"></div>
+
+<script>
+  const total = document.querySelectorAll('.slide').length;
+  let current = 0;
+  let stepIndex = 0;
+
+  const nav = document.getElementById('nav');
+
+  document.querySelectorAll('.slide').forEach((s, i) => {
+    const p = document.createElement('div');
+    p.className = 'pageno';
+    p.innerHTML = '<b>' + String(i + 1).padStart(2, '0') + '</b> / ' + String(total).padStart(2, '0');
+    s.appendChild(p);
+  });
+
+  function stepsOf(slideEl) {
+    return Array.from(slideEl.querySelectorAll('[data-step]'));
+  }
+  function maxStepOf(slideEl) {
+    const steps = stepsOf(slideEl);
+    return steps.length ? Math.max(...steps.map(el => Number(el.dataset.step))) : 0;
+  }
+  function applyStepState(slideEl) {
+    stepsOf(slideEl).forEach(el => {
+      el.classList.toggle('shown', Number(el.dataset.step) <= stepIndex);
+    });
+  }
+
+  const prev = document.createElement('button');
+  prev.className = 'nav-arrow'; prev.textContent = '←';
+  prev.onclick = (e) => { e.stopPropagation(); goPrev(); };
+  nav.appendChild(prev);
+
+  const dots = [];
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = (e) => { e.stopPropagation(); setSlide(i, true); };
+    dots.push(d);
+    nav.appendChild(d);
+  }
+
+  const next = document.createElement('button');
+  next.className = 'nav-arrow'; next.textContent = '→';
+  next.onclick = (e) => { e.stopPropagation(); goNext(); };
+  nav.appendChild(next);
+
+  // ドットからの直接ジャンプ時は revealAllSteps=true で全step表示済みにする
+  function setSlide(n, revealAllSteps) {
+    if (n < 0 || n >= total) return;
+    const slides = document.querySelectorAll('.slide');
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = n;
+    const slideEl = slides[current];
+    slideEl.classList.add('active');
+    dots[current].classList.add('active');
+    stepIndex = revealAllSteps ? maxStepOf(slideEl) : 0;
+    applyStepState(slideEl);
+  }
+
+  function goNext() {
+    const slideEl = document.querySelectorAll('.slide')[current];
+    const max = maxStepOf(slideEl);
+    if (stepIndex < max) {
+      stepIndex++;
+      applyStepState(slideEl);
+      return;
+    }
+    setSlide(current + 1, false);
+  }
+
+  function goPrev() {
+    const slideEl = document.querySelectorAll('.slide')[current];
+    if (stepIndex > 0) {
+      stepIndex--;
+      applyStepState(slideEl);
+      return;
+    }
+    setSlide(current - 1, true);
+  }
+
+  applyStepState(document.querySelectorAll('.slide')[current]);
+
+  document.querySelectorAll('.drive-link').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
+  document.getElementById('deck').addEventListener('click', () => goNext());
+
+  const NAV_RESERVE = 44;
+  const backLink = document.querySelector('.back-link');
+  function fitDeck() {
+    const topReserve = getComputedStyle(backLink).display === 'none' ? 0 : 36;
+    const w = window.innerWidth;
+    const h = window.innerHeight - NAV_RESERVE - topReserve;
+    const scale = Math.max(0.1, Math.min(w / 960, h / 540));
+    const x = (w - 960 * scale) / 2;
+    const y = topReserve + (h - 540 * scale) / 2;
+    document.getElementById('deck').style.transform =
+      'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
+  }
+  fitDeck();
+  window.addEventListener('resize', fitDeck);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') goNext();
+    if (e.key === 'ArrowLeft') goPrev();
+  });
+</script>
+</body>
+</html>
